@@ -1,0 +1,41 @@
+# Local build, development tools and QA results
+/index.html
+/dist/
+/qa/
+/LOCAL.md
+/.vercel/
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+*.pem
+*.key
+*.p12
+
+# Only ship the public endpoint and the replay fixtures used in offline tests.
+/cloud/*
+!/cloud/config.json
+!/cloud/engine-v1.js
+!/cloud/engine-v2.js
+!/cloud/engine-v3.js
+/docs/*
+!/docs/icon-names.csv
+/tools/*
+!/tools/build.mjs
+!/tools/dev-deps.cjs
+
+# Keep tests that write to the live service local.
+/tests/*
+!/tests/engine.mjs
+!/tests/shop.mjs
+!/tests/distribution.mjs
+!/tests/stock-play.cjs
+!/tests/bonus-balance.cjs
+!/tests/fixture.cjs
+!/tests/browser.cjs
+!/tests/flows.cjs
+!/tests/shop-ui.cjs
+!/tests/details.cjs
+!/tests/screens.cjs
+!/tests/remember.cjs

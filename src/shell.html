@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e191e">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: blob:; connect-src __CLOUD_ORIGIN__; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>遗迹熔炉 · Dota 2 装备合成</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='4' fill='%23121519'/%3E%3Cpath fill='%23fa5731' d='M34 3Q34 13 42 20T35 32L35 20 27 31Q19 27 24 19ZM4 30 58 37 49 44 35 44 34 49 43 58 13 55 23 47 22 42 11 39Z'/%3E%3C/svg%3E">
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <div id="landscape" aria-hidden="true"><canvas id="valley"></canvas><canvas id="embers"></canvas></div>
+  <div id="symbols" aria-hidden="true"><!-- SYMBOLS --></div>
+  <div id="home">
+    <section id="session-check" class="session-check" aria-label="自动登录" hidden>
+      <svg class="seal" aria-hidden="true"><use href="#seal-art"></use></svg>
+      <h1>遗迹熔炉</h1>
+      <p id="session-status" role="status">正在进入大厅…</p>
+      <div class="session-actions">
+        <button class="primary" data-home="reconnect" hidden>重新连接</button>
+        <button class="text-button" data-home="switch-account">切换账号</button>
+      </div>
+    </section>
+    <section id="access" class="portal panel" aria-label="账号登录" hidden>
+      <div class="splash">
+        <canvas id="splash-art" aria-hidden="true"></canvas>
+        <div class="splash-title">
+          <svg class="seal" aria-hidden="true"><use href="#seal-art"></use></svg>
+          <div class="sublogo">DOTA 2<span></span>装备合成</div>
+          <h1>遗迹熔炉</h1>
+        </div>
+        <div class="splash-items" id="splash-items"></div>
+      </div>
+      <div class="auth-area">
+        <form id="sign-form" method="dialog">
+          <div class="tabs" role="group" aria-label="登录或注册">
+            <button type="button" data-home="sign" data-op="login" aria-pressed="true">登录</button>
+            <button type="button" data-home="sign" data-op="register" aria-pressed="false">创建账号</button>
+          </div>
+          <label class="sign-label" for="account-name">账号</label>
+          <div class="sign-field"><input id="account-name" name="username" autocomplete="username" placeholder="输入账号" autocorrect="off" spellcheck="false" autocapitalize="off" maxlength="40" required></div>
+          <label class="sign-label" for="password">密码</label>
+          <div class="sign-field"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" placeholder="输入密码" required>
+            <button type="button" data-home="eye" class="eye-button" aria-label="显示密码"><svg class="ic"><use href="#i-eye"></use></svg></button></div>
+          <div id="confirm-block" hidden>
+            <label class="sign-label" for="confirm-password">确认密码</label>
+            <div class="sign-field"><input id="confirm-password" type="password" autocomplete="new-password" maxlength="72" placeholder="再次输入密码"></div>
+          </div>
+          <label class="remember-option" for="remember-me">
+            <input id="remember-me" type="checkbox" autocomplete="off" aria-labelledby="remember-label" aria-describedby="remember-note">
+            <span id="remember-label">记住我</span><span id="remember-note">7 天内自动登录</span>
+          </label>
+          <div id="sign-status" class="status-text" role="status"></div>
+          <button class="start-button" id="sign-button" type="submit">登录游戏</button>
+          <p class="sign-note" id="sign-note">首次游玩请创建账号，登录后可查看战绩。</p>
+        </form>
+      </div>
+    </section>
+    <main id="lobby" hidden>
+      <header class="top">
+        <div class="identity">
+          <svg class="seal" aria-hidden="true"><use href="#seal-art"></use></svg>
+          <div><h1>遗迹熔炉</h1><div class="sublogo">DOTA 2<span></span>装备合成</div></div>
+        </div>
+        <nav class="user-strip" aria-label="账号">
+          <span><svg class="ic"><use href="#i-user"></use></svg><b id="signed-name"></b></span>
+          <button class="text-button" data-home="logout">退出登录</button>
+        </nav>
+      </header>
+      <div class="lobby-grid">
+        <section class="launcher panel">
+          <div class="lobby-hero">
+            <canvas id="lobby-art" aria-hidden="true"></canvas>
+            <div><span>个人最高分</span><b id="profile-best">—</b></div>
+          </div>
+          <div class="play-settings">
+            <h2>选择难度</h2>
+            <div class="difficulties" id="difficulty">
+              <button data-home="difficulty" data-level="guide"><svg class="ic"><use href="#i-book"></use></svg><strong>指引模式</strong><small>显示推荐配方和材料提示</small></button>
+              <button data-home="difficulty" data-level="expert"><svg class="ic"><use href="#i-blades"></use></svg><strong>高手模式</strong><small>隐藏配方和合成提示</small></button>
+            </div>
+            <div class="pace-row"><span>进货节奏</span><div class="segmented"><button data-home="pace" data-pace="rush">限时</button><button data-home="pace" data-pace="calm">悠闲</button></div></div>
+            <p id="pace-note"></p>
+            <div id="lobby-run"></div>
+            <div id="lobby-note" role="status" class="status-text"></div>
+          </div>
+        </section>
+        <section id="ranking" class="ranking panel" aria-label="成绩">
+          <div class="ranking-head">
+            <div class="tabs"><button data-home="scope" data-scope="all">排行榜</button><button data-home="scope" data-scope="mine">历史记录</button></div>
+            <button class="tool" data-home="reload" aria-label="刷新成绩" title="刷新成绩"><svg class="ic"><use href="#i-refresh"></use></svg></button>
+          </div>
+          <div class="rank-mode"><div class="segmented"><button data-home="difficulty" data-level="guide">指引模式</button><button data-home="difficulty" data-level="expert">高手模式</button></div><span id="rank-label"></span></div>
+          <div id="scores" aria-live="polite"></div>
+          <div id="pagination"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <main id="game" hidden>
+    <header class="top">
+      <div class="identity">
+        <svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><use href="#seal-art"></use></svg>
+        <div><h1>遗迹熔炉</h1><div class="sublogo">DOTA 2<span></span><b id="current-level">指引模式</b></div></div>
+      </div>
+      <div class="meters">
+        <div class="meter cash"><svg class="gem"><use href="#purse-art"></use></svg><div><small>持有金币</small><b id="gold">3,000</b></div></div>
+        <div class="meter points"><svg class="gem"><use href="#score-art"></use></svg><div><small>本局积分</small><b id="score">0</b></div></div>
+        <div class="meter high"><svg class="gem"><use href="#record-art"></use></svg><div><small>最高纪录</small><b id="best">0</b></div></div>
+      </div>
+      <nav class="tools" aria-label="游戏控制">
+        <button data-action="home" class="tool home-tool" aria-label="保存并返回大厅" title="保存并返回大厅"><svg class="ic"><use href="#i-home"></use></svg></button>
+        <button data-action="book" class="tool import" aria-label="装备图鉴" title="装备图鉴（B）"><svg class="ic"><use href="#i-book"></use></svg><span>装备图鉴</span></button>
+        <button data-action="help" class="tool" aria-label="玩法说明" title="玩法说明（H）"><svg class="ic"><use href="#i-help"></use></svg></button>
+        <button data-action="sound" id="sound" class="tool" aria-label="音效" title="音效（M）"></button>
+        <button data-action="pause" id="pause" class="tool" aria-label="暂停与重开" title="暂停与重开（空格）"><svg class="ic"><use href="#i-pause"></use></svg></button>
+      </nav>
+    </header>
+    <div class="playfield">
+      <section class="board" aria-label="商店与装备栏">
+        <section class="market panel zone">
+          <div class="zone-head">
+            <h2><svg class="ic"><use href="#i-shop"></use></svg>装备商店</h2>
+            <button data-action="store" class="text-button store-link" aria-label="全部商品" title="查看全部合成材料（S）">全部商品<svg class="ic"><use href="#i-right"></use></svg></button>
+            <span id="stock-level" class="stock-level"></span>
+            <div class="target-choice"><span>购入至</span><div class="segmented" id="target"></div></div>
+            <button data-action="refresh" id="roll" class="refresh" title="刷新货架（R）"></button>
+          </div>
+          <div class="row wares" id="shop"></div>
+        </section>
+        <div class="workbench panel">
+          <section class="zone warehouse">
+            <div class="zone-head">
+              <h2><svg class="ic"><use href="#i-chest"></use></svg>仓库<span class="capacity" id="stash-count"></span></h2>
+              <span class="explain" id="stash-hint"></span><span id="selected-toast" role="status" aria-live="polite"></span>
+            </div>
+            <div class="row slots" id="stash"></div>
+          </section>
+          <section class="zone forging">
+            <div class="zone-head">
+              <h2><svg class="ic"><use href="#i-anvil"></use></svg>合成槽<span class="capacity" id="forge-count"></span></h2>
+              <span class="bonus-label" id="bonus-label"></span>
+              <button class="auto-switch" data-action="auto" id="auto" role="switch">免卷轴自动合成<i></i></button>
+            </div>
+            <div class="row slots" id="forge"></div>
+          </section>
+          <div class="dock">
+            <button type="button" id="scroll-buy" class="buy-scroll" data-action="scroll" aria-label="购买卷轴" aria-keyshortcuts="Q"></button>
+            <div id="scroll-info" aria-live="polite"></div>
+            <div class="tray" id="tray"></div>
+          </div>
+          <div class="action-hint"><div id="selection"></div><div id="toast" aria-live="polite" role="status"></div></div>
+        </div>
+      </section>
+      <aside class="side" aria-label="计时与合成指引">
+        <section class="watch panel" id="watch">
+          <canvas id="smith" aria-hidden="true"></canvas>
+          <div class="watch-main">
+            <div class="watch-head"><button id="mode" data-action="mode" aria-label="选择游戏模式"></button></div>
+            <div class="watch-time"><strong id="time">15</strong><small id="clock-label">秒</small></div>
+            <div class="watch-sub" id="watch-sub"></div>
+          </div>
+          <div class="incoming-row"><span id="watch-head"></span><div id="incoming"></div></div>
+          <div class="clock-track"><div id="progress"></div></div>
+        </section>
+        <section class="guide panel">
+          <div class="guide-head"><h2><svg class="ic"><use href="#i-book"></use></svg>合成指引</h2><button data-action="near" id="nearby" class="text-button" title="持有物品与货架能凑齐的配方"></button></div>
+          <div id="recommendations"></div>
+          <div class="legend">
+            <span><i class="present"></i>已持有</span>
+            <span><i class="available"></i>货架有售</span>
+            <span><i class="lacking"></i>待收集</span>
+          </div>
+        </section>
+        <section class="live-stats panel" id="live-stats" hidden></section>
+        <button class="history panel" id="summary" data-action="history" aria-label="本局交易明细"></button>
+      </aside>
+    </div>
+    <div class="underbar"><span id="footnote"></span><span id="session-note"></span></div>
+  </main>
+  <div id="fx" aria-hidden="true"></div>
+  <aside id="tooltip" role="tooltip" hidden></aside>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="dialog-body"></div></dialog>
+  <input id="picks" type="file" accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.zip" multiple hidden>
+  <input id="directory" type="file" webkitdirectory multiple hidden>
+  <input id="onepic" type="file" accept=".png,.jpg,.jpeg,.webp,.avif,.gif" hidden>
+  <script id="art-data" type="application/json">{}</script>
+  <!-- SCRIPTS -->
+</body>
+</html>

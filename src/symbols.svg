@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" focusable="false">
+<defs>
+ <linearGradient id="brass" x2=".16" y2="1"><stop stop-color="#fff4bc"/><stop offset=".25" stop-color="#edbf69"/><stop offset=".64" stop-color="#987044"/><stop offset=".82" stop-color="#f7d693"/><stop offset="1" stop-color="#b68345"/></linearGradient>
+ <linearGradient id="shine" x2=".25" y2="1"><stop stop-color="#ffffbe"/><stop offset=".47" stop-color="#ffe47c"/><stop offset="1" stop-color="#e89631"/></linearGradient>
+ <linearGradient id="flame" x2=".25" y2="1"><stop stop-color="#ffa544"/><stop offset=".44" stop-color="#ff5125"/><stop offset="1" stop-color="#ba2716"/></linearGradient>
+ <linearGradient id="silver" x2=".68" y2="1"><stop stop-color="#fffeee"/><stop offset=".56" stop-color="#a8bdce"/><stop offset="1" stop-color="#475769"/></linearGradient>
+ <g id="gold-piece" stroke="#a66527" stroke-width="1.2">
+  <path d="M2 7v5c0 8 30 8 30 0V7Z" fill="#d68a29"/>
+  <path d="M6 12v4m4-3v4m5-4v4m5-4v4m4-4v4m4-5v4" stroke="#ffdb60"/>
+  <ellipse cx="17" cy="7" rx="15" ry="6" fill="url(#shine)" stroke="#ffe598"/>
+  <ellipse cx="17" cy="7" rx="10" ry="3.8" fill="none" stroke="#c18026"/>
+ </g>
+</defs>
+<symbol id="seal-art" viewBox="0 0 80 80">
+ <path fill="#32100e" d="M7 12 74 2 69 74 3 79Z"/>
+ <path fill="url(#flame)" d="M6 9 18 7 16 11 29 6 67 3 65 8 74 4 72 36 69 31 72 42 69 70 47 72 53 68 44 70 5 76 8 63 3 68 5 49 10 55 6 45Z"/>
+ <path d="m7 10 53-6-10 3-36 5-6 10zM12 72l19-5-15 2zM65 10l6-3-1 12Z" fill="#ffc26c" opacity=".75"/>
+ <path d="M10 36 63 31 57 42 48 44 44 49 44 53 56 61 21 64 31 54 29 47 19 44Z" fill="#170f10"/>
+ <path d="m13 36 46-4-3 2-39 4zM28 60l12-2-7 3Z" fill="#51190f"/>
+ <path d="M33 31q-7-4-3-12l2 5 10-14q0 7 4 11t-3 9l-3-7-4 9Z" fill="#241010"/>
+ <path d="m8 20 7 9-3-8zm10 42-9 5 8-10zm49-30-1-8 5-6zm-5 35-2-7 6 3zM54 10l4 4-4 3zM23 11l-1 9-2-7Z" fill="#581c13"/>
+</symbol>
+<symbol id="coin" viewBox="0 0 24 24">
+ <circle cx="12" cy="12.4" r="10.1" fill="#ba6016" stroke="#743912" stroke-width="1.5"/>
+ <circle cx="12" cy="11.4" r="9.5" fill="url(#shine)" stroke="#ffe78f"/>
+ <circle cx="12" cy="11.4" r="7.25" fill="#d5811e" stroke="#be6f20"/>
+ <circle cx="12.4" cy="12.2" r="6.6" fill="#f8ad34"/>
+ <path fill="#ae631a" d="M12 5.1 17.1 11.5 12 17.6 7 11.5Z"/><path fill="#ffe47a" d="m12 6 4.2 5.6L12 16.8l-3.5-5.2Z"/><path fill="#fff7ad" d="m12 6-3.5 5.5H12Z"/>
+</symbol>
+<symbol id="purse-art" viewBox="0 0 64 64">
+ <g transform="translate(6 3)"><use href="#gold-piece" y="29"/><use href="#gold-piece" y="23"/><use href="#gold-piece" y="17"/><use href="#gold-piece" y="11"/><use href="#gold-piece" y="5"/></g>
+ <use href="#coin" x="20" y="19" width="42" height="42"/>
+ <path fill="#ffffd0" d="M49 4l2 7 6 2-6 2-2 7-2-7-7-2 7-2Zm-39 34 1 4 5 2-5 1-1 5-1-5-5-1 5-2Z"/>
+</symbol>
+<symbol id="score-art" viewBox="0 0 40 40">
+ <path fill="#8ab1c2" d="M19 1 34 15 20 39 5 15Z"/>
+ <path fill="#d1eeff" d="m19 1 5 12-10 1L5 15z"/>
+ <path fill="#6597aa" d="M14 14 20 39 5 15Z"/>
+ <path fill="#f0ffff" d="M19 1 34 15 24 13Z"/>
+ <path fill="#476c82" d="m24 13 10 2-14 24Z"/>
+ <path fill="#96d3e6" d="m14 14 10-1-4 24Z"/>
+ <path fill="#2d4d63" d="m1 11 18 28L2 22zm38 1L21 39l17-17Z"/>
+</symbol>
+<symbol id="record-art" viewBox="0 0 40 40">
+ <path fill="url(#brass)" d="M10 4h20v4h9c-1 10-4 14-12 14l-5 5 1 5 7 3v2H10v-2l7-3 1-5-5-5C5 22 2 18 1 8h9Zm0 7H5c1 4 2 6 6 7Zm20 0-1 7c4-1 5-3 6-7z"/>
+ <path fill="#715842" d="m20 8 4 6-4 6-4-6Z"/>
+ <path fill="#fff3cf" d="M13 6h5l-2 12z"/>
+</symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M2 10h20m-19 1v9h18v-9M2 10l2-6h16l2 6q0 5-5 2-2 2-5 0-3 2-5 0-5 3-5-2zM8 4l-1 7m10 0-1-7m-4 0v7M9 20v-5h6v5"/></symbol>
+<symbol id="i-chest" viewBox="0 0 24 24"><path d="M2 10v-2q0-4 4-4h12q4 0 4 4v2M2 11h20v9H2zm4 0V5m12 6V5M6 20v-9m12 9v-9"/><path d="M10 10h4v5h-4z" fill="currentColor"/></symbol>
+<symbol id="i-anvil" viewBox="0 0 24 24"><path d="M2 7h20v3h-3q-6 4-4 7l4 2v1H5v-1l4-2 1-3-4-2Z"/><path d="M10 4h10v3M5 10h11M6 2l1 2M2 4l1 1"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6v15Q8 18 2 19V4q6-1 10 2 4-3 10-2v15q-6-1-10 2ZM5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8.3 8.3 0 0 0-14-4L3 9m0-5v5h5m-4 5a8.3 8.3 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 3 3 5-6 4 5"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="M9.2 9a2.9 2.9 0 1 1 4.2 2.8q-1.4 1-1.4 2.1m0 2.9v.1" stroke-width="2"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1q3 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 .5 5 5m0-5-5 5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7Z" fill="currentColor"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="i-enter" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="6.5"/><path d="M6 10h12m-6-7v7m0-3v.3"/></symbol>
+<symbol id="i-coinbag" viewBox="0 0 24 24"><path d="m8 8-2-5 6 1 6-1-2 5q12 13-4 13T8 8ZM7 8h10m-5 3-3 3 3 3 3-3Z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 5 5H3m5 13-5-5h18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-4 1-4 4-1 5-8-8 5-1 4-4ZM3 21l5-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h14v16q0 2-2 2H5q-3 0-3-4h14q0 4 2 4M6 3v14M9 8h8m-8 4h6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1c1 7 3 10 11 11-8 1-10 4-11 11-1-7-3-10-11-11 8-1 10-4 11-11Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 24 24"><path d="M6 5q0-3 3-3h9q3 0 3 5h-4m0-2v14q0 3-3 3H5q-3 0-3-5h10q0 5 3 5m-9-5V5m3 3h5m-5 4h4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path stroke-width="2" d="M12 11v5m0-9v.25"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m9 3 2 7 6 2-6 2-2 7-2-7-6-2 6-2zm10 0 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2 1 21h22zm0 7v5m0 3v.25"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q6 5 12 5t10 7q-4 7-10 7T2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M2 11 12 3 22 11M5 10v11h5v-7h4v7h5V10"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1c0-8 16-8 16 0v1Z"/></symbol>
+<symbol id="i-blades" viewBox="0 0 24 24"><path d="M3 2 7 3 18 15 16 17 4 6ZM14 19l6-6m-3 4 4 4M10 16l-3 3-2-2 3-3M14 8l4-5 4-1-1 4-5 5M4 13l6 6m-3-2-4 4"/></symbol>
+</svg>

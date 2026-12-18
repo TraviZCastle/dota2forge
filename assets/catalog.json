@@ -1,0 +1,4082 @@
+{
+  "source": "https://liquipedia.net/dota2/Portal:Items",
+  "scraped_at": "2026-12-16T11:07:17Z",
+  "recipe": {
+    "file": "recipe.png",
+    "width": 88,
+    "height": 64,
+    "sha256": "65f29a34f1c4840eef5be4588b7dce064ccf8852bec18fece817da26f3ccd6c7"
+  },
+  "items": [
+    {
+      "slug": "aghanims_shard",
+      "name": "Aghanim's Shard",
+      "internal": "item_aghanims_shard",
+      "category": "Consumables",
+      "cost": 1400,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Aghanim's_Shard",
+      "asset": {
+        "file": "aghanims_shard.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4fbd40e7df5dd2b46826dcce67ab856ac726150796813efd1f43558b4df790aa"
+      }
+    },
+    {
+      "slug": "blood_grenade",
+      "name": "Blood Grenade",
+      "internal": "item_blood_grenade",
+      "category": "Consumables",
+      "cost": 50,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Blood_Grenade",
+      "asset": {
+        "file": "blood_grenade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ecd6ae2263d5ac2fe12f27327cbe1543d93f37316a10fa2669ffde7f2f2219b1"
+      }
+    },
+    {
+      "slug": "bottle",
+      "name": "Bottle",
+      "internal": "item_bottle",
+      "category": "Consumables",
+      "cost": 675,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Bottle",
+      "asset": {
+        "file": "bottle.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "0ad902c47c3a773785f86ee10b27a94554bd69bb039dd5b66fadd87133c35c46"
+      }
+    },
+    {
+      "slug": "clarity",
+      "name": "Clarity",
+      "internal": "item_clarity",
+      "category": "Consumables",
+      "cost": 60,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Clarity",
+      "asset": {
+        "file": "clarity.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "6a046af85129fe5d18f11af480ce7071234d3b7467b10eb51ab43652a9a757b8"
+      }
+    },
+    {
+      "slug": "dust_of_appearance",
+      "name": "Dust of Appearance",
+      "internal": "item_dust",
+      "category": "Consumables",
+      "cost": 80,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Dust_of_Appearance",
+      "asset": {
+        "file": "dust_of_appearance.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "d0e4cec488570f9ac940b6fe6bcd31935c10428b8049126d5ac191a79788e455"
+      }
+    },
+    {
+      "slug": "enchanted_mango",
+      "name": "Enchanted Mango",
+      "internal": "item_enchanted_mango",
+      "category": "Consumables",
+      "cost": 65,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Enchanted_Mango",
+      "asset": {
+        "file": "enchanted_mango.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ef507b6d95bfc4f519b4ad01037ee1be9cd44a9c104241e2bbaed3965055562f"
+      }
+    },
+    {
+      "slug": "faerie_fire",
+      "name": "Faerie Fire",
+      "internal": "item_faerie_fire",
+      "category": "Consumables",
+      "cost": 65,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Faerie_Fire",
+      "asset": {
+        "file": "faerie_fire.png",
+        "width": 88,
+        "height": 62,
+        "sha256": "eea5fd6548238b498f4148532fc462710ff9366a47c3a5254d5a9c36983d33e8"
+      }
+    },
+    {
+      "slug": "healing_salve",
+      "name": "Healing Salve",
+      "internal": "item_flask",
+      "category": "Consumables",
+      "cost": 100,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Healing_Salve",
+      "asset": {
+        "file": "healing_salve.png",
+        "width": 87,
+        "height": 64,
+        "sha256": "51c179f8899d825ab6cdd95685394e594233cb441942affbef421feeddee85f1"
+      }
+    },
+    {
+      "slug": "infused_raindrops",
+      "name": "Infused Raindrops",
+      "internal": "item_infused_raindrop",
+      "category": "Consumables",
+      "cost": 225,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Infused_Raindrops",
+      "asset": {
+        "file": "infused_raindrops.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "edb6b8a0e6ab03276f1287bace0e7b928e98de400bc7d0e16744b697de8026d6"
+      }
+    },
+    {
+      "slug": "observer_ward",
+      "name": "Observer Ward",
+      "internal": "item_ward_observer",
+      "category": "Consumables",
+      "cost": 0,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Observer_Ward",
+      "asset": {
+        "file": "observer_ward.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "d76c8437fde6ffe2a74116401b902f40c30d0087b8979d8121147e970197ec50"
+      }
+    },
+    {
+      "slug": "sentry_ward",
+      "name": "Sentry Ward",
+      "internal": "item_ward_sentry",
+      "category": "Consumables",
+      "cost": 50,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Sentry_Ward",
+      "asset": {
+        "file": "sentry_ward.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9f53b8369b7fdfb27d7be23dd97da011b005a168247cb96f6d7938151a292228"
+      }
+    },
+    {
+      "slug": "smoke_of_deceit",
+      "name": "Smoke of Deceit",
+      "internal": "item_smoke_of_deceit",
+      "category": "Consumables",
+      "cost": 50,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Smoke_of_Deceit",
+      "asset": {
+        "file": "smoke_of_deceit.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e48eb4d22685ce6367c58ec380fede33b2e8a02172b0cbd7a0299927ed988a03"
+      }
+    },
+    {
+      "slug": "tango",
+      "name": "Tango",
+      "internal": "item_tango",
+      "category": "Consumables",
+      "cost": 90,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Tango",
+      "asset": {
+        "file": "tango.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "856d25836f174cd0455bfe418ccc916e9015fd082213232bbe95b1798acb3ca8"
+      }
+    },
+    {
+      "slug": "town_portal_scroll",
+      "name": "Town Portal Scroll",
+      "internal": "item_tpscroll",
+      "category": "Consumables",
+      "cost": 100,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Town_Portal_Scroll",
+      "asset": {
+        "file": "town_portal_scroll.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b15a4efb9c40f8190026885b258f9f78fd6141dd5eda61e5de8b27c73a946dfa"
+      }
+    },
+    {
+      "slug": "band_of_elvenskin",
+      "name": "Band of Elvenskin",
+      "internal": "item_boots_of_elves",
+      "category": "Attributes",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Band_of_Elvenskin",
+      "asset": {
+        "file": "band_of_elvenskin.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3213a3240fea13288bb59e9517fbd5c4aa90d626df768bc26fc8d6be7464d0b4"
+      }
+    },
+    {
+      "slug": "belt_of_strength",
+      "name": "Belt of Strength",
+      "internal": "item_belt_of_strength",
+      "category": "Attributes",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Belt_of_Strength",
+      "asset": {
+        "file": "belt_of_strength.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "19a438b08be18f70cbd6b58a7742af9cfd8a9c0bc407399e9afc1a541f1675c8"
+      }
+    },
+    {
+      "slug": "blade_of_alacrity",
+      "name": "Blade of Alacrity",
+      "internal": "item_blade_of_alacrity",
+      "category": "Attributes",
+      "cost": 1000,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Blade_of_Alacrity",
+      "asset": {
+        "file": "blade_of_alacrity.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "71f0a35d9ee8e93337a02523c591fcccd3d52ed5ce817aab57236ea48b4dae4f"
+      }
+    },
+    {
+      "slug": "circlet",
+      "name": "Circlet",
+      "internal": "item_circlet",
+      "category": "Attributes",
+      "cost": 155,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Circlet",
+      "asset": {
+        "file": "circlet.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "86fed8a658b270197cc0c53905fed9aa9e0a71e1dc850121bda37a037b9d02b1"
+      }
+    },
+    {
+      "slug": "crown",
+      "name": "Crown",
+      "internal": "item_crown",
+      "category": "Attributes",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Crown",
+      "asset": {
+        "file": "crown.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a50bd1dd7d725c0d68f1b7442fce0c936890dbe90636de7fb749d419288df992"
+      }
+    },
+    {
+      "slug": "diadem",
+      "name": "Diadem",
+      "internal": "item_diadem",
+      "category": "Attributes",
+      "cost": 1000,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Diadem",
+      "asset": {
+        "file": "diadem.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "420bc3a73cdd53ff3ca03a40920f30d4223cfb8d9dada410457ba819a8231a83"
+      }
+    },
+    {
+      "slug": "gauntlets_of_strength",
+      "name": "Gauntlets of Strength",
+      "internal": "item_gauntlets",
+      "category": "Attributes",
+      "cost": 140,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Gauntlets_of_Strength",
+      "asset": {
+        "file": "gauntlets_of_strength.png",
+        "width": 81,
+        "height": 64,
+        "sha256": "80b701ffd709be8bd7358793171b62562d788f55e09509f9ce0d32399005e8b6"
+      }
+    },
+    {
+      "slug": "ghost_scepter",
+      "name": "Ghost Scepter",
+      "internal": "item_ghost",
+      "category": "Attributes",
+      "cost": 1500,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ghost_Scepter",
+      "asset": {
+        "file": "ghost_scepter.png",
+        "width": 86,
+        "height": 64,
+        "sha256": "036fe5c17f83f63b50110dc4123ed8bf9a4c83bbed51290655513f155129a21a"
+      }
+    },
+    {
+      "slug": "iron_branch",
+      "name": "Iron Branch",
+      "internal": "item_branches",
+      "category": "Attributes",
+      "cost": 55,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Iron_Branch",
+      "asset": {
+        "file": "iron_branch.png",
+        "width": 87,
+        "height": 64,
+        "sha256": "ab20e71497de854ec9e0db98aee2a32d6679bd0bd0c45a454a451bd003b3e850"
+      }
+    },
+    {
+      "slug": "mantle_of_intelligence",
+      "name": "Mantle of Intelligence",
+      "internal": "item_mantle",
+      "category": "Attributes",
+      "cost": 140,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Mantle_of_Intelligence",
+      "asset": {
+        "file": "mantle_of_intelligence.png",
+        "width": 87,
+        "height": 64,
+        "sha256": "cec6075ebceb40a779457077c44dd0e8fb64a175438667eb30e5ad5886740ebf"
+      }
+    },
+    {
+      "slug": "ogre_axe",
+      "name": "Ogre Axe",
+      "internal": "item_ogre_axe",
+      "category": "Attributes",
+      "cost": 1000,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ogre_Axe",
+      "asset": {
+        "file": "ogre_axe.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "fe32c86fc49e90355f29377be3741514531792346d162d6e2d361f0529f6d2ff"
+      }
+    },
+    {
+      "slug": "robe_of_the_magi",
+      "name": "Robe of the Magi",
+      "internal": "item_robe",
+      "category": "Attributes",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Robe_of_the_Magi",
+      "asset": {
+        "file": "robe_of_the_magi.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "77accff176c9db6eefc3e0e78c9f57312dd845e15666fd31dcf1e0b1b5244d5f"
+      }
+    },
+    {
+      "slug": "slippers_of_agility",
+      "name": "Slippers of Agility",
+      "internal": "item_slippers",
+      "category": "Attributes",
+      "cost": 140,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Slippers_of_Agility",
+      "asset": {
+        "file": "slippers_of_agility.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "0d19a50ee31ba9ed6292a3f3e011d944d90d993cb087533a75e1bbbee3ea094d"
+      }
+    },
+    {
+      "slug": "staff_of_wizardry",
+      "name": "Staff of Wizardry",
+      "internal": "item_staff_of_wizardry",
+      "category": "Attributes",
+      "cost": 1000,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Staff_of_Wizardry",
+      "asset": {
+        "file": "staff_of_wizardry.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "de9f58b77f9d6cefd81c1c040015d6f276cd9d3afb5b55d65ff2aa553be06da3"
+      }
+    },
+    {
+      "slug": "blades_of_attack",
+      "name": "Blades of Attack",
+      "internal": "item_blades_of_attack",
+      "category": "Equipment",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Blades_of_Attack",
+      "asset": {
+        "file": "blades_of_attack.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "16c19a00855e77da957d2257f4e8fcf4e53840a748807be8df5dc597072ce37d"
+      }
+    },
+    {
+      "slug": "blitz_knuckles",
+      "name": "Blitz Knuckles",
+      "internal": "item_blitz_knuckles",
+      "category": "Equipment",
+      "cost": 1000,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Blitz_Knuckles",
+      "asset": {
+        "file": "blitz_knuckles.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4e8ced2601e8876d3c910115e05aee5488e3ba18e6befad52b9f6a0e76c9823a"
+      }
+    },
+    {
+      "slug": "broadsword",
+      "name": "Broadsword",
+      "internal": "item_broadsword",
+      "category": "Equipment",
+      "cost": 1000,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Broadsword",
+      "asset": {
+        "file": "broadsword.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e89d939120b69935735c8202f88a952b193fadc2a5095e14d6767b57c16cbe2e"
+      }
+    },
+    {
+      "slug": "chainmail",
+      "name": "Chainmail",
+      "internal": "item_chainmail",
+      "category": "Equipment",
+      "cost": 500,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Chainmail",
+      "asset": {
+        "file": "chainmail.png",
+        "width": 85,
+        "height": 64,
+        "sha256": "105ec3863c476bec53b3a1162544430963ab2ed8d0ce63e7220e37b866d42aee"
+      }
+    },
+    {
+      "slug": "claymore",
+      "name": "Claymore",
+      "internal": "item_claymore",
+      "category": "Equipment",
+      "cost": 1350,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Claymore",
+      "asset": {
+        "file": "claymore.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "79fd90cb3843a4538e4bd3cc36afa66b730fc07a5e1fbe2ddfa3e57a3008410f"
+      }
+    },
+    {
+      "slug": "gloves_of_haste",
+      "name": "Gloves of Haste",
+      "internal": "item_gloves",
+      "category": "Equipment",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Gloves_of_Haste",
+      "asset": {
+        "file": "gloves_of_haste.png",
+        "width": 86,
+        "height": 64,
+        "sha256": "15afa7b8f8832599a5c11fc8c204b33ea13f9e0ebe8815d62e1b73fe08771e5e"
+      }
+    },
+    {
+      "slug": "helm_of_iron_will",
+      "name": "Helm of Iron Will",
+      "internal": "item_helm_of_iron_will",
+      "category": "Equipment",
+      "cost": 975,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Helm_of_Iron_Will",
+      "asset": {
+        "file": "helm_of_iron_will.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "cd37342b42784ead0d794a3f852af9ad7ed9b9d772cd39fa1a5d77393d52d345"
+      }
+    },
+    {
+      "slug": "mithril_hammer",
+      "name": "Mithril Hammer",
+      "internal": "item_mithril_hammer",
+      "category": "Equipment",
+      "cost": 1600,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Mithril_Hammer",
+      "asset": {
+        "file": "mithril_hammer.png",
+        "width": 87,
+        "height": 64,
+        "sha256": "b1fcd191442156fe6091c374ff2d0072a12a87e86d00ab50c2301b7acc93686a"
+      }
+    },
+    {
+      "slug": "orb_of_blight",
+      "name": "Orb of Blight",
+      "internal": "item_blight_stone",
+      "category": "Equipment",
+      "cost": 300,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Orb_of_Blight",
+      "asset": {
+        "file": "orb_of_blight.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "f99c317f1447763e535fd1c6e58f76820ac6be906f6cc9ad49849351be9c36d2"
+      }
+    },
+    {
+      "slug": "orb_of_frost",
+      "name": "Orb of Frost",
+      "internal": "item_orb_of_frost",
+      "category": "Equipment",
+      "cost": 300,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Orb_of_Frost",
+      "asset": {
+        "file": "orb_of_frost.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "30429b8d2731b752f4cffec634f1c4544ecfd17fc4645e309ff282d45212bc0c"
+      }
+    },
+    {
+      "slug": "orb_of_venom",
+      "name": "Orb of Venom",
+      "internal": "item_orb_of_venom",
+      "category": "Equipment",
+      "cost": 350,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Orb_of_Venom",
+      "asset": {
+        "file": "orb_of_venom.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "690e35f984670e7abd9b6bf3af63a362ed4ca26147569663ccc26e964a837d03"
+      }
+    },
+    {
+      "slug": "quarterstaff",
+      "name": "Quarterstaff",
+      "internal": "item_quarterstaff",
+      "category": "Equipment",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Quarterstaff",
+      "asset": {
+        "file": "quarterstaff.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "05caeb454f2985833ff9e20b72758a697929c543296cd671dcc7b62c20e149f1"
+      }
+    },
+    {
+      "slug": "quelling_blade",
+      "name": "Quelling Blade",
+      "internal": "item_quelling_blade",
+      "category": "Equipment",
+      "cost": 100,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Quelling_Blade",
+      "asset": {
+        "file": "quelling_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "bf7ed74fc3a411d53ac98de5e87e7623a8289056a97667876a5f8308dfb36f8a"
+      }
+    },
+    {
+      "slug": "ring_of_protection",
+      "name": "Ring of Protection",
+      "internal": "item_ring_of_protection",
+      "category": "Equipment",
+      "cost": 175,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ring_of_Protection",
+      "asset": {
+        "file": "ring_of_protection.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b23aa0094bd25a36eed5d6bbc4be81c4f4307063d305ffe85f2ae59b2d7732d7"
+      }
+    },
+    {
+      "slug": "splintmail",
+      "name": "Splintmail",
+      "internal": "item_splintmail",
+      "category": "Equipment",
+      "cost": 950,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Splintmail",
+      "asset": {
+        "file": "splintmail.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "7438aa1724f93d79cc97327a6b56028fc1a200757de946f0a571b9f62d5c0d0d"
+      }
+    },
+    {
+      "slug": "blink_dagger",
+      "name": "Blink Dagger",
+      "internal": "item_blink",
+      "category": "Miscellaneous",
+      "cost": 2250,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Blink_Dagger",
+      "asset": {
+        "file": "blink_dagger.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "bdd416320a9f20bcf11300ae876be62133a689d9791d77252e08cc3bac0ba848"
+      }
+    },
+    {
+      "slug": "boots_of_speed",
+      "name": "Boots of Speed",
+      "internal": "item_boots",
+      "category": "Miscellaneous",
+      "cost": 500,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Boots_of_Speed",
+      "asset": {
+        "file": "boots_of_speed.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ca10d24914cf0e8fb258a6f2f79557e56272bc28c8cd663e51919ed70440e56d"
+      }
+    },
+    {
+      "slug": "chasm_stone",
+      "name": "Chasm Stone",
+      "internal": "item_chasm_stone",
+      "category": "Miscellaneous",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Chasm_Stone",
+      "asset": {
+        "file": "chasm_stone.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9236dd46ae1dc1bef2934ce6cba8dc8bd82ed4075efabc5fee08f01ece288f36"
+      }
+    },
+    {
+      "slug": "cloak",
+      "name": "Cloak",
+      "internal": "item_cloak",
+      "category": "Miscellaneous",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Cloak",
+      "asset": {
+        "file": "cloak.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "f20185074d18c7b281556c34be52154a624f9dc74f9de6bd08c97f6d7313dc1b"
+      }
+    },
+    {
+      "slug": "fluffy_hat",
+      "name": "Fluffy Hat",
+      "internal": "item_fluffy_hat",
+      "category": "Miscellaneous",
+      "cost": 250,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Fluffy_Hat",
+      "asset": {
+        "file": "fluffy_hat.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ad052ce368038ee6094d67692b22c632e8d84999c373cbdbb34a61a41f530fba"
+      }
+    },
+    {
+      "slug": "gem_of_true_sight",
+      "name": "Gem of True Sight",
+      "internal": "item_gem",
+      "category": "Miscellaneous",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Gem_of_True_Sight",
+      "asset": {
+        "file": "gem_of_true_sight.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4872e989f521afeb9a61dc7ce84bbf3ea1dcd2995dbeb5f1c97f12b00d0fb3ac"
+      }
+    },
+    {
+      "slug": "magic_stick",
+      "name": "Magic Stick",
+      "internal": "item_magic_stick",
+      "category": "Miscellaneous",
+      "cost": 200,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Magic_Stick",
+      "asset": {
+        "file": "magic_stick.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "5a022841776b38cc9ac15a6d8ba795dcae8aba9f90684a53102ddf36fbc48620"
+      }
+    },
+    {
+      "slug": "morbid_mask",
+      "name": "Morbid Mask",
+      "internal": "item_lifesteal",
+      "category": "Miscellaneous",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Morbid_Mask",
+      "asset": {
+        "file": "morbid_mask.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "fb4a92b22456e2b257f95a72abd91a0df0650e2b03d40ed7fad91f3cd04e9efb"
+      }
+    },
+    {
+      "slug": "ring_of_regen",
+      "name": "Ring of Regen",
+      "internal": "item_ring_of_regen",
+      "category": "Miscellaneous",
+      "cost": 175,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ring_of_Regen",
+      "asset": {
+        "file": "ring_of_regen.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "fe980104b710e1a415e53151104acfcdf2f31658e46401a51325e60affbc9889"
+      }
+    },
+    {
+      "slug": "sages_mask",
+      "name": "Sage's Mask",
+      "internal": "item_sobi_mask",
+      "category": "Miscellaneous",
+      "cost": 175,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Sage's_Mask",
+      "asset": {
+        "file": "sages_mask.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a640da02252a2f7e39c74fcfb4706b0e54844a01002c8eff689fda657508b5fc"
+      }
+    },
+    {
+      "slug": "shadow_amulet",
+      "name": "Shadow Amulet",
+      "internal": "item_shadow_amulet",
+      "category": "Miscellaneous",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Shadow_Amulet",
+      "asset": {
+        "file": "shadow_amulet.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "82f5c38ba3fb305d19e6e36d8cb8cd0d17b3f33b3ceb6377e6176d9adda81842"
+      }
+    },
+    {
+      "slug": "shawl",
+      "name": "Shawl",
+      "internal": "item_shawl",
+      "category": "Miscellaneous",
+      "cost": 450,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Shawl",
+      "asset": {
+        "file": "shawl.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "c3703703a202345b96df7a657f6f682c7c63cbbe73a21d9fd631c48b5d31f829"
+      }
+    },
+    {
+      "slug": "voodoo_mask",
+      "name": "Voodoo Mask",
+      "internal": "item_voodoo_mask",
+      "category": "Miscellaneous",
+      "cost": 650,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Voodoo_Mask",
+      "asset": {
+        "file": "voodoo_mask.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "671b4349505dec7fe4f58ecd2b1a9cec158374058da95a9142414a90648c8344"
+      }
+    },
+    {
+      "slug": "wind_lace",
+      "name": "Wind Lace",
+      "internal": "item_wind_lace",
+      "category": "Miscellaneous",
+      "cost": 225,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Wind_Lace",
+      "asset": {
+        "file": "wind_lace.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "5ec0bd808e6b4eb7df5d554c4aa812b90af000723e87c911de1f1941a54fbe35"
+      }
+    },
+    {
+      "slug": "wizard_hat",
+      "name": "Wizard Hat",
+      "internal": "item_wizard_hat",
+      "category": "Miscellaneous",
+      "cost": 250,
+      "home": true,
+      "secret": false,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Wizard_Hat",
+      "asset": {
+        "file": "wizard_hat.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9fb2724ff9528567c1ce18d3a75f10dcd6491a23dcf0927c2e8461a0ae673575"
+      }
+    },
+    {
+      "slug": "demon_edge",
+      "name": "Demon Edge",
+      "internal": "item_demon_edge",
+      "category": "Secret Shop",
+      "cost": 2200,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Demon_Edge",
+      "asset": {
+        "file": "demon_edge.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "53e344b7f061aeb1dda8be1888a274da846a51beef4f3e5bc453486e567c1b10"
+      }
+    },
+    {
+      "slug": "eaglesong",
+      "name": "Eaglesong",
+      "internal": "item_eagle",
+      "category": "Secret Shop",
+      "cost": 2800,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Eaglesong",
+      "asset": {
+        "file": "eaglesong.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b840b05c3e4aec6f01057d9eb572edded60dc73feeca8f9759c299df567225e9"
+      }
+    },
+    {
+      "slug": "energy_booster",
+      "name": "Energy Booster",
+      "internal": "item_energy_booster",
+      "category": "Secret Shop",
+      "cost": 800,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Energy_Booster",
+      "asset": {
+        "file": "energy_booster.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "02edbcd9578d340f4b5b937168557a804e7eaae192337947e709ee51a4427578"
+      }
+    },
+    {
+      "slug": "hyperstone",
+      "name": "Hyperstone",
+      "internal": "item_hyperstone",
+      "category": "Secret Shop",
+      "cost": 2000,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Hyperstone",
+      "asset": {
+        "file": "hyperstone.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "811c7af427bedbcae2c49266407929623b23bc7c851b11d9d2edb067a7548c9d"
+      }
+    },
+    {
+      "slug": "mystic_staff",
+      "name": "Mystic Staff",
+      "internal": "item_mystic_staff",
+      "category": "Secret Shop",
+      "cost": 2800,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Mystic_Staff",
+      "asset": {
+        "file": "mystic_staff.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "fc378929ec253eaae05fd4dbed16b2545916e588cef092953d1632dff320e376"
+      }
+    },
+    {
+      "slug": "platemail",
+      "name": "Platemail",
+      "internal": "item_platemail",
+      "category": "Secret Shop",
+      "cost": 1400,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Platemail",
+      "asset": {
+        "file": "platemail.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e29349efa58a1312f7d407f62cba65d3a916af05abdd043aa2b8b59d85e83c45"
+      }
+    },
+    {
+      "slug": "point_booster",
+      "name": "Point Booster",
+      "internal": "item_point_booster",
+      "category": "Secret Shop",
+      "cost": 1200,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Point_Booster",
+      "asset": {
+        "file": "point_booster.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "82b5ccc127a779542db6f874c7aa10740ed9a7fda083af4ff1623b2606b927a0"
+      }
+    },
+    {
+      "slug": "reaver",
+      "name": "Reaver",
+      "internal": "item_reaver",
+      "category": "Secret Shop",
+      "cost": 2800,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Reaver",
+      "asset": {
+        "file": "reaver.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e774b9b2ae93de4d1a7d36af163cd15d2df0ce6e6ea60a144608a75c2a1b7d70"
+      }
+    },
+    {
+      "slug": "ring_of_health",
+      "name": "Ring of Health",
+      "internal": "item_ring_of_health",
+      "category": "Secret Shop",
+      "cost": 700,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ring_of_Health",
+      "asset": {
+        "file": "ring_of_health.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "5b0afbc5cd2fa82fc35ebe9e71818e6ae866ffcfab45719444de64b86b59e9f1"
+      }
+    },
+    {
+      "slug": "ring_of_tarrasque",
+      "name": "Ring of Tarrasque",
+      "internal": "item_ring_of_tarrasque",
+      "category": "Secret Shop",
+      "cost": 1700,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ring_of_Tarrasque",
+      "asset": {
+        "file": "ring_of_tarrasque.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "777e3bc32d5e9b88722a3f657abc3c1b2fc938a31004fba29c646c4865781f11"
+      }
+    },
+    {
+      "slug": "sacred_relic",
+      "name": "Sacred Relic",
+      "internal": "item_relic",
+      "category": "Secret Shop",
+      "cost": 3400,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Sacred_Relic",
+      "asset": {
+        "file": "sacred_relic.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "045adb6b24047b9f363ad73d7f09f45a8a10853a81eb1cefda34cf51f0e2a343"
+      }
+    },
+    {
+      "slug": "talisman_of_evasion",
+      "name": "Talisman of Evasion",
+      "internal": "item_talisman_of_evasion",
+      "category": "Secret Shop",
+      "cost": 1300,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Talisman_of_Evasion",
+      "asset": {
+        "file": "talisman_of_evasion.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "0afbcb5322bc42516fc66f097deb90cf550eeedf2b393c875640d5f305056f0a"
+      }
+    },
+    {
+      "slug": "tiara_of_selemene",
+      "name": "Tiara of Selemene",
+      "internal": "item_tiara_of_Selemene",
+      "category": "Secret Shop",
+      "cost": 1700,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Tiara_of_Selemene",
+      "asset": {
+        "file": "tiara_of_selemene.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b110e023a1f579c267a799f3356ade99081caf831e973f6f7202979b4ebe1abc"
+      }
+    },
+    {
+      "slug": "ultimate_orb",
+      "name": "Ultimate Orb",
+      "internal": "item_ultimate_orb",
+      "category": "Secret Shop",
+      "cost": 2800,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ultimate_Orb",
+      "asset": {
+        "file": "ultimate_orb.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "da28652b1452aaf33ebbeb724b55c0108b68c4107488b5fb9e98d6fa75ebb562"
+      }
+    },
+    {
+      "slug": "vitality_booster",
+      "name": "Vitality Booster",
+      "internal": "item_vitality_booster",
+      "category": "Secret Shop",
+      "cost": 1000,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Vitality_Booster",
+      "asset": {
+        "file": "vitality_booster.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2ead19fea49e7b7aeed5ac4a3a4ea7da89ecaf8d6315cd3591fa5b569ef3aaa6"
+      }
+    },
+    {
+      "slug": "void_stone",
+      "name": "Void Stone",
+      "internal": "item_void_stone",
+      "category": "Secret Shop",
+      "cost": 700,
+      "home": false,
+      "secret": true,
+      "recipes": [],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Void_Stone",
+      "asset": {
+        "file": "void_stone.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b14c5df62d9926062f8130d9ecac75fb98153deac87fb793a64786138d1c4208"
+      }
+    },
+    {
+      "slug": "bloodslinger",
+      "name": "Bloodslinger",
+      "internal": "item_bloodslinger",
+      "category": "Accessories",
+      "cost": 925,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "sages_mask",
+          "mantle_of_intelligence",
+          "mantle_of_intelligence",
+          "blood_grenade"
+        ]
+      ],
+      "fee": 420,
+      "wiki": "https://liquipedia.net/dota2/Bloodslinger",
+      "asset": {
+        "file": "bloodslinger.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "6779a1c8ee61887ac2ef338c4dea63b34f97cd9e915747bf049de87d9f2a2a18"
+      }
+    },
+    {
+      "slug": "boots_of_travel",
+      "name": "Boots of Travel",
+      "internal": "item_travel_boots",
+      "category": "Accessories",
+      "cost": 2500,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "boots_of_speed"
+        ]
+      ],
+      "fee": 2000,
+      "wiki": "https://liquipedia.net/dota2/Boots_of_Travel",
+      "asset": {
+        "file": "boots_of_travel.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "c3bb524138cc073bc960b10c92725a42575a3fd00839afbd6fa4fa0c6357457c"
+      }
+    },
+    {
+      "slug": "bracer",
+      "name": "Bracer",
+      "internal": "item_bracer",
+      "category": "Accessories",
+      "cost": 505,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "circlet",
+          "gauntlets_of_strength"
+        ]
+      ],
+      "fee": 210,
+      "wiki": "https://liquipedia.net/dota2/Bracer",
+      "asset": {
+        "file": "bracer.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4d7a0071ade600bd4a62e32aa0570f802512ecf0a50845501f35a6220d8f8489"
+      }
+    },
+    {
+      "slug": "falcon_blade",
+      "name": "Falcon Blade",
+      "internal": "item_falcon_blade",
+      "category": "Accessories",
+      "cost": 1125,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "blades_of_attack",
+          "fluffy_hat",
+          "sages_mask"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Falcon_Blade",
+      "asset": {
+        "file": "falcon_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e9555a19dc2a3cc01cd5d06906c2934e5b812d8513e0b8d0f4770cc1a3b4d160"
+      }
+    },
+    {
+      "slug": "hand_of_midas",
+      "name": "Hand of Midas",
+      "internal": "item_hand_of_midas",
+      "category": "Accessories",
+      "cost": 2200,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "gloves_of_haste"
+        ]
+      ],
+      "fee": 1750,
+      "wiki": "https://liquipedia.net/dota2/Hand_of_Midas",
+      "asset": {
+        "file": "hand_of_midas.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "0db426900528143d7e0d5d7f0d915acda94c7b218e69e0f5f72e3848c7e2a546"
+      }
+    },
+    {
+      "slug": "magic_wand",
+      "name": "Magic Wand",
+      "internal": "item_magic_wand",
+      "category": "Accessories",
+      "cost": 460,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "magic_stick",
+          "iron_branch",
+          "iron_branch"
+        ]
+      ],
+      "fee": 150,
+      "wiki": "https://liquipedia.net/dota2/Magic_Wand",
+      "asset": {
+        "file": "magic_wand.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "d6ecfb9dd28373ace615d9160cc394062b1f4756b52ea3a9e481e1662b581439"
+      }
+    },
+    {
+      "slug": "mask_of_madness",
+      "name": "Mask of Madness",
+      "internal": "item_mask_of_madness",
+      "category": "Accessories",
+      "cost": 1800,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "quarterstaff",
+          "morbid_mask"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Mask_of_Madness",
+      "asset": {
+        "file": "mask_of_madness.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "f9f824ac10a68a1256371393b69fe669716d69c4742103be809490d31a6debba"
+      }
+    },
+    {
+      "slug": "moon_shard",
+      "name": "Moon Shard",
+      "internal": "item_moon_shard",
+      "category": "Accessories",
+      "cost": 4000,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "hyperstone",
+          "hyperstone"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Moon_Shard",
+      "asset": {
+        "file": "moon_shard.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "d6ace99acf8988943aeeaec98a686be82581aaea86f7c6683fa863c94cce07d1"
+      }
+    },
+    {
+      "slug": "null_talisman",
+      "name": "Null Talisman",
+      "internal": "item_null_talisman",
+      "category": "Accessories",
+      "cost": 505,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "circlet",
+          "mantle_of_intelligence"
+        ]
+      ],
+      "fee": 210,
+      "wiki": "https://liquipedia.net/dota2/Null_Talisman",
+      "asset": {
+        "file": "null_talisman.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ef195800a9d9957b08470240139c78d3261b2d844c50a0718c2dbd9ffa5ee57c"
+      }
+    },
+    {
+      "slug": "oblivion_staff",
+      "name": "Oblivion Staff",
+      "internal": "item_oblivion_staff",
+      "category": "Accessories",
+      "cost": 1625,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "blitz_knuckles",
+          "robe_of_the_magi",
+          "sages_mask"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Oblivion_Staff",
+      "asset": {
+        "file": "oblivion_staff.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3759c5f55d00cecc787766120cce43f48b33eab03abb4a41add2dc0fbe9134bc"
+      }
+    },
+    {
+      "slug": "orb_of_corrosion",
+      "name": "Orb of Corrosion",
+      "internal": "item_orb_of_corrosion",
+      "category": "Accessories",
+      "cost": 880,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "orb_of_frost",
+          "orb_of_blight",
+          "slippers_of_agility",
+          "slippers_of_agility"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Orb_of_Corrosion",
+      "asset": {
+        "file": "orb_of_corrosion.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "eb541341e300a903db2cd66ffd2d1061eea67d7c0b7d3258ab12cd32f02a37d6"
+      }
+    },
+    {
+      "slug": "perseverance",
+      "name": "Perseverance",
+      "internal": "item_pers",
+      "category": "Accessories",
+      "cost": 1400,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "ring_of_health",
+          "void_stone"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Perseverance",
+      "asset": {
+        "file": "perseverance.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "c81ea971b8061d08acb5dfec266642994637b69df76110ce726356edd7e53b04"
+      }
+    },
+    {
+      "slug": "phase_boots",
+      "name": "Phase Boots",
+      "internal": "item_phase_boots",
+      "category": "Accessories",
+      "cost": 1450,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "boots_of_speed",
+          "chainmail",
+          "blades_of_attack"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Phase_Boots",
+      "asset": {
+        "file": "phase_boots.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a168b83336544a322e2146667db8da2593d18c2e92f6b4a692d15ca618f6cdb2"
+      }
+    },
+    {
+      "slug": "power_treads",
+      "name": "Power Treads",
+      "internal": "item_power_treads",
+      "category": "Accessories",
+      "cost": 1400,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "boots_of_speed",
+          "gloves_of_haste",
+          "belt_of_strength"
+        ],
+        [
+          "boots_of_speed",
+          "gloves_of_haste",
+          "band_of_elvenskin"
+        ],
+        [
+          "boots_of_speed",
+          "gloves_of_haste",
+          "robe_of_the_magi"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Power_Treads",
+      "asset": {
+        "file": "power_treads.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "64f984a91f5b1a239db05fd28ebfce437abced42a45e260aa18fe86328de9683"
+      }
+    },
+    {
+      "slug": "soul_ring",
+      "name": "Soul Ring",
+      "internal": "item_soul_ring",
+      "category": "Accessories",
+      "cost": 805,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ring_of_protection",
+          "gauntlets_of_strength",
+          "gauntlets_of_strength"
+        ]
+      ],
+      "fee": 350,
+      "wiki": "https://liquipedia.net/dota2/Soul_Ring",
+      "asset": {
+        "file": "soul_ring.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "f26424b5c0f57dad109c75e71a15170ca6f6a28b148f70d07dfdb7962b31d6e2"
+      }
+    },
+    {
+      "slug": "wraith_band",
+      "name": "Wraith Band",
+      "internal": "item_wraith_band",
+      "category": "Accessories",
+      "cost": 505,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "circlet",
+          "slippers_of_agility"
+        ]
+      ],
+      "fee": 210,
+      "wiki": "https://liquipedia.net/dota2/Wraith_Band",
+      "asset": {
+        "file": "wraith_band.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "5d66f772df5517dec26b05edeabb6c4d09a8b7d689edd5de92bb5cdb37e6020e"
+      }
+    },
+    {
+      "slug": "arcane_boots",
+      "name": "Arcane Boots",
+      "internal": "item_arcane_boots",
+      "category": "Support",
+      "cost": 1500,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "boots_of_speed",
+          "ring_of_basilius",
+          "wizard_hat"
+        ]
+      ],
+      "fee": 325,
+      "wiki": "https://liquipedia.net/dota2/Arcane_Boots",
+      "asset": {
+        "file": "arcane_boots.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b29f61d279e3bf40f3844c6c83248ffac25245c41c8cf465c749751ffd7ae53d"
+      }
+    },
+    {
+      "slug": "boots_of_bearing",
+      "name": "Boots of Bearing",
+      "internal": "item_boots_of_bearing",
+      "category": "Support",
+      "cost": 4225,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "tranquil_boots",
+          "drum_of_endurance",
+          "ring_of_tarrasque"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Boots_of_Bearing",
+      "asset": {
+        "file": "boots_of_bearing.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4cc582f160815e5133147ca886aab10b6361027dbaa2e42428d5f05f703b6a9f"
+      }
+    },
+    {
+      "slug": "caduceus",
+      "name": "Caduceus",
+      "internal": "item_caduceus",
+      "category": "Support",
+      "cost": 5400,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "force_staff",
+          "phylactery"
+        ]
+      ],
+      "fee": 600,
+      "wiki": "https://liquipedia.net/dota2/Caduceus",
+      "asset": {
+        "file": "caduceus.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "eb94d04ab294a2022166fc5ef32b6ec29a7981fb09d271f55ba3da4843df9655"
+      }
+    },
+    {
+      "slug": "drum_of_endurance",
+      "name": "Drum of Endurance",
+      "internal": "item_ancient_janggo",
+      "category": "Support",
+      "cost": 1625,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "headdress",
+          "belt_of_strength",
+          "wind_lace"
+        ]
+      ],
+      "fee": 525,
+      "wiki": "https://liquipedia.net/dota2/Drum_of_Endurance",
+      "asset": {
+        "file": "drum_of_endurance.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3290ed93c6a9304f3224772ec92fcbd87096262825e2b15abda5e934800b3590"
+      }
+    },
+    {
+      "slug": "essence_distiller",
+      "name": "Essence Distiller",
+      "internal": "item_essence_distiller",
+      "category": "Support",
+      "cost": 1775,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "urn_of_shadows",
+          "chainmail",
+          "wizard_hat"
+        ]
+      ],
+      "fee": 150,
+      "wiki": "https://liquipedia.net/dota2/Essence_Distiller",
+      "asset": {
+        "file": "essence_distiller.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "609f6c5ae1d5017601f9cf55a824cfe8d22307c410cd5ac00774b60e05b24dda"
+      }
+    },
+    {
+      "slug": "force_staff",
+      "name": "Force Staff",
+      "internal": "item_force_staff",
+      "category": "Support",
+      "cost": 2200,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "staff_of_wizardry",
+          "fluffy_hat"
+        ]
+      ],
+      "fee": 950,
+      "wiki": "https://liquipedia.net/dota2/Force_Staff",
+      "asset": {
+        "file": "force_staff.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "bbe28f51365ef6c6d419a796c839e8afdd3ae62df96505bbffd4b08f73853b3a"
+      }
+    },
+    {
+      "slug": "glimmer_cape",
+      "name": "Glimmer Cape",
+      "internal": "item_glimmer_cape",
+      "category": "Support",
+      "cost": 2150,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "shadow_amulet",
+          "shawl"
+        ]
+      ],
+      "fee": 800,
+      "wiki": "https://liquipedia.net/dota2/Glimmer_Cape",
+      "asset": {
+        "file": "glimmer_cape.png",
+        "width": 88,
+        "height": 62,
+        "sha256": "cb028a25e65a7c9ff7340b2d3a5bad43b0754ae2c2aa5196801875982d0a6b70"
+      }
+    },
+    {
+      "slug": "guardian_greaves",
+      "name": "Guardian Greaves",
+      "internal": "item_guardian_greaves",
+      "category": "Support",
+      "cost": 4350,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "arcane_boots",
+          "mekansm"
+        ]
+      ],
+      "fee": 1075,
+      "wiki": "https://liquipedia.net/dota2/Guardian_Greaves",
+      "asset": {
+        "file": "guardian_greaves.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9b499de1f7bfb4e36dd8407a07b9e4d4a0c2b0cd2ce0d2a0eaeb3f957d21abb3"
+      }
+    },
+    {
+      "slug": "headdress",
+      "name": "Headdress",
+      "internal": "item_headdress",
+      "category": "Support",
+      "cost": 425,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ring_of_regen"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Headdress",
+      "asset": {
+        "file": "headdress.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9fb685288f8a403e63f1b099ce51af69aa1ce284386e988589b4ed140f3a0620"
+      }
+    },
+    {
+      "slug": "holy_locket",
+      "name": "Holy Locket",
+      "internal": "item_holy_locket",
+      "category": "Support",
+      "cost": 2250,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "magic_wand",
+          "crown"
+        ]
+      ],
+      "fee": 1340,
+      "wiki": "https://liquipedia.net/dota2/Holy_Locket",
+      "asset": {
+        "file": "holy_locket.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "42c339cb5b82043e7e4d2cb3a36bbfeb5ea8514dd97f3ff956be7980ffbf5a6e"
+      }
+    },
+    {
+      "slug": "mekansm",
+      "name": "Mekansm",
+      "internal": "item_mekansm",
+      "category": "Support",
+      "cost": 1775,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "headdress",
+          "chainmail"
+        ]
+      ],
+      "fee": 850,
+      "wiki": "https://liquipedia.net/dota2/Mekansm",
+      "asset": {
+        "file": "mekansm.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "5b0398443761135878545bdb15596e735d2ae3dcfcfa77818dd8f1a2cb4d56e9"
+      }
+    },
+    {
+      "slug": "pipe_of_insight",
+      "name": "Pipe of Insight",
+      "internal": "item_pipe",
+      "category": "Support",
+      "cost": 3725,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "ring_of_tarrasque",
+          "cloak",
+          "shawl"
+        ]
+      ],
+      "fee": 675,
+      "wiki": "https://liquipedia.net/dota2/Pipe_of_Insight",
+      "asset": {
+        "file": "pipe_of_insight.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e63a2d5019d48ceececb3fc235d4e5cd46e143739ac68bbc21c035b186c6648b"
+      }
+    },
+    {
+      "slug": "ring_of_basilius",
+      "name": "Ring of Basilius",
+      "internal": "item_ring_of_basilius",
+      "category": "Support",
+      "cost": 425,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "sages_mask"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Ring_of_Basilius",
+      "asset": {
+        "file": "ring_of_basilius.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "23b2d3a85f9149f1b0b0af823b96dff13776c5f60a75e6d6f344b9ef46417160"
+      }
+    },
+    {
+      "slug": "spirit_vessel",
+      "name": "Spirit Vessel",
+      "internal": "item_spirit_vessel",
+      "category": "Support",
+      "cost": 2725,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "urn_of_shadows",
+          "diadem"
+        ]
+      ],
+      "fee": 850,
+      "wiki": "https://liquipedia.net/dota2/Spirit_Vessel",
+      "asset": {
+        "file": "spirit_vessel.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "138bb7299cd2d9f87f07494b98553bcdd6ae3111f9cbbd5d5851e1c6c104160b"
+      }
+    },
+    {
+      "slug": "tranquil_boots",
+      "name": "Tranquil Boots",
+      "internal": "item_tranquil_boots",
+      "category": "Support",
+      "cost": 900,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "boots_of_speed",
+          "wind_lace",
+          "ring_of_regen"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Tranquil_Boots",
+      "asset": {
+        "file": "tranquil_boots.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b6f835bd6471f70ec11b9e980177fb89735c2359b9e02b8f8c1aa8c0fea55c6e"
+      }
+    },
+    {
+      "slug": "urn_of_shadows",
+      "name": "Urn of Shadows",
+      "internal": "item_urn_of_shadows",
+      "category": "Support",
+      "cost": 875,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "sages_mask",
+          "ring_of_protection",
+          "circlet"
+        ]
+      ],
+      "fee": 370,
+      "wiki": "https://liquipedia.net/dota2/Urn_of_Shadows",
+      "asset": {
+        "file": "urn_of_shadows.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "fb71c34aefcc5b741aa8159effbf0c648cc49134c7975f2e5fa8b1516182b092"
+      }
+    },
+    {
+      "slug": "aether_lens",
+      "name": "Aether Lens",
+      "internal": "item_aether_lens",
+      "category": "Magical",
+      "cost": 2100,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "energy_booster",
+          "void_stone"
+        ]
+      ],
+      "fee": 600,
+      "wiki": "https://liquipedia.net/dota2/Aether_Lens",
+      "asset": {
+        "file": "aether_lens.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3b61d7ec4abbaab3f39a20921f40846d4fb5d2ce5389b82fa14f8abd33f46fe7"
+      }
+    },
+    {
+      "slug": "aghanims_blessing",
+      "name": "Aghanim's Blessing",
+      "internal": "item_ultimate_scepter_2",
+      "category": "Magical",
+      "cost": 5800,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "aghanims_scepter"
+        ]
+      ],
+      "fee": 1600,
+      "wiki": "https://liquipedia.net/dota2/Aghanim's_Blessing",
+      "asset": {
+        "file": "aghanims_blessing.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2693095f1e6d942dcb4460c514044cd2cd24247ca0706f8009b2ddb2b41918b7"
+      }
+    },
+    {
+      "slug": "aghanims_scepter",
+      "name": "Aghanim's Scepter",
+      "internal": "item_ultimate_scepter",
+      "category": "Magical",
+      "cost": 4200,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "point_booster",
+          "staff_of_wizardry",
+          "ogre_axe",
+          "blade_of_alacrity"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Aghanim's_Scepter",
+      "asset": {
+        "file": "aghanims_scepter.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "73801069fadd63197620ed33e09dd49b38b813687f49a78afbaf98a1c66aa196"
+      }
+    },
+    {
+      "slug": "bloodstone",
+      "name": "Bloodstone",
+      "internal": "item_bloodstone",
+      "category": "Magical",
+      "cost": 4700,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "veil_of_discord",
+          "soul_booster"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Bloodstone",
+      "asset": {
+        "file": "bloodstone.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "efd9777bf3e6f4c9daa7cdb7a8a1725d4b5ce6455b1dd0701635d157a255d079"
+      }
+    },
+    {
+      "slug": "bloodthorn",
+      "name": "Bloodthorn",
+      "internal": "item_bloodthorn",
+      "category": "Magical",
+      "cost": 6250,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "orchid_malevolence",
+          "oblivion_staff"
+        ]
+      ],
+      "fee": 1350,
+      "wiki": "https://liquipedia.net/dota2/Bloodthorn",
+      "asset": {
+        "file": "bloodthorn.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "f3e81974c6c72e4d8e1ae6dfe72e2aba5a8ed73048df08cd5434cd20d62c1908"
+      }
+    },
+    {
+      "slug": "crellas_crozier",
+      "name": "Crella's Crozier",
+      "internal": "item_crellas_crozier",
+      "category": "Magical",
+      "cost": 4800,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ghost_scepter",
+          "soul_booster"
+        ]
+      ],
+      "fee": 300,
+      "wiki": "https://liquipedia.net/dota2/Crella's_Crozier",
+      "asset": {
+        "file": "crellas_crozier.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a6d74cdfad2a32a217e2ab80dacfa6301ebe2b03b77e27d0e07554a62c0f1728"
+      }
+    },
+    {
+      "slug": "dagon",
+      "name": "Dagon",
+      "internal": "item_dagon",
+      "category": "Magical",
+      "cost": 3000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "point_booster",
+          "crown",
+          "wizard_hat"
+        ]
+      ],
+      "fee": 1100,
+      "wiki": "https://liquipedia.net/dota2/Dagon",
+      "asset": {
+        "file": "dagon.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "49dfed6e3591661bc2fcca7e5978677259f41762fc85165b66c612f983d4a849"
+      }
+    },
+    {
+      "slug": "dagon_2",
+      "name": "Dagon 2",
+      "internal": "item_dagon_2",
+      "category": "Magical",
+      "cost": 4100,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "dagon"
+        ]
+      ],
+      "fee": 1100,
+      "wiki": "https://liquipedia.net/dota2/Dagon_2",
+      "asset": {
+        "file": "dagon_2.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "0b26ac031957de534d9c3dd3d51530cc621f6ebd163882e228aca172d59a6d5a"
+      }
+    },
+    {
+      "slug": "dagon_3",
+      "name": "Dagon 3",
+      "internal": "item_dagon_3",
+      "category": "Magical",
+      "cost": 5200,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "dagon_2"
+        ]
+      ],
+      "fee": 1100,
+      "wiki": "https://liquipedia.net/dota2/Dagon_3",
+      "asset": {
+        "file": "dagon_3.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ad1551b2857bbf65abdf9edca988712c1355e8f1887c8298251af92e27e90a82"
+      }
+    },
+    {
+      "slug": "dagon_4",
+      "name": "Dagon 4",
+      "internal": "item_dagon_4",
+      "category": "Magical",
+      "cost": 6300,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "dagon_3"
+        ]
+      ],
+      "fee": 1100,
+      "wiki": "https://liquipedia.net/dota2/Dagon_4",
+      "asset": {
+        "file": "dagon_4.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "098e4aa49ed484b808bf6e0f63b779ef1758cd53762ede390d40a2d7f48cb348"
+      }
+    },
+    {
+      "slug": "dagon_5",
+      "name": "Dagon 5",
+      "internal": "item_dagon_5",
+      "category": "Magical",
+      "cost": 7400,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "dagon_4"
+        ]
+      ],
+      "fee": 1100,
+      "wiki": "https://liquipedia.net/dota2/Dagon_5",
+      "asset": {
+        "file": "dagon_5.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a067b1fb45fec9851dd6409d11b46ef2daab44123e1f431418cb1883488a23e4"
+      }
+    },
+    {
+      "slug": "ethereal_blade",
+      "name": "Ethereal Blade",
+      "internal": "item_ethereal_blade",
+      "category": "Magical",
+      "cost": 5200,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "ultimate_orb",
+          "ghost_scepter"
+        ]
+      ],
+      "fee": 900,
+      "wiki": "https://liquipedia.net/dota2/Ethereal_Blade",
+      "asset": {
+        "file": "ethereal_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "93bcaa3d16cd0843b76f8bcc8d3dc60ab7fb11d6bb47e6437ec2e3bf60047278"
+      }
+    },
+    {
+      "slug": "euls_scepter_of_divinity",
+      "name": "Eul's Scepter of Divinity",
+      "internal": "item_cyclone",
+      "category": "Magical",
+      "cost": 2600,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "staff_of_wizardry",
+          "void_stone",
+          "wind_lace"
+        ]
+      ],
+      "fee": 675,
+      "wiki": "https://liquipedia.net/dota2/Eul's_Scepter_of_Divinity",
+      "asset": {
+        "file": "euls_scepter_of_divinity.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a18152304c33a65abcd127071ce4094f5bd61b2afcf8cdc600e8a3bbd556a724"
+      }
+    },
+    {
+      "slug": "gleipnir",
+      "name": "Gleipnir",
+      "internal": "item_gungir",
+      "category": "Magical",
+      "cost": 4650,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "rod_of_atos",
+          "point_booster",
+          "chasm_stone"
+        ]
+      ],
+      "fee": 300,
+      "wiki": "https://liquipedia.net/dota2/Gleipnir",
+      "asset": {
+        "file": "gleipnir.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4c7691f19f8828ef94725b4b298454cac46f69b0c45d13507ec29e6d95a25d89"
+      }
+    },
+    {
+      "slug": "meteor_hammer",
+      "name": "Meteor Hammer",
+      "internal": "item_meteor_hammer",
+      "category": "Magical",
+      "cost": 2750,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "kaya",
+          "crown"
+        ]
+      ],
+      "fee": 300,
+      "wiki": "https://liquipedia.net/dota2/Meteor_Hammer",
+      "asset": {
+        "file": "meteor_hammer.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "55eb679cc27f95583c591f2af37feab664881dde6a6f7d9a6fdb1bef25c4939f"
+      }
+    },
+    {
+      "slug": "octarine_core",
+      "name": "Octarine Core",
+      "internal": "item_octarine_core",
+      "category": "Magical",
+      "cost": 5100,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "soul_booster",
+          "tiara_of_selemene"
+        ]
+      ],
+      "fee": 400,
+      "wiki": "https://liquipedia.net/dota2/Octarine_Core",
+      "asset": {
+        "file": "octarine_core.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b557275d31727c06847f2b6c0d2f849944f04823c4a8490eb7d64e99f7f3174d"
+      }
+    },
+    {
+      "slug": "orchid_malevolence",
+      "name": "Orchid Malevolence",
+      "internal": "item_orchid",
+      "category": "Magical",
+      "cost": 3275,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "oblivion_staff",
+          "claymore"
+        ]
+      ],
+      "fee": 300,
+      "wiki": "https://liquipedia.net/dota2/Orchid_Malevolence",
+      "asset": {
+        "file": "orchid_malevolence.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "07cda16f4541437e95009e81cbabb4bafe088c70874f15fc44182306fd33f4fd"
+      }
+    },
+    {
+      "slug": "phylactery",
+      "name": "Phylactery",
+      "internal": "item_phylactery",
+      "category": "Magical",
+      "cost": 2600,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "perseverance",
+          "diadem"
+        ]
+      ],
+      "fee": 200,
+      "wiki": "https://liquipedia.net/dota2/Phylactery",
+      "asset": {
+        "file": "phylactery.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "2eff9bb3890fa48f232ab9954ef57db974ea6edb420c9917f66e6491ec5971bd"
+      }
+    },
+    {
+      "slug": "refresher_orb",
+      "name": "Refresher Orb",
+      "internal": "item_refresher",
+      "category": "Magical",
+      "cost": 5000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "ring_of_tarrasque",
+          "tiara_of_selemene"
+        ]
+      ],
+      "fee": 1600,
+      "wiki": "https://liquipedia.net/dota2/Refresher_Orb",
+      "asset": {
+        "file": "refresher_orb.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3ad7de857cb0146329af16f36aa91b16a928ccb15c05c0c7ae820ab77b93291b"
+      }
+    },
+    {
+      "slug": "rod_of_atos",
+      "name": "Rod of Atos",
+      "internal": "item_rod_of_atos",
+      "category": "Magical",
+      "cost": 2250,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "staff_of_wizardry",
+          "vitality_booster"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Rod_of_Atos",
+      "asset": {
+        "file": "rod_of_atos.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "8e8038d89dede6ea9802adadbb623fdf48162969a0ddf28a0d970b84936310bd"
+      }
+    },
+    {
+      "slug": "scythe_of_vyse",
+      "name": "Scythe of Vyse",
+      "internal": "item_sheepstick",
+      "category": "Magical",
+      "cost": 5200,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "mystic_staff",
+          "tiara_of_selemene"
+        ]
+      ],
+      "fee": 700,
+      "wiki": "https://liquipedia.net/dota2/Scythe_of_Vyse",
+      "asset": {
+        "file": "scythe_of_vyse.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "07ede6206daa54c966d5e778233d0ef699912e6dd715ae0d11858e4c02618c3e"
+      }
+    },
+    {
+      "slug": "starforge",
+      "name": "Starforge",
+      "internal": "item_starforge",
+      "category": "Magical",
+      "cost": 6000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "meteor_hammer",
+          "ultimate_orb"
+        ]
+      ],
+      "fee": 450,
+      "wiki": "https://liquipedia.net/dota2/Starforge",
+      "asset": {
+        "file": "starforge.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "6788f5a8e468c0ba36c02f8302b84cb28f362eca8985cb27c98dcff4637d3785"
+      }
+    },
+    {
+      "slug": "veil_of_discord",
+      "name": "Veil of Discord",
+      "internal": "item_veil_of_discord",
+      "category": "Magical",
+      "cost": 1700,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "voodoo_mask",
+          "robe_of_the_magi",
+          "fluffy_hat"
+        ]
+      ],
+      "fee": 350,
+      "wiki": "https://liquipedia.net/dota2/Veil_of_Discord",
+      "asset": {
+        "file": "veil_of_discord.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "98913601e22cf5890d3e667ab3010dbe0143006b87ca0b729ea9b3ffaeb039cf"
+      }
+    },
+    {
+      "slug": "wind_waker",
+      "name": "Wind Waker",
+      "internal": "item_wind_waker",
+      "category": "Magical",
+      "cost": 6800,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "euls_scepter_of_divinity",
+          "mystic_staff"
+        ]
+      ],
+      "fee": 1400,
+      "wiki": "https://liquipedia.net/dota2/Wind_Waker",
+      "asset": {
+        "file": "wind_waker.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3d7c4e7dfe70ac601fd91cb68ebc842d57742d0c3dc52d3c17535e4b889c3ac5"
+      }
+    },
+    {
+      "slug": "aeon_disk",
+      "name": "Aeon Disk",
+      "internal": "item_aeon_disk",
+      "category": "Armor",
+      "cost": 3000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "vitality_booster",
+          "energy_booster"
+        ]
+      ],
+      "fee": 1200,
+      "wiki": "https://liquipedia.net/dota2/Aeon_Disk",
+      "asset": {
+        "file": "aeon_disk.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "c99fb3947f2b7f72dacb6767d0be377e6a0ae3b96bfc38131a148205165cab38"
+      }
+    },
+    {
+      "slug": "armlet_of_mordiggian",
+      "name": "Armlet of Mordiggian",
+      "internal": "item_armlet",
+      "category": "Armor",
+      "cost": 2500,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "helm_of_iron_will",
+          "gloves_of_haste",
+          "blades_of_attack"
+        ]
+      ],
+      "fee": 625,
+      "wiki": "https://liquipedia.net/dota2/Armlet_of_Mordiggian",
+      "asset": {
+        "file": "armlet_of_mordiggian.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "f127612cad3c8e120e4189b19432376c3e1643eb8e5cc5efc9e4ec8b5890c43c"
+      }
+    },
+    {
+      "slug": "assault_cuirass",
+      "name": "Assault Cuirass",
+      "internal": "item_assault",
+      "category": "Armor",
+      "cost": 5125,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "buckler",
+          "hyperstone",
+          "platemail"
+        ]
+      ],
+      "fee": 1300,
+      "wiki": "https://liquipedia.net/dota2/Assault_Cuirass",
+      "asset": {
+        "file": "assault_cuirass.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "b9c22e5c5d33f1adee46c504971255506f62cf19b516bb45b34d23e160dbc54a"
+      }
+    },
+    {
+      "slug": "black_king_bar",
+      "name": "Black King Bar",
+      "internal": "item_black_king_bar",
+      "category": "Armor",
+      "cost": 4050,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ogre_axe",
+          "mithril_hammer"
+        ]
+      ],
+      "fee": 1450,
+      "wiki": "https://liquipedia.net/dota2/Black_King_Bar",
+      "asset": {
+        "file": "black_king_bar.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "256591001ad525fa715e59d13fb4a156bc563a40d16818c27f3b24bf7cdd2b6b"
+      }
+    },
+    {
+      "slug": "blade_mail",
+      "name": "Blade Mail",
+      "internal": "item_blade_mail",
+      "category": "Armor",
+      "cost": 2350,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "broadsword",
+          "splintmail"
+        ]
+      ],
+      "fee": 400,
+      "wiki": "https://liquipedia.net/dota2/Blade_Mail",
+      "asset": {
+        "file": "blade_mail.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "d8b5a3c1de03801693053b3445ef14f5f7e7378f6703bbff939d01532e067ce8"
+      }
+    },
+    {
+      "slug": "buckler",
+      "name": "Buckler",
+      "internal": "item_buckler",
+      "category": "Armor",
+      "cost": 425,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ring_of_protection"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Buckler",
+      "asset": {
+        "file": "buckler.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "6af34b50c6ce83f9f6c0fb9aae7bf577cf24ece62884a35580134f83158d2528"
+      }
+    },
+    {
+      "slug": "consecrated_wraps",
+      "name": "Consecrated Wraps",
+      "internal": "item_consecreated_wraps",
+      "category": "Armor",
+      "cost": 2600,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "vitality_booster",
+          "shawl",
+          "crown"
+        ]
+      ],
+      "fee": 700,
+      "wiki": "https://liquipedia.net/dota2/Consecrated_Wraps",
+      "asset": {
+        "file": "consecrated_wraps.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ca53d6603c01e98afdf807a160921fae0ea9d6d5db7a2089994cdea6b922342e"
+      }
+    },
+    {
+      "slug": "crimson_guard",
+      "name": "Crimson Guard",
+      "internal": "item_crimson_guard",
+      "category": "Armor",
+      "cost": 3725,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "vanguard",
+          "buckler",
+          "helm_of_iron_will"
+        ]
+      ],
+      "fee": 625,
+      "wiki": "https://liquipedia.net/dota2/Crimson_Guard",
+      "asset": {
+        "file": "crimson_guard.png",
+        "width": 86,
+        "height": 64,
+        "sha256": "f4f5b4da14b12c4b5c3f4c082c4fa5217e1713d1b135b77f651cee72c524589e"
+      }
+    },
+    {
+      "slug": "heart_of_tarrasque",
+      "name": "Heart of Tarrasque",
+      "internal": "item_heart",
+      "category": "Armor",
+      "cost": 5300,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "reaver",
+          "ring_of_tarrasque"
+        ]
+      ],
+      "fee": 800,
+      "wiki": "https://liquipedia.net/dota2/Heart_of_Tarrasque",
+      "asset": {
+        "file": "heart_of_tarrasque.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4a77d5a929f319a9604801dce23e7bc247e3f59919b7399ecaf1d6a84c0ffe78"
+      }
+    },
+    {
+      "slug": "helm_of_the_dominator",
+      "name": "Helm of the Dominator",
+      "internal": "item_helm_of_the_dominator",
+      "category": "Armor",
+      "cost": 2550,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "helm_of_iron_will",
+          "crown"
+        ]
+      ],
+      "fee": 1125,
+      "wiki": "https://liquipedia.net/dota2/Helm_of_the_Dominator",
+      "asset": {
+        "file": "helm_of_the_dominator.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "79b073bda58cfd6104dc0af04895eb63f389ea83becdb844d6451e041089404e"
+      }
+    },
+    {
+      "slug": "linkens_sphere",
+      "name": "Linken's Sphere",
+      "internal": "item_sphere",
+      "category": "Armor",
+      "cost": 4800,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "perseverance",
+          "ultimate_orb"
+        ]
+      ],
+      "fee": 600,
+      "wiki": "https://liquipedia.net/dota2/Linken's_Sphere",
+      "asset": {
+        "file": "linkens_sphere.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "47def09124bfddf5f032e62eb5998285e330b460d95f61ac73ac169044050a38"
+      }
+    },
+    {
+      "slug": "lotus_orb",
+      "name": "Lotus Orb",
+      "internal": "item_lotus_orb",
+      "category": "Armor",
+      "cost": 3850,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "perseverance",
+          "platemail",
+          "energy_booster"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Lotus_Orb",
+      "asset": {
+        "file": "lotus_orb.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "508ca9f299e419b89a10d38dee8aedf2fd99f343e7f3b799a45a2906db3c96b1"
+      }
+    },
+    {
+      "slug": "pavise",
+      "name": "Pavise",
+      "internal": "item_pavise",
+      "category": "Armor",
+      "cost": 1250,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "wizard_hat",
+          "fluffy_hat",
+          "ring_of_protection"
+        ]
+      ],
+      "fee": 575,
+      "wiki": "https://liquipedia.net/dota2/Pavise",
+      "asset": {
+        "file": "pavise.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "79daf1644f82e3f8203c08ace19b3a02b84a7e3357e682985f4925418ea3d77b"
+      }
+    },
+    {
+      "slug": "ristuls_devotion",
+      "name": "Ristul's Devotion",
+      "internal": "item_ristuls_devotion",
+      "category": "Armor",
+      "cost": 3800,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "vladmirs_offering",
+          "splintmail",
+          "voodoo_mask"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Ristul's_Devotion",
+      "asset": {
+        "file": "ristuls_devotion.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "89754bc966eaf0388063ec919f30588f7694190caae6c6cd9454288fcdbe2ca5"
+      }
+    },
+    {
+      "slug": "sabatons_of_mordiggian",
+      "name": "Sabatons of Mordiggian",
+      "internal": "item_berserkers_sabatons",
+      "category": "Armor",
+      "cost": 5950,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "phase_boots",
+          "armlet_of_mordiggian"
+        ]
+      ],
+      "fee": 2000,
+      "wiki": "https://liquipedia.net/dota2/Sabatons_of_Mordiggian",
+      "asset": {
+        "file": "sabatons_of_mordiggian.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2ed7805deca684e5524e3a0c8e6cb04acdfe71e90c4ca45b81ef2974ef282452"
+      }
+    },
+    {
+      "slug": "shivas_guard",
+      "name": "Shiva's Guard",
+      "internal": "item_shivas_guard",
+      "category": "Armor",
+      "cost": 4500,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "platemail",
+          "splintmail",
+          "chasm_stone"
+        ]
+      ],
+      "fee": 1250,
+      "wiki": "https://liquipedia.net/dota2/Shiva's_Guard",
+      "asset": {
+        "file": "shivas_guard.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "c0ad73d8f2ed53db6f2c92020ae20e11a366e22e8bb5ac268a2660c9f622df8f"
+      }
+    },
+    {
+      "slug": "solar_crest",
+      "name": "Solar Crest",
+      "internal": "item_solar_crest",
+      "category": "Armor",
+      "cost": 2575,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "pavise",
+          "chainmail",
+          "wind_lace"
+        ]
+      ],
+      "fee": 600,
+      "wiki": "https://liquipedia.net/dota2/Solar_Crest",
+      "asset": {
+        "file": "solar_crest.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2483579fd58f11c0d0fa324be262a950ea34fc7ee5b54b0ee7246c9fcca59cc8"
+      }
+    },
+    {
+      "slug": "soul_booster",
+      "name": "Soul Booster",
+      "internal": "item_soul_booster",
+      "category": "Armor",
+      "cost": 3000,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "point_booster",
+          "vitality_booster",
+          "energy_booster"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Soul_Booster",
+      "asset": {
+        "file": "soul_booster.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "53fc070629ca94db330533acf00babf9b16ff0d154fd87cb04b9d0880214150a"
+      }
+    },
+    {
+      "slug": "vanguard",
+      "name": "Vanguard",
+      "internal": "item_vanguard",
+      "category": "Armor",
+      "cost": 1700,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "vitality_booster",
+          "ring_of_health"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Vanguard",
+      "asset": {
+        "file": "vanguard.png",
+        "width": 87,
+        "height": 64,
+        "sha256": "066d4fa75b8701a6f421b129827d1ee413f2c8888b210cec44e1049cb18a8b9e"
+      }
+    },
+    {
+      "slug": "vladmirs_offering",
+      "name": "Vladmir's Offering",
+      "internal": "item_vladmir",
+      "category": "Armor",
+      "cost": 2200,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "buckler",
+          "ring_of_basilius",
+          "morbid_mask",
+          "blades_of_attack"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Vladmir's_Offering",
+      "asset": {
+        "file": "vladmirs_offering.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "34d12c61ec2c2a4139147cff9585e1f61fae7b9fb61bfc7b99d60a46654863b9"
+      }
+    },
+    {
+      "slug": "abyssal_blade",
+      "name": "Abyssal Blade",
+      "internal": "item_abyssal_blade",
+      "category": "Weapons",
+      "cost": 6150,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "skull_basher",
+          "dragon_lance"
+        ]
+      ],
+      "fee": 1275,
+      "wiki": "https://liquipedia.net/dota2/Abyssal_Blade",
+      "asset": {
+        "file": "abyssal_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2192fa893dbf90868a9db93917bed280a57d231b31b9c3248a243184968e0aa0"
+      }
+    },
+    {
+      "slug": "battle_fury",
+      "name": "Battle Fury",
+      "internal": "item_bfury",
+      "category": "Weapons",
+      "cost": 3900,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "perseverance",
+          "broadsword",
+          "broadsword",
+          "quelling_blade"
+        ]
+      ],
+      "fee": 400,
+      "wiki": "https://liquipedia.net/dota2/Battle_Fury",
+      "asset": {
+        "file": "battle_fury.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "d18c1b23b45c0d16967d53aead2a9af97e218af18ad401b5f7224cb1b02dc76e"
+      }
+    },
+    {
+      "slug": "butterfly",
+      "name": "Butterfly",
+      "internal": "item_butterfly",
+      "category": "Weapons",
+      "cost": 5000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "eaglesong",
+          "talisman_of_evasion",
+          "quarterstaff"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Butterfly",
+      "asset": {
+        "file": "butterfly.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "04cc5261eb475bae7c9f4a8816678450435722be00a19f1da8537497053e0794"
+      }
+    },
+    {
+      "slug": "crystalys",
+      "name": "Crystalys",
+      "internal": "item_lesser_crit",
+      "category": "Weapons",
+      "cost": 2000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "claymore",
+          "blades_of_attack"
+        ]
+      ],
+      "fee": 200,
+      "wiki": "https://liquipedia.net/dota2/Crystalys",
+      "asset": {
+        "file": "crystalys.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ff57ac9258ebb17fcce0d10ed8d61661f5a80837405144aa90e4a73b9f8776db"
+      }
+    },
+    {
+      "slug": "daedalus",
+      "name": "Daedalus",
+      "internal": "item_greater_crit",
+      "category": "Weapons",
+      "cost": 5200,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "crystalys",
+          "demon_edge"
+        ]
+      ],
+      "fee": 1000,
+      "wiki": "https://liquipedia.net/dota2/Daedalus",
+      "asset": {
+        "file": "daedalus.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "871f07cfc20d0a6cd88a76542318c569774ad3526279c8579f15d392646fec58"
+      }
+    },
+    {
+      "slug": "desolator",
+      "name": "Desolator",
+      "internal": "item_desolator",
+      "category": "Weapons",
+      "cost": 3500,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "mithril_hammer",
+          "mithril_hammer",
+          "orb_of_blight"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Desolator",
+      "asset": {
+        "file": "desolator.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "508f795e397219b18cbd9b06648bda48b7382dda7ab1e2781bcde345b2e38e49"
+      }
+    },
+    {
+      "slug": "divine_rapier",
+      "name": "Divine Rapier",
+      "internal": "item_rapier",
+      "category": "Weapons",
+      "cost": 5600,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "sacred_relic",
+          "demon_edge"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Divine_Rapier",
+      "asset": {
+        "file": "divine_rapier.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "8aae24bd31a17afe96bdd0085c6087f134deaf5ef62be018222b917116ff98c0"
+      }
+    },
+    {
+      "slug": "heavens_halberd",
+      "name": "Heaven's Halberd",
+      "internal": "item_heavens_halberd",
+      "category": "Weapons",
+      "cost": 2400,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "ogre_axe",
+          "helm_of_iron_will"
+        ]
+      ],
+      "fee": 425,
+      "wiki": "https://liquipedia.net/dota2/Heaven's_Halberd",
+      "asset": {
+        "file": "heavens_halberd.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "4d38c0c6992d7fc18fe7ef7e092c13126ca4be086bf12485c8b96f21c1775949"
+      }
+    },
+    {
+      "slug": "maelstrom",
+      "name": "Maelstrom",
+      "internal": "item_maelstrom",
+      "category": "Weapons",
+      "cost": 2950,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "mithril_hammer",
+          "gloves_of_haste"
+        ]
+      ],
+      "fee": 900,
+      "wiki": "https://liquipedia.net/dota2/Maelstrom",
+      "asset": {
+        "file": "maelstrom.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "20387fb0aba145a3285bc8aa0ae4dc26f5f829a1bff4fbcdfcf542b88074e79d"
+      }
+    },
+    {
+      "slug": "mage_slayer",
+      "name": "Mage Slayer",
+      "internal": "item_mage_slayer",
+      "category": "Weapons",
+      "cost": 3100,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "perseverance",
+          "cloak",
+          "blades_of_attack",
+          "orb_of_venom"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Mage_Slayer",
+      "asset": {
+        "file": "mage_slayer.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "1dc2d99e8c39f25fc2c3e9e37f3535f9fe19be4aaf6e7b31b6ce2db4e35358da"
+      }
+    },
+    {
+      "slug": "manta_style",
+      "name": "Manta Style",
+      "internal": "item_manta",
+      "category": "Weapons",
+      "cost": 4550,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "yasha",
+          "diadem"
+        ]
+      ],
+      "fee": 1550,
+      "wiki": "https://liquipedia.net/dota2/Manta_Style",
+      "asset": {
+        "file": "manta_style.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "0d691df0a594eb976c7abd72bff8fff611e104725d305c04c5ba55852bdb94d4"
+      }
+    },
+    {
+      "slug": "mjollnir",
+      "name": "Mjollnir",
+      "internal": "item_mjollnir",
+      "category": "Weapons",
+      "cost": 5500,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "maelstrom",
+          "hyperstone"
+        ]
+      ],
+      "fee": 550,
+      "wiki": "https://liquipedia.net/dota2/Mjollnir",
+      "asset": {
+        "file": "mjollnir.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2b145eb79ac464a7d054b9af3aba1f59bfd712c8ad244c10592dc5f8b06a0561"
+      }
+    },
+    {
+      "slug": "monkey_king_bar",
+      "name": "Monkey King Bar",
+      "internal": "item_monkey_king_bar",
+      "category": "Weapons",
+      "cost": 5000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "demon_edge",
+          "blitz_knuckles",
+          "quarterstaff"
+        ]
+      ],
+      "fee": 900,
+      "wiki": "https://liquipedia.net/dota2/Monkey_King_Bar",
+      "asset": {
+        "file": "monkey_king_bar.png",
+        "width": 84,
+        "height": 64,
+        "sha256": "598d581e92ed27f9b489479fe9f94f3a79abe3e8bd4a8c0d67dac85336a1a657"
+      }
+    },
+    {
+      "slug": "nullifier",
+      "name": "Nullifier",
+      "internal": "item_nullifier",
+      "category": "Weapons",
+      "cost": 4350,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "sacred_relic",
+          "splintmail"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Nullifier",
+      "asset": {
+        "file": "nullifier.png",
+        "width": 86,
+        "height": 62,
+        "sha256": "dd5ec439b3b1cb183eb6fbc12eb7548f0befd275e6af557984603c23b966d56f"
+      }
+    },
+    {
+      "slug": "radiance",
+      "name": "Radiance",
+      "internal": "item_radiance",
+      "category": "Weapons",
+      "cost": 4700,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "sacred_relic",
+          "talisman_of_evasion"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Radiance",
+      "asset": {
+        "file": "radiance.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9c930b7bfac594e139ca8e67e204cd507ef3655a457730325ca3054de1daae48"
+      }
+    },
+    {
+      "slug": "satanic",
+      "name": "Satanic",
+      "internal": "item_satanic",
+      "category": "Weapons",
+      "cost": 5050,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "reaver",
+          "claymore",
+          "morbid_mask"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Satanic",
+      "asset": {
+        "file": "satanic.png",
+        "width": 87,
+        "height": 64,
+        "sha256": "1285f24e2d28e36294410397ca9146ce63c8aabfad9f66dd2bbb77313a2d4aa2"
+      }
+    },
+    {
+      "slug": "shadow_blade",
+      "name": "Shadow Blade",
+      "internal": "item_invis_sword",
+      "category": "Weapons",
+      "cost": 3250,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "claymore",
+          "blitz_knuckles",
+          "shadow_amulet"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Shadow_Blade",
+      "asset": {
+        "file": "shadow_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "9df35eb19d3c1b010e91c91376aadf2f12897c6dce1840fce625b0467ee2196a"
+      }
+    },
+    {
+      "slug": "silver_edge",
+      "name": "Silver Edge",
+      "internal": "item_silver_edge",
+      "category": "Weapons",
+      "cost": 5700,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "shadow_blade",
+          "demon_edge"
+        ]
+      ],
+      "fee": 250,
+      "wiki": "https://liquipedia.net/dota2/Silver_Edge",
+      "asset": {
+        "file": "silver_edge.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "84ee27e9f4d30a6ab6f199499973553f699615ffe4e0fdd9ab90c863a46bc0ce"
+      }
+    },
+    {
+      "slug": "skull_basher",
+      "name": "Skull Basher",
+      "internal": "item_basher",
+      "category": "Weapons",
+      "cost": 2875,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "mithril_hammer",
+          "belt_of_strength"
+        ]
+      ],
+      "fee": 825,
+      "wiki": "https://liquipedia.net/dota2/Skull_Basher",
+      "asset": {
+        "file": "skull_basher.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "67303f455014fc8f992521cc6f70e71df6a773c788aca25fb9b95f30eb024eca"
+      }
+    },
+    {
+      "slug": "skypiercer",
+      "name": "Skypiercer",
+      "internal": "item_skypiercer",
+      "category": "Weapons",
+      "cost": 6000,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "heavens_halberd",
+          "sange",
+          "talisman_of_evasion"
+        ]
+      ],
+      "fee": 300,
+      "wiki": "https://liquipedia.net/dota2/Skypiercer",
+      "asset": {
+        "file": "skypiercer.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "8748460801bb8f76b3a1387aca54f74c2195f469c4b25814693270e8859bb99f"
+      }
+    },
+    {
+      "slug": "arcane_blink",
+      "name": "Arcane Blink",
+      "internal": "item_arcane_blink",
+      "category": "Armaments",
+      "cost": 6800,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "blink_dagger",
+          "mystic_staff"
+        ]
+      ],
+      "fee": 1750,
+      "wiki": "https://liquipedia.net/dota2/Arcane_Blink",
+      "asset": {
+        "file": "arcane_blink.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "771913282ea53f79431d76da1b75b0ed8c75e946ad9c0f9df7cfad3d87c866a3"
+      }
+    },
+    {
+      "slug": "diffusal_blade",
+      "name": "Diffusal Blade",
+      "internal": "item_diffusal_blade",
+      "category": "Armaments",
+      "cost": 2500,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "blade_of_alacrity",
+          "robe_of_the_magi"
+        ]
+      ],
+      "fee": 1050,
+      "wiki": "https://liquipedia.net/dota2/Diffusal_Blade",
+      "asset": {
+        "file": "diffusal_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "fe411b7d11cb713c126b5898143f210338528a47a106cb95573be7c8f2f1c1a6"
+      }
+    },
+    {
+      "slug": "disperser",
+      "name": "Disperser",
+      "internal": "item_disperser",
+      "category": "Armaments",
+      "cost": 6100,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "diffusal_blade",
+          "eaglesong"
+        ]
+      ],
+      "fee": 800,
+      "wiki": "https://liquipedia.net/dota2/Disperser",
+      "asset": {
+        "file": "disperser.png",
+        "width": 88,
+        "height": 63,
+        "sha256": "33848364020f18ba1d8141a23fbba2cb2e6d39619c901df9363c9b3038e0aa79"
+      }
+    },
+    {
+      "slug": "dragon_lance",
+      "name": "Dragon Lance",
+      "internal": "item_dragon_lance",
+      "category": "Armaments",
+      "cost": 2000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "blade_of_alacrity",
+          "belt_of_strength"
+        ]
+      ],
+      "fee": 550,
+      "wiki": "https://liquipedia.net/dota2/Dragon_Lance",
+      "asset": {
+        "file": "dragon_lance.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "1bbbc902dc7ca6bc2914924db1fe019ee9dc7437a849c3c1e7c88b04f23199e3"
+      }
+    },
+    {
+      "slug": "echo_sabre",
+      "name": "Echo Sabre",
+      "internal": "item_echo_sabre",
+      "category": "Armaments",
+      "cost": 2700,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ogre_axe",
+          "broadsword",
+          "void_stone"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Echo_Sabre",
+      "asset": {
+        "file": "echo_sabre.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "982105f1632159c5e2d9c98f640d18dcf8d7d69903de2dac8b275d4e92efa7fe"
+      }
+    },
+    {
+      "slug": "eye_of_skadi",
+      "name": "Eye of Skadi",
+      "internal": "item_skadi",
+      "category": "Armaments",
+      "cost": 5900,
+      "home": false,
+      "secret": true,
+      "recipes": [
+        [
+          "ultimate_orb",
+          "ultimate_orb",
+          "orb_of_frost"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Eye_of_Skadi",
+      "asset": {
+        "file": "eye_of_skadi.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e98952e548cedd991b2eb0b9aa05e082089643b729c932993df1ebd8e80e1dfc"
+      }
+    },
+    {
+      "slug": "harpoon",
+      "name": "Harpoon",
+      "internal": "item_harpoon",
+      "category": "Armaments",
+      "cost": 4700,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "echo_sabre",
+          "dragon_lance"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Harpoon",
+      "asset": {
+        "file": "harpoon.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "2fd81de34cbe244c62903f7efcb96abc7612802f0364df20f66ba8cae9fbcfee"
+      }
+    },
+    {
+      "slug": "hurricane_pike",
+      "name": "Hurricane Pike",
+      "internal": "item_hurricane_pike",
+      "category": "Armaments",
+      "cost": 4550,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "force_staff",
+          "dragon_lance"
+        ]
+      ],
+      "fee": 350,
+      "wiki": "https://liquipedia.net/dota2/Hurricane_Pike",
+      "asset": {
+        "file": "hurricane_pike.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "52f06c54bacddb186c2e239ce57e86e391ef0df9ac2f27c2bebef4cc6df378ad"
+      }
+    },
+    {
+      "slug": "hydras_breath",
+      "name": "Hydra's Breath",
+      "internal": "item_hydras_breath",
+      "category": "Armaments",
+      "cost": 5900,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "specialists_array",
+          "dragon_lance",
+          "orb_of_venom"
+        ]
+      ],
+      "fee": 1000,
+      "wiki": "https://liquipedia.net/dota2/Hydra's_Breath",
+      "asset": {
+        "file": "hydras_breath.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "339f5011396b4cc414f49c2a4e3add132a347385d8e42889b0ece6f50af62771"
+      }
+    },
+    {
+      "slug": "kaya",
+      "name": "Kaya",
+      "internal": "item_kaya",
+      "category": "Armaments",
+      "cost": 2000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "staff_of_wizardry",
+          "robe_of_the_magi"
+        ]
+      ],
+      "fee": 550,
+      "wiki": "https://liquipedia.net/dota2/Kaya",
+      "asset": {
+        "file": "kaya.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "686a0b43fe28861e1906c830f1f317e4f479169c1ab6fdc0167dcc91a7761e75"
+      }
+    },
+    {
+      "slug": "kaya_and_sange",
+      "name": "Kaya and Sange",
+      "internal": "item_kaya_and_sange",
+      "category": "Armaments",
+      "cost": 4000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "kaya",
+          "sange"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Kaya_and_Sange",
+      "asset": {
+        "file": "kaya_and_sange.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "a7d01173bcca293ca16c268fbd79bfbdb680f6796f1f1f4a8b3bc8bda228353c"
+      }
+    },
+    {
+      "slug": "overwhelming_blink",
+      "name": "Overwhelming Blink",
+      "internal": "item_overwhelming_blink",
+      "category": "Armaments",
+      "cost": 6800,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "blink_dagger",
+          "reaver"
+        ]
+      ],
+      "fee": 1750,
+      "wiki": "https://liquipedia.net/dota2/Overwhelming_Blink",
+      "asset": {
+        "file": "overwhelming_blink.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e6af119f0414d04148884875bbb5fcc7ff38c3356151c6d9d989e10b4dd16ed0"
+      }
+    },
+    {
+      "slug": "parasma",
+      "name": "Parasma",
+      "internal": "item_devastator",
+      "category": "Armaments",
+      "cost": 5975,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "witch_blade",
+          "mystic_staff"
+        ]
+      ],
+      "fee": 400,
+      "wiki": "https://liquipedia.net/dota2/Parasma",
+      "asset": {
+        "file": "parasma.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "ad53107f8e1578e2705524e8dbc56b512c726f7576e451ac944993c508eea581"
+      }
+    },
+    {
+      "slug": "sange",
+      "name": "Sange",
+      "internal": "item_sange",
+      "category": "Armaments",
+      "cost": 2000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "ogre_axe",
+          "belt_of_strength"
+        ]
+      ],
+      "fee": 550,
+      "wiki": "https://liquipedia.net/dota2/Sange",
+      "asset": {
+        "file": "sange.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "7458c3985a1465c42926a0e40ea7737aa0e0bf6dfbb2a9025e2e68ea6ee86809"
+      }
+    },
+    {
+      "slug": "sange_and_yasha",
+      "name": "Sange and Yasha",
+      "internal": "item_sange_and_yasha",
+      "category": "Armaments",
+      "cost": 4000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "sange",
+          "yasha"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Sange_and_Yasha",
+      "asset": {
+        "file": "sange_and_yasha.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "47a700531d85d1ff32a82c5e46cbd622654d50f61ddc0bd86338efd78b57afac"
+      }
+    },
+    {
+      "slug": "specialists_array",
+      "name": "Specialist's Array",
+      "internal": "item_specialists_array",
+      "category": "Armaments",
+      "cost": 2550,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "blade_of_alacrity",
+          "broadsword"
+        ]
+      ],
+      "fee": 550,
+      "wiki": "https://liquipedia.net/dota2/Specialist's_Array",
+      "asset": {
+        "file": "specialists_array.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "3a3609fcc3eda2049f48d7a0b83104a2acd01bb51d15ab34a8880f1b48712fd1"
+      }
+    },
+    {
+      "slug": "swift_blink",
+      "name": "Swift Blink",
+      "internal": "item_swift_blink",
+      "category": "Armaments",
+      "cost": 6800,
+      "home": true,
+      "secret": true,
+      "recipes": [
+        [
+          "blink_dagger",
+          "eaglesong"
+        ]
+      ],
+      "fee": 1750,
+      "wiki": "https://liquipedia.net/dota2/Swift_Blink",
+      "asset": {
+        "file": "swift_blink.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "59491f6043804c2b543a525cc8e586349839407a71d035e8b432b608d7dce292"
+      }
+    },
+    {
+      "slug": "witch_blade",
+      "name": "Witch Blade",
+      "internal": "item_witch_blade",
+      "category": "Armaments",
+      "cost": 2775,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "oblivion_staff",
+          "chainmail"
+        ]
+      ],
+      "fee": 650,
+      "wiki": "https://liquipedia.net/dota2/Witch_Blade",
+      "asset": {
+        "file": "witch_blade.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "74c838a28705f3ef157fba015bda17c87718e5896d08899cc8d6d21ab1625e04"
+      }
+    },
+    {
+      "slug": "yasha",
+      "name": "Yasha",
+      "internal": "item_yasha",
+      "category": "Armaments",
+      "cost": 2000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "blade_of_alacrity",
+          "band_of_elvenskin"
+        ]
+      ],
+      "fee": 550,
+      "wiki": "https://liquipedia.net/dota2/Yasha",
+      "asset": {
+        "file": "yasha.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "c2cb9ff5f2a27efc8dac04cad3f1708f4218afa75a353bbe323b4bb829c41de9"
+      }
+    },
+    {
+      "slug": "yasha_and_kaya",
+      "name": "Yasha and Kaya",
+      "internal": "item_yasha_and_kaya",
+      "category": "Armaments",
+      "cost": 4000,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "yasha",
+          "kaya"
+        ]
+      ],
+      "fee": 0,
+      "wiki": "https://liquipedia.net/dota2/Yasha_and_Kaya",
+      "asset": {
+        "file": "yasha_and_kaya.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "e731999974d8ccb4c8cd11f5123fd3c037a382d04751a7a123460f448a75cc54"
+      }
+    },
+    {
+      "slug": "boots_of_travel_2",
+      "name": "Boots of Travel 2",
+      "internal": "item_travel_boots_2",
+      "category": "Hidden Shop Items",
+      "cost": 4500,
+      "home": true,
+      "secret": false,
+      "recipes": [
+        [
+          "boots_of_travel"
+        ]
+      ],
+      "fee": 2000,
+      "wiki": "https://liquipedia.net/dota2/Boots_of_Travel_2",
+      "asset": {
+        "file": "boots_of_travel_2.png",
+        "width": 88,
+        "height": 64,
+        "sha256": "984b36f39cc08d7228119b8905bfc835392c0de2be7ef9756ea3a9fcea7e4d27"
+      }
+    }
+  ]
+}

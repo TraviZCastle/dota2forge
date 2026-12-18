@@ -1,0 +1,237 @@
+  function hideTip() {
+    clearTimeout(tipTimer);focusedTip=null;tooltip.hidden=true;
+  }
+  function showTip(node,x,y) {
+    if(!playing||modal.open||drag||s.over||!node.isConnected)return;
+    const id=node.dataset.id,it=items[id];if(!it)return;
+    const shopping=node.hasAttribute('data-index');
+    const up=[...new Set(uses[id].map(r=>r.id))];
+    const r=byOutput[id]?.[0];
+    let outcome=[];
+    let scrollText='',risky='';
+    if(guided() && shopping && s.gold>=it.price) {
+      const next=structuredClone(s);
+      const preview=G.act(next,{kind:'buy',index:Number(node.dataset.index)});
+      const added=G.scrollOptions(next).find(o=>o.parts.some(p=>p.slot===preview.events[0]?.dest));
+      if(added)scrollText='可购卷轴合成'+itemName(added.r.id)+' · '+fmt(added.r.fee)+' 金';
+      if(next.over)risky=endWarning('购买',next.over);
+      outcome=preview.events.filter(e=>e.kind==='craft');
+    }
+    tooltip.innerHTML='<div class="tip-title"><b>'+it.name+'</b>'+price(shopping?it.price:G.resale(id))+'</div><div class="tip-en">'+esc(it.en)+'</div>'+
+      (risky?'<p class="alert">'+risky+'</p>':scrollText?'<p class="tip-ready">'+scrollText+'</p>':'')+
+      (outcome.length?'<p class="tip-ready">买入即合成 '+outcome.map(v=>itemName(v.id)+(v.fee?'（卷轴 '+fmt(v.fee)+'）':'')).join('、')+'</p>':'')+
+      (!guided()?'':up.length?'<p>可合成 '+up.map(itemName).join('、')+'</p>':r?'<p>'+r.inputs.map(itemName).join(' + ')+'</p>':'')+
+      '<div class="tip-tip">'+(shopping?'点击购买 · Shift + 点击存入仓库':(it.crafted?'成品原价回收':'材料半价回收')+' · 右键出售')+'</div>';
+    tooltip.hidden=false;
+    const bounds=tooltip.getBoundingClientRect();
+    tooltip.style.left=Math.max(7,Math.min(x+16,innerWidth-bounds.width-9))+'px';
+    tooltip.style.top=Math.max(7,y+24+bounds.height>innerHeight?y-bounds.height-18:y+24)+'px';
+  }
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse'||drag||modal.open)return;
+    const node=e.target.closest('.good,.slot.filled');
+    if(!node||focusedTip===node)return;
+    hideTip();focusedTip=node;
+    tipTimer=setTimeout(()=>showTip(node,e.clientX,e.clientY),410);
+  });
+  document.addEventListener('pointerout',e=>{
+    if(focusedTip && !focusedTip.contains(e.relatedTarget))hideTip();
+  });
+  window.addEventListener('scroll',hideTip,true);
+  document.addEventListener('contextmenu',e=>{
+    if(modal.open)return;
+    const tile=e.target.closest('.slot,.good');
+    if(!tile)return;
+    e.preventDefault();if(drag?.active || s.over)return;
+    cancelDrag();unlockAudio();
+    if(tile.classList.contains('filled'))run({kind:'sell',slot:+tile.dataset.slot});
+    else if(tile.classList.contains('good'))run({kind:'buy',index:+tile.dataset.index,zone:'stash'});
+  });
+  function cancelDrag() {
+    if(!drag)return;
+    drag.ghost?.remove();drag.drop?.classList.remove('drop');
+    drag.from?.classList.remove('dragging');drag=null;
+    el('game').classList.remove('drag-mode');
+  }
+  document.addEventListener('pointerdown',e=>{
+    unlockAudio();hideTip();
+    if(!playing||modal.open||!e.isPrimary||e.button!==0||s.over)return;
+    mutedClick=false;
+    const tile=e.target.closest('.slot.filled,.good');
+    if(!tile)return;
+    drag={pointer:e.pointerId,from:tile,id:tile.dataset.id,x:e.clientX,y:e.clientY,active:false};
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!drag || drag.pointer!==e.pointerId)return;
+    if(!drag.active && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+    if(!drag.active) {
+      const ghost=document.createElement('div');ghost.className='drag-preview';
+      ghost.innerHTML=image(drag.id)+'<span>'+itemName(drag.id)+'</span>';
+      el('fx').append(ghost);
+      drag.ghost=ghost;drag.active=true;drag.from.classList.add('dragging');
+      el('game').classList.add('drag-mode');
+    }
+    drag.ghost.style.transform='translate('+(e.clientX-ghostWidth()/2)+'px,'+(e.clientY-ghostWidth()*.43)+'px) rotate(5deg)';
+    let spot=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot,[data-sell]');
+    if(drag.from.hasAttribute('data-index') && !spot?.matches('.slot.empty'))spot=null;
+    if(spot===drag.from)spot=null;
+    if(drag.drop!==spot){drag.drop?.classList.remove('drop');drag.drop=spot;spot?.classList.add('drop')}
+  });
+  function ghostWidth(){return drag?.ghost?.offsetWidth||90}
+  document.addEventListener('pointercancel',cancelDrag);
+  document.addEventListener('pointerup',e=>{
+    if(!drag || drag.pointer!==e.pointerId)return;
+    const {from,active,id}=drag;
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot,[data-sell]');
+    cancelDrag();if(!active)return;
+    mutedClick=true;setTimeout(()=>{mutedClick=false},270);
+    if(!target || target===from)return;
+    if(from.hasAttribute('data-index')){
+      if(s.shop[+from.dataset.index]!==id)return;
+      if(target.hasAttribute('data-slot'))run({kind:'buy',index:+from.dataset.index,dest:+target.dataset.slot});
+    }else if(s.board[+from.dataset.slot]===id) {
+      if(target.hasAttribute('data-sell'))run({kind:'sell',slot:+from.dataset.slot});
+      else run({kind:'move',from:+from.dataset.slot,to:+target.dataset.slot});
+    }
+  });
+  function detail(id,key) {if(guided())showPage('detail',{id,key})}
+  function toggleSound() {
+    prefs.sound=!prefs.sound;
+    if(prefs.sound){unlockAudio();sound('sell')}
+    renderHeader();set('prefs',prefs);
+  }
+  function transfer(){
+    if(selected===null)return;
+    const to=G.free(s,selected<5?'forge':'stash');
+    if(to===undefined){notify('另一排已满，点击目标格即可交换');return;}
+    run({kind:'move',from:selected,to});
+  }
+  function execute(a,node,evt) {
+    const data=node.dataset;
+    if(!guided()&&['book','near','inspect','stage','choices','pin','variant','doForge','selectScroll','auto'].includes(a))return;
+    switch(a) {
+      case 'close': closePages();break;
+      case 'home':showLobby();break;
+      case 'records':showLobby('mine');break;
+      case 'retry':flushScores();break;
+      case 'end':showPage('end');break;
+      case 'settle':closePages();run({kind:'settle'});break;
+      case 'back':back();break;
+      case 'pause':case 'help':case 'history':case 'mode':case 'restart':case 'resetArt':showPage(a);break;
+      case 'import':importMessage='';showPage('import');break;
+      case 'book':case 'near':libraryQuery='';libraryFilter=a==='near'?'near':'all';showPage('book');break;
+      case 'store':shopSearch='';showPage('store');break;
+      case 'stockInfo':showStockInfo(data.stock);break;
+      case 'choices':showPage('choices');break;
+      case 'selectScroll':scrollChoice=data.key;closePages();renderScroll();break;
+      case 'stage':if(modal.open)closePages();run({kind:'stage',key:data.key});break;
+      case 'scroll':{
+        if(modal.open)closePages();
+        if(!data.key){notify('请先将付费配方的材料放入合成槽');break;}
+        run({kind:'scroll',key:data.key});break;
+      }
+      case 'sound':toggleSound();break;
+      case 'switchMode':
+        if(data.mode===s.mode){if(s.over)startRun(data.mode);else back()}
+        else if(!s.over && (s.started||s.rolls))showPage('restart',{mode:data.mode});
+        else startRun(data.mode);
+        break;
+      case 'newRun':startRun(data.mode||s.mode);break;
+      case 'refresh':run({kind:'refresh'});break;
+      case 'target':run({kind:'target',zone:data.zone});break;
+      case 'auto':run({kind:'auto',value:!s.auto});break;
+      case 'deselect':choose(null);break;
+      case 'sellAll':run({kind:'sellAll'});break;
+      case 'transfer':transfer();break;
+      case 'sell':run({kind:'sell',slot:selected});break;
+      case 'inspect':detail(data.detail);break;
+      case 'variant':page.key=data.key;drawDetail();break;
+      case 'libraryFilter':libraryFilter=data.filter;drawPage();break;
+      case 'pin':closePages();run({kind:'pin',key:s.pinned===data.key?null:data.key});break;
+      case 'doForge':closePages();run({kind:'forge',key:data.key,stage:true});break;
+      case 'pick':el('picks').click();break;
+      case 'folder':el('directory').click();break;
+      case 'assign':editId=data.id;el('onepic').click();break;
+      case 'manifest':manifest();break;
+      case 'pack':exportOffline();break;
+      case 'clearArt':previousArt=localArt;back();applyArt({},'已移除本地图标。');break;
+      case 'undoArt':{const old=previousArt;previousArt=null;applyArt(old||{},'已恢复导入前的图标。');break}
+    }
+  }
+  document.addEventListener('click',e=>{
+    if(mutedClick){mutedClick=false;return}
+    const b=e.target.closest('button');
+    if(!playing||cloudBusy||!b || b.disabled || updating)return;
+    if(modal.open && !modal.contains(b))return;
+    const d=b.dataset;
+    if(d.action){execute(d.action,b,e);return}
+    if(s.over || modal.open)return;
+    if(d.index!==undefined){run({kind:'buy',index:+d.index,zone:e.shiftKey?'stash':s.target});return}
+    if(d.slot!==undefined){
+      const i=+d.slot;
+      if(e.shiftKey && s.board[i]){selected=i;transfer();renderBoard()}else choose(i);
+      return;
+    }
+    if(d.recipe){
+      if(d.quick==='free')run({kind:'forge',key:d.recipe,stage:true});
+      else if(d.quick==='stage')run({kind:'stage',key:d.recipe});
+      else detail(lookup[d.recipe].id,d.recipe);
+    }
+  });
+  document.addEventListener('input',e=>{
+    if(e.target.id==='query'){libraryQuery=e.target.value;drawCatalog()}
+    if(e.target.id==='shop-query'){shopSearch=e.target.value;drawStoreTiles()}
+  });
+  modal.addEventListener('cancel',e=>{e.preventDefault();back()});
+  modal.addEventListener('click',e=>{
+    if(e.target!==modal)return;
+    const r=modal.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)back();
+  });
+  window.addEventListener('keydown',e=>{
+    if(!playing||cloudBusy||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return;
+    if(e.target.closest('input,textarea,select')){
+      if(e.key==='Enter' && e.target.value.trim() && ['query','shop-query'].includes(e.target.id)){
+        const list=$$(e.target.id==='query'?'#catalog .catalog-item':'#store-grid .stock-good');
+        if(list.length===1&&!list[0].disabled){e.preventDefault();list[0].click()}
+      }
+      return;
+    }
+    unlockAudio();
+    if(modal.open){
+      if(page?.kind==='pause' && e.code==='Space'){e.preventDefault();closePages()}
+      return;
+    }
+    if(s.over)return;
+    const k=e.key.toLowerCase();
+    if(/^([1-5])$/.test(k)||/^Digit[1-5]$/.test(e.code)) {
+      const i=Number(e.code.match(/^Digit([1-5])$/)?.[1]||k)-1;
+      run({kind:'buy',index:i,zone:e.shiftKey?'stash':s.target});
+    } else if(k==='q')execute('scroll',el('scroll-buy'));
+    else if(k==='r')run({kind:'refresh'});
+    else if(k==='m')toggleSound();
+    else if(k==='s'){shopSearch='';showPage('store')}
+    else if(k==='b'&&guided()){libraryQuery='';libraryFilter='all';showPage('book')}
+    else if(k==='h'||k==='?')showPage('help');
+    else if(k===' '||k==='p')showPage('pause');
+    else if(k==='escape'){if(drag)cancelDrag();else if(selected!==null)choose(null);else showPage('pause')}
+    else if(['delete','backspace'].includes(k)&&selected!==null)run({kind:'sell',slot:selected});
+    else return;
+    e.preventDefault();
+  });
+  function freeze() {
+    cancelDrag();hideTip();save();
+    if(playing && !modal.open && s.started && !s.over && s.mode==='rush')showPage('pause');
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze();lastFrame=performance.now()});
+  window.addEventListener('blur',freeze);
+  window.addEventListener('pagehide',save);
+  window.addEventListener('beforeprint',freeze);
+  initLobby();
+  A.restore().then(images=>{
+    if(updating||Object.keys(localArt).length)return;
+    localArt=images;art={...artBuiltIn,...localArt};if(playing)render();
+    if(page && ['book','detail','history','import','store'].includes(page.kind))drawPage();
+  });
+  requestAnimationFrame(clock);
+})();
