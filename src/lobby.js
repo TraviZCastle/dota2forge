@@ -98,6 +98,7 @@
     s=G.start();best={};previousBest=0;pages=[null];
     el('session-check').hidden=true;el('access').hidden=false;el('lobby').hidden=true;el('game').hidden=true;el('home').hidden=false;
     el('signed-name').textContent='';el('scores').replaceChildren();el('lobby-run').replaceChildren();
+    clearAchievements();
     el('sign-form').reset();signMode('login');signing(false);fault(message);
     document.body.className='on-login';
     window.scrollTo(0,0);
@@ -127,6 +128,7 @@
   }
   function enterAccount(info,warning=''){
     player={name:info.name};
+    initAchievements();
     const opt=get(personalKey(player.name,'options'),{});
     difficulty=opt.difficulty==='expert'?'expert':'guide';
     scope='all';best={};el('signed-name').textContent=player.name;
@@ -159,6 +161,7 @@
     allSelected('[data-home=difficulty]','level',difficulty);
     allSelected('[data-home=scope]','scope',scope);
     el('rank-label').textContent=scope==='mine'?'个人前 10':'全服';
+    showAchievementTab(scope==='achievements');
     const [current,other]=savedGames(),saved=current?.saved,previous=get('run',null);
     const btnNew='<button data-home="start" class="start-button">'+icon('play')+'开始游戏</button>';
     let buttons=btnNew;
@@ -211,6 +214,7 @@
     el('home').hidden=true;el('game').hidden=false;
     document.body.className='in-game';
     s=saved;saveSlot=slot;selected=null;
+    if(!s.legacy)unlockEquipment(earnedFromRows([{equipment:s.collection}]));
     previousBest=Math.max(s.recordAtStart||0,best[s.difficulty]||0);
     if(!s.legacy && best[s.difficulty]===undefined)updatePeak();
     dismissNotice();window.scrollTo(0,0);
@@ -284,6 +288,7 @@
         }
         storeQueue(owner,getQueue(owner).filter(x=>x.id!==row.id));
         if(ticket!==auth)break;
+        unlockEquipment(earnedFromRows([data]));
         inFlightMine.delete(row.difficulty);
         best[row.difficulty]=Math.max(best[row.difficulty]||0,data.score);
         if(s.runId===row.id){
@@ -357,12 +362,14 @@
     if(!player||playing)return;
     const rev=++revision,selection={difficulty},cursor=pages.at(-1);
     scorePage=null;el('pagination').innerHTML='';
+    if(scope==='achievements')return loadAchievements(rev);
     el('scores').innerHTML='<div class="no-scores">正在读取成绩…</div>';
     const fetchMine=personalScores(difficulty);
     const fetchTable=scope==='mine'?fetchMine:cloud('scores',{...selection,scope,cursor});
     try{
       const [mine,table]=await Promise.all([fetchMine,fetchTable]);
       if(revision!==rev||playing||!player)return;
+      unlockEquipment(earnedFromRows(mine.entries));
       const peak=mine.entries[0]?.score||0;
       best[difficulty]=Math.max(peak,best[difficulty]||0);el('profile-best').textContent=fmt(best[difficulty]);
       drawScores(table);
@@ -394,6 +401,8 @@
       switch(d.home){
         case 'logout':await signOut();return;
         case 'scope':scope=d.scope;pages=[null];break;
+        case 'collection-filter':filterAchievements(d.filter);return;
+        case 'achievement-item':showPage('detail',{id:d.item});return;
         case 'difficulty':
           if(difficulty===d.level)return;
           difficulty=d.level;best={};el('profile-best').textContent='—';pages=[null];break;

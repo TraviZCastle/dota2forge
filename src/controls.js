@@ -37,7 +37,13 @@
     if(tradePinned)closeTrade();else openTrade(true);
   });
   window.addEventListener('resize',hideTip);
-  function showTip(node,x,y) {
+  // 点击、数字键和悬浮预览走同一条购买路径，拖放则指定格子。
+  function shopBuy(index,backpack=false) {
+    return {kind:'buy',index,zone:backpack?'forge':undefined};
+  }
+  function showTip() {
+    if(!focusedTip)return;
+    const {node,x,y,backpack}=focusedTip;
     if(!playing||modal.open||drag||recipePress||!tradeTip.hidden||s.over||!node.isConnected)return;
     const id=node.dataset.id,it=items[id];if(!it)return;
     const shopping=node.hasAttribute('data-index');
@@ -46,8 +52,8 @@
     let outcome=[];
     let scrollText='',risky='';
     if(guided() && shopping && s.gold>=it.price) {
-      const next=structuredClone(s);
-      const preview=G.act(next,{kind:'buy',index:Number(node.dataset.index)});
+      const next=structuredClone({...s,history:[],tape:undefined});
+      const preview=G.act(next,shopBuy(+node.dataset.index,backpack));
       const added=G.scrollOptions(next).filter(o=>o.parts.some(p=>p.slot===preview.events[0]?.dest));
       if(added.length>1)scrollText='买后集齐 '+added.length+' 种配方，可自行选择卷轴';
       else if(added.length){
@@ -57,11 +63,14 @@
       if(next.over)risky=endWarning('购买',next.over);
       outcome=preview.events.filter(e=>e.kind==='craft');
     }
+    const placement=G.free(s,'stash')===undefined?'仓库已满，买入背包':
+      G.free(s,'forge')===undefined?'背包已满，买入仓库':
+      backpack?'Shift + 点击放入背包':'点击入库 · Shift + 点击放入背包';
     tooltip.innerHTML='<div class="tip-title"><b>'+it.name+'</b>'+price(shopping?it.price:G.resale(s,+node.dataset.slot))+'</div><div class="tip-en">'+esc(it.en)+'</div>'+
       (risky?'<p class="alert">'+risky+'</p>':scrollText?'<p class="tip-ready">'+scrollText+'</p>':'')+
       (outcome.length?'<p class="tip-ready">买入即合成 '+outcome.map(v=>itemName(v.id)+(v.fee?'（卷轴 '+fmt(v.fee)+'）':'')).join('、')+'</p>':'')+
       (!guided()?'':up.length?'<p>可合成 '+up.map(itemName).join('、')+'</p>':r?'<p>'+r.inputs.map(itemName).join(' + ')+'</p>':'')+
-      '<div class="tip-tip">'+(shopping?'点击购买 · Shift + 点击存入仓库':'点选移动 · 右键出售')+'</div>';
+      '<div class="tip-tip">'+(shopping?placement:'点选移动 · 右键出售')+'</div>';
     tooltip.hidden=false;
     const bounds=tooltip.getBoundingClientRect();
     tooltip.style.left=Math.max(7,Math.min(x+16,innerWidth-bounds.width-9))+'px';
@@ -70,13 +79,20 @@
   document.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse'||drag||modal.open||!tradeTip.hidden)return;
     const node=e.target.closest('.good,.slot.filled');
-    if(!node||focusedTip===node)return;
-    hideTip();focusedTip=node;
-    tipTimer=setTimeout(()=>showTip(node,e.clientX,e.clientY),410);
+    if(!node||focusedTip?.node===node)return;
+    hideTip();focusedTip={node,x:e.clientX,y:e.clientY,backpack:e.shiftKey};
+    tipTimer=setTimeout(showTip,410);
   });
   document.addEventListener('pointerout',e=>{
-    if(focusedTip && !focusedTip.contains(e.relatedTarget))hideTip();
+    if(focusedTip && !focusedTip.node.contains(e.relatedTarget))hideTip();
   });
+  function updateBuyTip(e){
+    if(e.key!=='Shift'||e.repeat||!focusedTip?.node.hasAttribute('data-index'))return;
+    focusedTip.backpack=e.shiftKey;
+    if(!tooltip.hidden)showTip();
+  }
+  window.addEventListener('keydown',updateBuyTip);
+  window.addEventListener('keyup',updateBuyTip);
   // 长按只预览。用下一次真实按下重置拦截，避免触屏抬起后补发的 click 误购。
   const previewSelector='#scroll-buy,.scroll-option,.slot.filled,.good,.rec .item-line,.rec .part,.stock-good';
   let blockRelease=false;
@@ -133,7 +149,7 @@
     e.preventDefault();if(drag?.active || s.over)return;
     cancelDrag();unlockAudio();
     if(tile.classList.contains('filled'))run({kind:'sell',slot:+tile.dataset.slot});
-    else if(tile.classList.contains('good'))run({kind:'buy',index:+tile.dataset.index,zone:'stash'});
+    else if(tile.classList.contains('good'))run(shopBuy(+tile.dataset.index,true));
   });
   function cancelDrag() {
     cancelPreview();if(!drag)return;
@@ -194,7 +210,7 @@
       else run({kind:'move',from:+from.dataset.slot,to:+target.dataset.slot});
     }
   });
-  function detail(id,key) {if(guided())showPage('detail',{id,key})}
+  function detail(id,key) {showPage('detail',{id,key})}
   function toggleSound() {
     prefs.sound=!prefs.sound;
     if(prefs.sound){unlockAudio();sound('sell')}
@@ -208,7 +224,7 @@
   }
   function execute(a,node,evt) {
     const data=node.dataset;
-    if(!guided()&&['book','expandGuide','guideFilter','inspect','pin','variant','doForge','auto'].includes(a))return;
+    if(playing&&!guided()&&['book','expandGuide','guideFilter','inspect','pin','variant','doForge','auto'].includes(a))return;
     switch(a) {
       case 'close': closePages();break;
       case 'home':showLobby();break;
@@ -264,12 +280,13 @@
   document.addEventListener('click',e=>{
     if(mutedClick){mutedClick=false;return}
     const b=e.target.closest('button');
-    if(!playing||cloudBusy||!b || b.disabled || updating)return;
+    if(cloudBusy||!b||b.disabled||updating)return;
+    if(!playing&&(!viewingAchievements()||!modal.open||!['back','close','inspect','variant'].includes(b.dataset.action)))return;
     if(modal.open && !modal.contains(b))return;
     const d=b.dataset;
     if(d.action){execute(d.action,b,e);return}
     if(s.over || modal.open)return;
-    if(d.index!==undefined){run({kind:'buy',index:+d.index,zone:e.shiftKey?'stash':'forge'});return}
+    if(d.index!==undefined){run(shopBuy(+d.index,e.shiftKey));return}
     if(d.slot!==undefined){
       const i=+d.slot;
       if(e.shiftKey && s.board[i]){selected=i;transfer();renderBoard()}else choose(i);
@@ -313,7 +330,7 @@
     const k=e.key.toLowerCase();
     if(/^([1-6])$/.test(k)||/^Digit[1-6]$/.test(e.code)) {
       const i=Number(e.code.match(/^Digit([1-6])$/)?.[1]||k)-1;
-      run({kind:'buy',index:i,zone:e.shiftKey?'stash':'forge'});
+      run(shopBuy(i,e.shiftKey));
     } else if(k==='q'&&e.shiftKey)previewScroll();
     else if(k==='q')execute('scroll',el('scroll-buy'));
     else if(k==='r')run({kind:'refresh'});

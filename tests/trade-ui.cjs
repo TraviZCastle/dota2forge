@@ -41,7 +41,9 @@ async function verify(browser,width,height){
   await click('[data-index="0"]');
   assert.equal(await loc(all).getAttribute('aria-disabled'),'true');await loc(all).evaluate(b=>b.click());
   assert.equal((await read()).sold,0);assert.equal((await read()).gold,2575);
+  await click(slot(0));await act('transfer');
   await click('[data-index="1"]');await click('#scroll-buy');
+  await click('.scroll-option[data-key="headdress:0"]');
   assert.deepEqual((await read()).forged.slice(6,8),[false,true]);
   assert.equal(await loc(all).getAttribute('aria-disabled'),'false');
   assert.match(await loc(all).innerText(),/425/);assert.doesNotMatch(await loc(all).innerText(),/638/);

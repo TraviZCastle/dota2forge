@@ -58,7 +58,7 @@ function pass(label){verified.push(label);console.log(label)}
   assert.equal(server.rows.length,3);assert.deepEqual(issues,[]);
   pass('余额 100 金时可刷新，扣费后按金币归零结算，交易明细记录 100 金且仅入榜一次');
   await click('#modal [data-action=back]');await restart(65);
-  await p.keyboard.press('Shift+1');await roll(28);
+  await p.keyboard.press('1');await roll(28);
   assert.equal((await read()).gold,150);
   assert.match(await loc('#roll.at-risk').getAttribute('title'),/卡死/);
   await click('#roll');await synced();
@@ -104,7 +104,7 @@ function pass(label){verified.push(label);console.log(label)}
   for(const a of high.commands){
     assert.ok(ForgeGame.act(expectedRun,a).ok);
     if(a.kind==='refresh')await roll(1);
-    else if(a.kind==='buy')await p.keyboard.press(String(a.index+1));
+    else if(a.kind==='buy')await p.keyboard.press((a.zone==='forge'?'Shift+':'')+(a.index+1));
     else if(a.kind==='sellAll')await act('sellAll');
     else if(a.kind==='scroll'){
        await p.keyboard.press('q');
@@ -151,7 +151,7 @@ function pass(label){verified.push(label);console.log(label)}
   await p.evaluate(([key,prior])=>localStorage.setItem(key,JSON.stringify(prior)),[key,prior]);
   await p.reload();await home('resume');await loc('#game').waitFor();
   assert.equal(await loc('#gold').innerText(),'3,061');assert.match(await loc('#bonus-label').innerText(),/15%/);
-  await buy('circlet');await buy('gauntlets');await p.keyboard.press('q');await act('sellAll');
+  await buy('circlet');await buy('gauntlets');await p.keyboard.press('q');await click('.scroll-option[data-key="bracer:0"]');await act('sellAll');
   assert.equal(await loc('#gold').innerText(),'3,137');assert.equal(await loc('#score').innerText(),'1,010');
   await p.reload();await home('resume');await loc('#game').waitFor();
   assert.equal((await read()).bonus,137);assert.equal((await read()).tape.filter(a=>a[0]===19).length,1);

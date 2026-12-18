@@ -150,11 +150,11 @@
     roll.classList.toggle('at-risk',!!warning);
     roll.title=warning||(s.gold<fee?'刷新还差 '+fmt(fee-s.gold)+' 金':'花费 '+fee+' 金刷新全部 6 件商品（R）');
     roll.setAttribute('aria-label','刷新商店，花费 '+fee+' 金，快捷键 R'+(warning?'，'+warning:''));
-    const need=trackedGoods();
+    const need=trackedGoods(),placement=G.free(s,'stash')===undefined?'仓库已满，放入背包':'放入仓库';
     put('shop',s.shop.map((id,i)=>{
       const it=items[id],tracked=need.has(id);
       const tags=tracked?'<span class="tracked-tag">'+icon('pin')+'</span>':it.crafted?'<span class="done-tag">'+icon('star')+'</span>':'';
-      return '<button type="button" class="good '+(it.crafted?'product ':'')+(it.price>s.gold?'too-much ':'')+(it.name.length>5?'long-title ':'')+(tracked?'needed':'')+'" style="--ink:'+it.color+'" data-index="'+i+'" data-id="'+id+'" aria-label="购买'+it.name+(it.crafted?'，可进阶成品':'')+'，'+it.price+' 金，快捷键 '+(i+1)+'">'+
+      return '<button type="button" class="good '+(it.crafted?'product ':'')+(it.price>s.gold?'too-much ':'')+(it.name.length>5?'long-title ':'')+(tracked?'needed':'')+'" style="--ink:'+it.color+'" data-index="'+i+'" data-id="'+id+'" aria-label="购买'+it.name+(it.crafted?'，可进阶成品':'')+'，'+it.price+' 金，'+placement+'，快捷键 '+(i+1)+'">'+
        '<span class="key">'+(i+1)+'</span>'+tags+image(id)+'<span class="good-name">'+(it.name.length>5?abbr(id):it.name)+'</span><span class="goods-cost">'+coin+fmt(it.price)+'</span></button>';
     }).join(''));
   }
@@ -204,7 +204,7 @@
       put(zone,tiles);
     }
     const remaining=G.SLOTS.length-occupied;
-    put('stash-hint',remaining<=2?'<span class="alert">'+icon('warn')+' 仅剩 '+remaining+' 格，满 '+G.SLOTS.length+' 格结算</span>':'暂存物品，不自动合成');
+    put('stash-hint',remaining<=2?'<span class="alert">'+icon('warn')+' 仅剩 '+remaining+' 格，满 '+G.SLOTS.length+' 格结算</span>':G.free(s,'stash')===undefined?'仓库已满，购买将放入背包':'暂存物品，不自动合成');
     put('bonus-label',icon('spark')+'合成奖励 '+G.RULES.bonusPercent+'%');
     el('auto').setAttribute('aria-checked',String(s.auto));
     el('auto').title=s.auto?'免卷轴配方自动合成，付费卷轴需主动购买':'免卷轴配方也需手动选择合成';
@@ -276,9 +276,9 @@
     const goal=s.pinned?lookup[s.pinned]:null;
     const needScore=goal?recipeUnlock(goal)-s.score:0;
     const tip=!s.shop.some(id=>G.cost(id)<=s.gold)?(s.gold>=G.RULES.refresh?'暂无买得起的商品，按 R 刷新货架':'暂无买得起的商品，可先出售装备或合成'):goal?'正在追踪 <b>'+itemName(goal.id)+'</b>'+(needScore>0?'，再得 '+fmt(needScore)+' 分可解锁全部材料':'，标记材料已为此配方预留'):
-        s.started?'留出空位，十二格全满时结算':'点击买入背包，拖到仓库可暂存';
+        s.started?'留出空位，十二格全满时结算':'点击商品存入仓库，也可拖至背包';
     put('footnote',warning?icon('warn')+warning:icon('info')+tip);
-    put('session-note',!memoryOK?'当前浏览器无法存档':'<span><kbd>Shift</kbd>点击入库</span><span><kbd>S</kbd>商店</span><span><kbd>B</kbd>图鉴</span><span><kbd>空格</kbd>暂停</span>');
+    put('session-note',!memoryOK?'当前浏览器无法存档':'<span><kbd>Shift</kbd>点击放入背包</span><span><kbd>S</kbd>商店</span><span><kbd>B</kbd>图鉴</span><span><kbd>空格</kbd>暂停</span>');
   }
   function render() {
     if(selected!==null && !s.board[selected])selected=null;
@@ -290,7 +290,7 @@
     if(slot===null || slot===selected){selected=null;renderBoard();return}
     if(selected!==null){run({kind:'move',from:selected,to:slot});return}
     if(s.board[slot]){sound('soft');selected=slot;renderBoard()}
-    else notify(G.STASH.includes(slot)?'将商品拖到这里，或按住 Shift 点击商品':'点击商品放入背包，也可直接拖到空格');
+    else notify(G.STASH.includes(slot)?'点击商品存入仓库，也可直接拖到这里':'将商品拖到这里，或按住 Shift 点击商品');
   }
   function run(action) {
     if(!playing||cloudBusy||s.over)return;
@@ -307,6 +307,7 @@
     const crafts=events.filter(e=>e.kind==='craft');
     const buys=events.filter(e=>e.kind==='buy');
     const sells=events.filter(e=>e.kind==='sell');
+    if(crafts.length&&!s.legacy)unlockEquipment(crafts.map(e=>e.id));
     if(crafts.some(e=>e.slots.includes(selected)))selected=null;
     save();render();
     if(s.over) {
@@ -324,7 +325,7 @@
       sound('sell');pulse(el('gold'));
     } else if(buys.length) {
       const e=buys.at(-1);
-      if(G.STASH.includes(e.dest))notify(itemName(e.id)+' 已放入仓库');
+      if(G.STASH.includes(e.dest)&&G.free(s,'stash')===undefined)notify('仓库已满，下次购买将放入背包','warn');
       sound('buy');
       fly(e.index,e.dest,e.id);
     } else if(events.some(e=>e.kind==='refresh')){sound('refresh');pulse(el('shop'))}

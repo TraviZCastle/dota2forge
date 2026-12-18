@@ -1,4 +1,4 @@
-// 用正常开局买齐奥术鞋，验证指引和详情页。断网运行，所有账号操作由本地接口接收。
+// 用实际货架验证指引排序、购买位置、合成预览和配方跳转。断网运行，所有账号操作由本地接口接收。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const mock=require('./fixture.cjs'),{chromium}=require('../tools/dev-deps.cjs')('playwright');
 const qa=path.join(__dirname,'../qa/guide-navigation');
@@ -34,7 +34,7 @@ async function check(browser,width,height){
     const list=await p.locator('#recommendations .item-line').evaluateAll(els=>els.map(el=>el.dataset.recipe));
     assert.equal(list.length,5);
     assert.deepEqual(list,ForgeGame.ranked(initial).slice(0,5).map(t=>t.r.key));
-    assert.deepEqual(list.slice(0,2),['orb_of_corrosion:0','guardian_greaves:0']);
+    assert.equal(list[0],'guardian_greaves:0');
     const row='#recommendations .rec:has([data-recipe="guardian_greaves:0"])';
     assert.equal(await l(row+' .recipe-desc').textContent(),'材料未齐');
     assert.equal(await l(row+' .part.forge').getAttribute('title'),'奥术鞋 · 背包');
@@ -80,7 +80,44 @@ async function check(browser,width,height){
     await close();
     assert.deepEqual(await read(),initial);
     assert.equal(server.rows.length,0);
-    checks.push({width,height,defaults:list,expanded:ForgeGame.ranked(initial).length,score:initial.score});
+    const restart=async seed=>{
+      server.nextSeed=seed;
+      for(const action of ['pause','restart','newRun'])await click('[data-action="'+action+'"]');
+      await l('#modal').waitFor({state:'hidden'});
+    };
+    const good=i=>'.good[data-index="'+i+'"]';
+    const top=zone=>p.locator(zone+' .item-line').evaluateAll(els=>els.slice(0,2).map(el=>el.dataset.recipe));
+    await restart(839);
+    for(const i of [3,5,2])await click(good(i));
+    assert.equal((await top('#recommendations'))[0],'magic_wand:0');
+    assert.deepEqual((await read()).board.slice(0,3),['branches','branches','blades_of_attack']);
+    await click(good(4));
+    const expected=['falcon_blade:0','magic_wand:0'];
+    assert.deepEqual(await top('#recommendations'),expected);
+    await shot('owned');
+    await click('#expand-guide');assert.deepEqual(await top('.guide-grid'),expected);await close();
+    await click('#stash [data-id=sobi_mask]');await click('#forge .slot.empty');
+    assert.deepEqual(await top('#recommendations'),expected);
+    assert.equal(await p.locator('#recommendations .rec:first-child .part.forge').count(),1);
+    await restart(79);
+    for(let i=0;i<6;i++)await click(good(i));
+    const full=await read();assert(full.board.slice(0,6).every(Boolean));assert(!full.board.slice(6).some(Boolean));
+    assert.match(await l(good(0)).getAttribute('aria-label'),/仓库已满/);
+    await click(good(0));assert.equal((await read()).board[6],full.shop[0]);
+    if(!touch){
+      await restart(425);
+      await l(good(0)).click({button:'right'});await p.keyboard.press('Shift+2');
+      await l(good(2)).dragTo(l('#forge [data-slot="11"]'),{steps:10});
+      const mixed=await read();assert.deepEqual(mixed.board.slice(6),['orb_of_frost','blight_stone',null,null,null,'slippers']);
+      await l(good(3)).hover();await l('#tooltip').waitFor();
+      assert.doesNotMatch(await l('#tooltip').innerText(),/买入即合成/);
+      await p.keyboard.down('Shift');assert.match(await l('#tooltip').innerText(),/买入即合成/);
+      await p.keyboard.up('Shift');assert.doesNotMatch(await l('#tooltip').innerText(),/买入即合成/);
+      assert.deepEqual(await read(),mixed);
+      await click(good(3));assert.equal((await read()).score,0);assert.equal((await read()).board[0],'slippers');
+      await click('#recommendations [data-recipe="orb_of_corrosion:0"]');assert.equal((await read()).score,880);
+    }
+    checks.push({width,height,defaults:list,expanded:ForgeGame.ranked(initial).length,score:initial.score,ownedOrder:expected,stashFallback:true});
     console.log(width,height,'通过');
   }catch(e){
     await p.screenshot({path:path.join(qa,'nav-error-'+width+'.png')});

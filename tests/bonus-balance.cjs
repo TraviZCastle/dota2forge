@@ -32,7 +32,7 @@ function decide(G,s,policy){
     if(!best||(policy.cheap?r.price<best.r.price:r.price>best.r.price))best=t;
   }
   if(!best)return {kind:'refresh'};
-  const actions=best.parts.map(p=>({kind:'buy',index:p.index}));
+  const actions=best.parts.map(p=>({kind:'buy',index:p.index,zone:'forge'}));
   if(best.r.fee)actions.push({kind:'scroll',key:best.r.key});
   return actions;
 }

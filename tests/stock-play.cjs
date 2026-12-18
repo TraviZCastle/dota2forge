@@ -22,7 +22,7 @@ function play(run,limit,{firstRefresh=false,stopBeforeSale=false}={}){
  for(let i=0;i<5000 && !s.over && s.made<limit;i++){
    const t=choice(s);
    if(t){
-     for(const p of t.parts)act({kind:'buy',index:p.index});
+     for(const p of t.parts)act({kind:'buy',index:p.index,zone:'forge'});
      if(t.r.fee)act({kind:'scroll',key:t.r.key});
      if(s.made>=limit&&stopBeforeSale)break;
      if(!s.over)act({kind:'sellAll'});

@@ -39,7 +39,7 @@ test('每条配方都能合成，价格、卷轴与奖励独立结算，同一�
 test('购买动力鞋材料，保留余款和积分',()=>{
   const s=start();place(s,'boots','gloves');
   s.gold-=950;s.spent=950;
-  assert.ok(offer(s,'belt_of_strength').ok);
+  assert.ok(offer(s,'belt_of_strength',{zone:'forge'}).ok);
   assert.deepEqual([s.gold,s.score,s.bonus,s.board[6]],[1810,1400,210,'power_treads']);
   act(s,{kind:'sellAll'});assert.equal(s.gold,3210);assert.equal(s.score,1400);
   assert.ok(G.valid(s));
@@ -140,9 +140,9 @@ test('商店提供 60 件基础物品和 43 件可进阶成品，排除中立物
     assert.equal(act(z,{kind:'order',id}).ok,false);
     assert.ok(offer(z,id).ok,id);
     assert.equal(z.gold,10000-G.cost(id));
-    assert.equal(z.board[6],id);
+    assert.equal(z.board[0],id);
     assert.equal(z.score,22000);assert.equal(z.bonus,0);assert.equal(z.made,0);assert.deepEqual(z.collection,{});
-    assert(act(z,{kind:'sell',slot:6}).ok);
+    assert(act(z,{kind:'sell',slot:0}).ok);
     assert.equal(z.gold,10000-G.cost(id)+Math.round(G.cost(id)/2));
   }
   const legacy=Object.keys(DB.items).filter(id=>!DB.items[id].crafted&&!DB.uses[id].length);
@@ -167,7 +167,7 @@ test('买不起整排时不从清单兜底，出售后可以手动购买',()=>{
   assert(!buy(s,0).ok);assert.equal(s.gold,80);assert.equal(s.over,null);
   assert.equal(act(s,{kind:'fall'}).ok,false);
   act(s,{kind:'sell',slot:6});assert.equal(s.gold,585);
-  assert(buy(s,0).ok);assert.equal(s.gold,135);assert.equal(s.board[6],'gloves');
+  assert(buy(s,0).ok);assert.equal(s.gold,135);assert.equal(s.board[0],'gloves');
 });
 test('119 条配方正序与逆序均能从商店材料合成，付费配方只在点击购买卷轴时扣款',()=>{
   const make=(s,r,reverse=false)=>{
@@ -201,7 +201,9 @@ test('追踪配方锁住共用材料，仍可合成不相关的装备',()=>{
   assert.deepEqual(G.scrollOptions(s).map(t=>[t.r.id,t.shared]),[['bracer',false],['aeon_disk',true]]);
   act(s,{kind:'scroll',key:'bracer:0'});assert.ok(s.board.includes('bracer'));
   assert.ok(!s.board.includes('aeon_disk'));
-  offer(s,'point_booster');assert.ok(s.board.includes('soul_booster'));
+  offer(s,'point_booster');assert.equal(s.board[0],'energy_booster');assert(!s.board.includes('soul_booster'));
+  assert.ok(act(s,{kind:'forge',key:'soul_booster:0',stage:true}).ok);
+  assert.ok(s.board.includes('soul_booster'));
   assert.equal(s.pinned,null);
 });
 test('按一次购买卷轴只付一次，费率、自动合成开关及单件升级互不干扰',()=>{

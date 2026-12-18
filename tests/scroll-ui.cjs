@@ -27,8 +27,8 @@ const verified=[],issues=[];
       const empty=await read();await key('q');assert.deepEqual(await read(),empty);
       if(!expert){
         await key('b');await find('#query').fill('王者之戒');await click('#catalog [data-detail=ring_of_basilius]');await act('pin');
-        await key('Shift+4');assert.equal((await read()).board[0],'sobi_mask');
-        await key('1');await key('6');
+        await key('4');assert.equal((await read()).board[0],'sobi_mask');
+        await key('Shift+1');await key('Shift+6');
       }else{
         for(const index of [3,0,5])await click('.good[data-index="'+index+'"]');
         assert(!await find('#expand-guide').isVisible());assert.doesNotMatch(await find('#scroll-buy').innerText(),/猎鹰|王者/);

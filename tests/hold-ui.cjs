@@ -96,12 +96,12 @@ async function check(browser,[name,seed,width,height]){
      await click(item);
      const bought=await read();
      assert.equal(bought.gold,2575);assert.equal(bought.score,0);assert.equal(bought.bonus,0);
-     assert.deepEqual(bought.collection,{});assert.equal(bought.board[6],'headdress');
-     await hold('#forge .slot.filled .art');
+     assert.deepEqual(bought.collection,{});assert.equal(bought.board[0],'headdress');
+     await hold('#stash .slot.filled .art');
      assert.equal(await el('.detail-title h3').innerText(),'恢复头巾');await close();
      assert.deepEqual(await read(),bought);
      assert.equal(await el('[data-action="sellAll"]').getAttribute('aria-disabled'),'true');
-     await click('#forge .slot.filled');await action('sell');assert.equal((await read()).gold,2788);
+     await click('#stash .slot.filled');await action('sell');assert.equal((await read()).gold,2788);
      await hold('#recommendations .item-line .art');
      assert.equal(await el('#modal-title').innerText(),'合成配方');await close();
      verified.push('手机长按在售和持有的成品只看配方，全商品清单只读，散花可搜到散华，购买恢复头巾不加分，批量出售不可用，单卖回收 213 金');
@@ -138,7 +138,7 @@ async function check(browser,[name,seed,width,height]){
        await click('.scroll-option');
        verified.push('冠绝模式长按无材料提示且不误购，仍可确认选择');
      }else{
-       assert.equal(await el('#scroll-buy').getAttribute('data-key'),'bracer:0');
+       assert.equal(await el('#scroll-buy').getAttribute('aria-haspopup'),'dialog');
        await parts('#recommendations');
        if(mobile){await snap('narrow');await hold('#scroll-buy .art',0,true)}
        else await hold('#scroll-buy .art',12);
@@ -153,8 +153,9 @@ async function check(browser,[name,seed,width,height]){
          await key('Shift+q');assert.equal(await el('.detail-title h3').innerText(),'护腕');
          await key('Escape');assert.deepEqual(await read(),ready);
        }
-       await click('#scroll-buy');
-       verified.push((mobile?'320 像素触屏取消触摸':'桌面鼠标移开指针或按 Shift + Q')+' 不误购，长按查看护腕配方，点按扣款一次');
+       await click('#scroll-buy');assert.deepEqual(await read(),ready);
+       await click('.scroll-option[data-key="bracer:0"]');
+       verified.push((mobile?'320 像素触屏取消触摸':'桌面鼠标移开指针或按 Shift + Q')+' 不误购，长按查看护腕配方，确认后扣款一次');
      }
      const after=await read();assert.equal(after.fees,210);assert.equal(after.score,505);
      assert.equal(after.gold,2571);assert.equal(after.bonus,76);assert.deepEqual(after.collection,{bracer:1});

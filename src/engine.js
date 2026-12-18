@@ -221,13 +221,14 @@
   function ranked(s) {
     const list=recipes.map(r=>{
       const t=status(s,r);
-      t.matched=t.field+t.held+t.shop;
+      t.owned=t.field+t.held;
+      t.matched=t.owned+t.shop;
       t.steps=stepsByKey.get(r.key);
       return t;
     }).filter(t=>t.matched>0);
-    // 只按直接材料的实际份数匹配。前两项相同才优先自有材料、缺件少和追踪的配方。
-    list.sort((a,b)=>b.matched-a.matched || b.steps-a.steps || a.shop-b.shop ||
-      a.missing-b.missing || Number(b.tracked)-Number(a.tracked));
+    // 货架提供候选，只有背包和仓库的实物算持有。同件数优先推荐总价高的成品。
+    list.sort((a,b)=>b.owned-a.owned || b.r.price-a.r.price ||
+      b.matched-a.matched || b.steps-a.steps || a.missing-b.missing || Number(b.tracked)-Number(a.tracked));
     // 同一成品只展示匹配度最高的变体，保留其实际材料和配方编号。
     const unique=new Set();
     return list.filter(t=>!unique.has(t.r.id) && unique.add(t.r.id));
@@ -388,6 +389,7 @@
     s.over=endReason(s);
     if(s.over) events.push({kind:'over',reason:s.over});
   }
+  const defaultBuyZone='stash';
   function buy(s,a,events) {
     if(!STASH.includes(a.index))return fail('只能购买货架上的六件商品');
     const id=s.shop[a.index];
@@ -396,7 +398,7 @@
     let dest=a.dest;
     if(dest!==undefined && (!SLOTS.includes(dest) || s.board[dest]))return fail('请放入空格');
     if(dest===undefined) {
-      const zone=a.zone||'forge';
+      const zone=a.zone??defaultBuyZone;
       dest=free(s,zone);
       if(dest===undefined)dest=free(s,zone==='stash'?'forge':'stash');
     }
@@ -510,6 +512,8 @@
   operations.splice(6,0,null);
   operations.splice(12,0,null);
   function encode(a){
+    // 新购买明记去向，旧版核分端也能按相同的位置重放。
+    if(a.kind==='buy' && a.zone==null && a.dest==null)a={...a,zone:defaultBuyZone};
     const data=[operations.indexOf(a.kind),...schema[a.kind].map(k=>a[k]??null)];
     while(data.length>1 && data.at(-1)===null)data.pop();
     return data;
@@ -533,6 +537,8 @@
       if(['stage','value'].includes(key) && typeof v!=='boolean')return null;
       a[key]=v;
     }
+    // 历史记录中省略位置的购买曾默认放进背包，指定拖放格的记录不受影响。
+    if(kind==='buy' && a.zone===undefined && a.dest===undefined)a.zone='forge';
     return a;
   }
   function replayState(run,rows,legacy={}){

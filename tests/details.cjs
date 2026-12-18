@@ -68,7 +68,7 @@ const warnings=[],failures=[],checks=[];
     await verify('长装备名');await click('#modal [data-action=back]');await loc('#query').fill('狂战斧');await click('#catalog [data-detail=bfury]');
     await click('#modal details summary');await verify('完整配方',{'320x568':'small-recipe'});
     await click('#modal [data-action=close]');
-    await click('.good');await click('#forge .filled');
+    await click('.good');await click('#stash .filled');
     await verify('材料选中与操作');await act('sell');
     await act('pause');await verify('暂停选项');
     server.nextSeed=1105;await act('restart');await act('newRun');await loc('#modal').waitFor({state:'hidden'});

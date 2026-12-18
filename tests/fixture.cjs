@@ -58,6 +58,14 @@ async function attach(page,shared){
      if(!state.rows.find(r=>r.id===b.id))state.rows.unshift({...run,...result,date:new Date().toISOString()});
      return send(result);
    }
+   if(b.op==='achievements'){
+     if(state.readDelay)await new Promise(resolve=>setTimeout(resolve,state.readDelay));
+     if(state.failAchievements)return route.abort('internetdisconnected');
+     if(state.oldAchievements)return send({error:'不支持的操作'},400);
+     const items=state.rows.filter(row=>row.name===name&&row.date).flatMap(row=>
+       Object.keys(row.equipment).filter(id=>ForgeDB.items[id]?.crafted&&row.equipment[id]>0));
+     return send({items:[...new Set(items)]});
+   }
    if(b.op==='scores'){
      if(state.readDelay)await new Promise(resolve=>setTimeout(resolve,state.readDelay));
      const rows=state.rows.filter(r=>(b.scope==='all'||name===r.name)&&r.difficulty===b.difficulty).sort((a,b)=>b.score-a.score||b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));

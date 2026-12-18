@@ -87,12 +87,32 @@
         </section>
         <section id="ranking" class="ranking panel" aria-label="成绩">
           <div class="ranking-head">
-            <div class="tabs"><button data-home="scope" data-scope="all">排行榜</button><button data-home="scope" data-scope="mine">历史记录</button></div>
+            <div class="tabs"><button data-home="scope" data-scope="all">排行榜</button><button data-home="scope" data-scope="mine">历史记录</button><button data-home="scope" data-scope="achievements"><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg>成就</button></div>
             <button class="tool" data-home="reload" aria-label="刷新成绩" title="刷新成绩"><svg class="ic"><use href="#i-refresh"></use></svg></button>
           </div>
           <div class="rank-mode"><div class="segmented"><button data-home="difficulty" data-level="guide"><img class="rank-medal" alt="" draggable="false">中军模式</button><button data-home="difficulty" data-level="expert"><img class="rank-medal" alt="" draggable="false">冠绝模式</button></div><span id="rank-label"></span></div>
           <div id="scores" aria-live="polite"></div>
           <div id="pagination"></div>
+          <section id="achievements" aria-label="合成成就" hidden>
+            <div class="achievement-head">
+              <svg class="achievement-cup" aria-hidden="true"><use href="#record-art"></use></svg>
+              <div class="achievement-progress">
+                <div><h2>装备收藏</h2><span id="achievement-count" aria-live="polite"></span></div>
+                <progress id="achievement-bar" aria-label="装备收集进度" value="0" max="1"></progress>
+              </div>
+            </div>
+            <div class="achievement-tools">
+              <div class="segmented" role="group" aria-label="筛选成就">
+                <button data-home="collection-filter" data-filter="all">全部</button>
+                <button data-home="collection-filter" data-filter="unlocked">已合成</button>
+                <button data-home="collection-filter" data-filter="locked">未合成</button>
+              </div>
+              <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg><input id="achievement-query" type="search" aria-label="搜索成就装备" placeholder="搜索装备" autocomplete="off"></label>
+            </div>
+            <div id="achievement-status" role="status"></div>
+            <div id="achievement-grid"></div>
+            <p id="achievement-empty" hidden></p>
+          </section>
         </section>
       </div>
     </main>

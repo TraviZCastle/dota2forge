@@ -23,7 +23,7 @@ assert.equal(Object.keys(pack).length,Object.keys(db.items).length);
 const medals=readData('ranks/manifest.json');
 for(const id of Object.values(ForgeArt.rankIds))pack[id]=verifiedImage(medals[id],'ranks');
 const styles=['game.css','modal.css','mobile.css','lobby.css'].filter(f=>existsSync(project+'src/'+f)).map(read).join('\n');
-const code=[scriptHead,"globalThis.ForgeScroll='"+verifiedImage(raw.recipe)+"';",...['items.js','engine.js','icon-pack.js','scene.js','app.js','dialogs.js','remember.js','lobby.js','controls.js'].map(read)].join('\n');
+const code=[scriptHead,"globalThis.ForgeScroll='"+verifiedImage(raw.recipe)+"';",...['items.js','engine.js','icon-pack.js','scene.js','app.js','dialogs.js','remember.js','achievements.js','lobby.js','controls.js'].map(read)].join('\n');
 new vm.Script(code);
 if (/<\/script>/i.test(code))throw Error('script end tag inside app');
 const html=read('shell.html').replace('__CLOUD_ORIGIN__',new URL(endpoint).origin).replace('/* STYLE */',()=>styles).replace('<!-- SYMBOLS -->',()=>read('symbols.svg')).replace('<!-- SCRIPTS -->',()=>'<script>\n'+code+'\n</script>').replace('type="application/json">{}',()=>'type="application/json">'+JSON.stringify(pack));

@@ -17,7 +17,7 @@ function report(t){checks.push(t);console.log(t)}
  const wait=async q=>l(q).first().waitFor();
  const snapshot=async name=>{await page.mouse.move(0,0);await page.waitForTimeout(175);await page.screenshot({path:path.join(qa,name+'.png'),fullPage:!await l('#modal').isVisible()})};
  async function buy(id,stash=false){
-   await l('.good[data-id="'+id+'"]').first().click({modifiers:stash?['Shift']:[]});
+   await l('.good[data-id="'+id+'"]').first().click({modifiers:stash?[]:['Shift']});
  }
  const end=async()=>{await act('pause');await act('end');await act('settle');await wait('.dialog-over')};
  const restart=async()=>{await act('pause');await act('restart');await act('newRun');await l('#modal').waitFor({state:'hidden'})};
