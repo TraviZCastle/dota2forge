@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {pathToFileURL}=require('node:url'),mock=require('./fixture.cjs');
 const {chromium}=require('../tools/dev-deps.cjs')('playwright');
 const qa=path.resolve(__dirname,'../qa'),file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
-const points=['320x568','390x844','640x360','844x390','768x1024','950x680','1024x768','1440x900'];
+const points=['320x568','390x844','640x360','844x390','690x900','691x900','740x1024','741x1024','768x1024','950x680','1024x768','1440x900'];
 const warnings=[],failures=[],checks=[];
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -22,11 +22,33 @@ const warnings=[],failures=[],checks=[];
           const target=document.querySelector('dialog[open]')||document.querySelector('#home:not([hidden])')||document.querySelector('#game');
           const r=target.getBoundingClientRect();
           const flags=[...target.querySelectorAll('button, .modal-foot,.modal-head, .store-toolbar, .stock-list, .part-line, .form-parts, .shopping-row, .detail-title, .page-content, .full-gear, .board-row, #scores, .gear-line,.slot-name,.scroll-caption,.scroll-option,.rec-tools,.recipe-title,.tray-side,.dock,.zone-head,.tray,.live-collection')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+3);
+          // 按实际左边线检查。双栏材料列不应随每行的材料数量左右移动。
+          const offsets=[];
+          function aligned(...nodes){
+            const x=nodes.map(el=>el.getBoundingClientRect().left);
+            if(Math.max(...x)-Math.min(...x)>.5)offsets.push('左边线偏移 '+nodes.map((el,i)=>(el.className||el.tagName)+' '+x[i].toFixed(2)).join(', '));
+          }
+          if(innerWidth<=950&&target.id==='game'&&target.querySelector('.guide:not([hidden])')){
+            const nodes=selector=>[...target.querySelectorAll(selector)];
+            const header=target.querySelector('.guide-head h2'),first=target.querySelector('#recommendations .item-line');
+            const parts=nodes('#recommendations .part:first-child');
+            aligned(header,target.querySelector('.legend span'),...nodes('#recommendations .item-line>.art'));
+            aligned(...parts);
+            if(getComputedStyle(target.querySelector('.playfield')).display==='flex')aligned(header,target.querySelector('#forge .slot'));
+            if(parts[0].getBoundingClientRect().top>=first.getBoundingClientRect().bottom)aligned(header,...parts);
+          }
+          if(target.matches('.dialog-guide')){
+            const rows=[...target.querySelectorAll('.guide-grid .rec')];
+            const head=target.querySelector('.modal-head h2'),filter=target.querySelector('.guide-filters .segmented');
+            aligned(head,filter);
+            if(rows.length)aligned(head,rows[0].querySelector('.item-line>.art'));
+            for(const row of rows)aligned(row.querySelector('.item-line>.art'),row.querySelector('.part'));
+          }
           // 顶栏背景横贯视口，普通容器检查视口边界，弹窗另测自身横向滚动。
           const overflow=target.matches('dialog')?target.scrollWidth-target.clientWidth:Math.max(0,r.left+target.scrollWidth-innerWidth,document.body.scrollWidth-innerWidth);
           return {x:r.left,w:r.width,overflow,
             start:target.querySelector('[data-home=start]')?.getBoundingClientRect().bottom,
-            problems:flags.map(n=>(n.id||n.className)+' '+n.innerText.slice(0,13)+' '+n.scrollWidth+'/'+n.clientWidth),
+            problems:flags.map(n=>(n.id||n.className)+' '+n.innerText.slice(0,13)+' '+n.scrollWidth+'/'+n.clientWidth).concat(offsets),
             buttons:[...target.querySelectorAll('.modal-foot button')].map(el=>el.getBoundingClientRect().bottom)};
         });
         if(data.x<-1||data.x+data.w>width+1||data.overflow>3||data.buttons.some(y=>y>height)||data.start>height+1)failures.push([stage,size,data]);

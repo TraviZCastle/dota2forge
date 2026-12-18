@@ -266,12 +266,13 @@ dialog{border-width:1px;box-shadow:0 2rem 5rem #000c,0 0 0 1px #05080c}
 .scroll-option:disabled{background:#171f26aa;border-color:#39434d}
 .scroll-option:disabled .art,.scroll-option:disabled .scroll-name{opacity:.65}
 .scroll-option:enabled:is(:hover,:focus-visible){background:linear-gradient(105deg,#35271f,#4b382c);border-color:#db995e}
-.dialog-guide{width:min(56rem,calc(100vw - 2rem))}
+.dialog-guide{--guide-inset:1.35rem;width:min(56rem,calc(100vw - 2rem))}
+.dialog-guide .modal-head{padding-inline:var(--guide-inset)}
 .guide-sticky{position:sticky;top:0;z-index:5}
-.dialog-guide .guide-filters{padding:.76rem 1.35rem;border-bottom:1px solid #58647077;background:#131b24}
+.dialog-guide .guide-filters{padding:.76rem var(--guide-inset);border-bottom:1px solid #58647077;background:#131b24}
 .guide-filters button{font-size:.85rem;min-height:2.1rem}
 .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.guide-grid .rec{display:flex;align-items:stretch;flex-direction:column;padding:1.02rem 1.35rem;gap:.8rem;border-right:1px solid #5963704a}
+.guide-grid .rec{display:flex;align-items:stretch;flex-direction:column;padding:1.02rem var(--guide-inset);gap:.8rem;border-right:1px solid #5963704a}
 .guide-grid .recipe-desc{display:flex}
 .guide-grid .rec-tools{min-height:2.28rem;gap:.56rem}
 .guide-grid .form-parts{min-width:0;justify-content:flex-start;gap:.27rem}
