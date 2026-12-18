@@ -156,7 +156,7 @@
     allSelected('[data-home=difficulty]','level',difficulty);
     allSelected('[data-home=pace]','pace',pace);
     allSelected('[data-home=scope]','scope',scope);
-    el('pace-note').textContent=pace==='rush'?'首购后每 15 秒自动买入货架材料，合成越多，进货越快。':'手动选购货架材料，没有倒计时。满格、破产或卡死时结算。';
+    el('pace-note').textContent=pace==='rush'?'首购后每 15 秒自动买入货架商品，合成越多，进货越快。':'手动选购货架商品，没有倒计时。满格、破产或卡死时结算。';
     el('rank-label').textContent=(pace==='rush'?'限时':'悠闲')+' · '+(scope==='mine'?'个人前 10':'全服');
     const saved=savedRun(),previous=get('run',null);
     const btnNew='<button data-home="start" class="start-button">'+icon('play')+'开始游戏</button>';

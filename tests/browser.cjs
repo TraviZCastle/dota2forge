@@ -12,7 +12,7 @@ async function create(browser,width=1440,height=900,mobile=false){
  page.on('pageerror',err=>issues.push(String(err)));
  page.on('console',m=>{if(m.type()==='error')issues.push(m.text())});
  page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==mock.endpoint)issues.push(r.url())});
- const stub=await mock.attach(page);stub.nextSeed=79;await mock.enter(page,file);
+ const stub=await mock.attach(page);stub.nextSeed=114408;await mock.enter(page,file);
  const L=sel=>page.locator(sel),click=async sel=>mobile?await L(sel).first().tap():await L(sel).first().click();
  const act=async a=>{await click('[data-action="'+a+'"]');if(a==='newRun')await L('#modal').waitFor({state:'hidden'})};
  const hot=key=>page.keyboard.press(key);
@@ -53,12 +53,12 @@ async function main(browser) {
  assert.equal(await L('[data-recipe="power_treads:0"]').count(),0);
  assert.match(await L('#bonus-label').innerText(),/15%/);await snap('start');
  const untouched=await state();assert(untouched.shop.every(id=>ForgeGame.cost(id)<500));
- await hot('s');assert.equal(await L('.stock-good').count(),60);
+ await hot('s');assert.equal(await L('.stock-good').count(),103);
  assert.equal(await L('[data-order],[data-action=order],#store-zone').count(),0);
  assert.equal(await L('[data-stock=tpscroll],[data-stock=ward_observer],[data-stock=gem],[data-stock=recipe]').count(),0);
  assert.equal(await L('[data-stock=blood_grenade]').count(),1);
- assert.equal(await L('.stock-good.locked').count(),36);assert.equal(await L('.stock-good.on-shelf').count(),6);
- assert.equal(await L('.store-group').count(),4);assert.equal(await L('.tier-step').count(),6);
+ assert.equal(await L('.stock-good.locked').count(),75);assert.equal(await L('.stock-good.on-shelf').count(),6);
+ assert.equal(await L('.store-group').count(),5);assert.equal(await L('.tier-step').count(),6);
  await click('[data-stock=boots]');assert.match(await L('#stock-info').innerText(),/1,000 分解锁/);
  await snap('stock-readonly');
  await L('#shop-query').fill('树枝');assert.equal(await L('.stock-good').count(),1);
@@ -73,13 +73,13 @@ async function main(browser) {
  await L('[data-slot="0"]').click({button:'right'});assert.equal((await state()).gold,2973);
  await act('pause');const before=await state();await page.waitForTimeout(660);const after=await state();
  assert.equal(before.remaining,after.remaining);await act('restart');await act('newRun');
- log('60 件材料只读，搜索回车、图鉴和配方不能购买，货架快捷键可入库，右键半价、暂停和重开正常');
+ log('103 件商品只读，搜索回车、图鉴和配方不能购买，货架快捷键可入库，右键半价、暂停和重开正常');
  const beforeRoll=await state();
  assert.equal(await L('#roll .price-tag').innerText(),'100');
  await click('#roll');assert.equal((await state()).gold,2900);assert.notDeepEqual((await state()).shop,beforeRoll.shop);
  await hot('r');assert.equal((await state()).gold,2800);assert.equal((await state()).refreshSpent,200);
  await act('history');assert.match(await L('#modal').innerText(),/刷新开销\s*−200/);await close();
- await newGame(8807);
+ await newGame(425);
  for(const id of ['orb_of_frost','blight_stone','slippers','slippers'])await buy(id);
  assert.equal((await state()).score,880);assert.equal((await state()).gold,2252);
  assert.equal(await L('#forge .product img').count(),1);
@@ -92,7 +92,7 @@ async function main(browser) {
  await click('[data-filter=base]');assert.equal(await L('.catalog-item').count(),60);
  await click('[data-filter=all]');
  await L('#query').fill('BKB');await click('#catalog [data-detail=black_king_bar]');
- assert.equal(await L('.part-line').count(),3);
+ assert.equal(await L('.part-line').count(),2);assert.match(await L('.explain-box').innerText(),/卷轴费/);
  await snap('bkb');
  await act('pin');assert.equal((await state()).pinned,'black_king_bar:0');
  assert.match(await L('#footnote').innerText(),/再得 .* 分可解锁/);
@@ -107,7 +107,7 @@ async function main(browser) {
  assert.equal((await state()).board[4],first);
  await L('[data-slot="4"]').dragTo(L('[data-slot="9"]'),{steps:10});
  assert.equal((await state()).board[9],first);
- await newGame(6);
+ await newGame(31);
  await buy('gauntlets');await buy('circlet');
  assert.equal((await state()).fees,0);assert.equal((await state()).score,0);
  assert.equal(await L('#scroll-buy').getAttribute('data-key'),'bracer:0');
@@ -117,7 +117,7 @@ async function main(browser) {
  await L('.slot.product').first().dragTo(L('[data-sell]'),{steps:10});
  assert.equal((await state()).gold,3076);
  log('鼠标拖放购买、跨排移动、拖到售卖区、卷轴费用和四舍五入后 76 金奖励');
- await newGame(79);await buy('gloves');
+ await newGame(114408);await buy('gloves');
  await hot('b');await L('#query').fill('迈达斯之手');await click('#catalog [data-detail=hand_of_midas]');
  await click('#modal [data-action=scroll]');assert.equal((await state()).board[6],'hand_of_midas');
  assert.equal((await state()).gold,1130);assert.match(await L('#stock-level').innerText(),/3,000/);
@@ -132,18 +132,18 @@ async function main(browser) {
  assert.equal(await L('.shopping-row').count(),4);
  assert.equal(await L('[data-order], [data-action=order], [data-action=partBuy]').count(),0);
  await snap('shopping-list');await close();
- await newGame(8807);await act('auto');
+ await newGame(425);await act('auto');
  for(const id of ['orb_of_frost','blight_stone','slippers','slippers'])await buy(id);
  assert.equal((await state()).score,0);await click('[data-recipe="orb_of_corrosion:0"]');
  assert.equal((await state()).score,880);await act('auto');
  log('多级材料清单只读、独立购买卷轴、免卷轴自动与手动合成');
- await newGame(6);await act('book');await L('#query').fill('护腕');await click('#catalog [data-detail=bracer]');await act('pin');
+ await newGame(31);await act('book');await L('#query').fill('护腕');await click('#catalog [data-detail=bracer]');await act('pin');
  assert.equal((await state()).pinned,'bracer:0');
  await buy('gauntlets');await buy('circlet');await hot('q');
  assert.equal((await state()).pinned,null);assert.equal((await state()).score,505);
  await page.waitForTimeout(850);assert.equal(await L('#fx i').count(),0);
  log('追踪目标、完成后自动取消追踪、动画清理');
- await newGame(6);
+ await newGame(31);
  for(let i=0;i<12;i++){
    const current=await state();assert.equal(current.board.filter(Boolean).length,i);
    const costs=current.shop.map(ForgeGame.cost);
@@ -185,7 +185,7 @@ async function main(browser) {
 }
 async function phone(browser){
  const {page,context,L,click,act,hot,state,close,snap,buy,newGame,stub}=await create(browser,390,844,true);
- await snap('mobile');stub.nextSeed=8807;
+ await snap('mobile');stub.nextSeed=425;
  await click('#mode');await click('[data-mode=calm]');await L('#modal').waitFor({state:'hidden'});
  for(const id of ['orb_of_frost','blight_stone','slippers','slippers']){
    await buy(id);await click('#forge .slot.filled');await act('transfer');

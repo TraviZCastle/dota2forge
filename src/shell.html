@@ -123,7 +123,7 @@
         <section class="market panel zone">
           <div class="zone-head">
             <h2><svg class="ic"><use href="#i-shop"></use></svg>装备商店</h2>
-            <button data-action="store" class="text-button store-link" aria-label="全部商品" title="查看全部合成材料（S）">全部商品<svg class="ic"><use href="#i-right"></use></svg></button>
+            <button data-action="store" class="text-button store-link" aria-label="全部商品" title="查看全部商品（S）">全部商品<svg class="ic"><use href="#i-right"></use></svg></button>
             <span id="stock-level" class="stock-level"></span>
             <button data-action="refresh" id="roll" class="refresh" title="刷新货架（R）"></button>
           </div>
@@ -133,7 +133,7 @@
           <section class="zone warehouse">
             <div class="zone-head">
               <h2><svg class="ic"><use href="#i-chest"></use></svg>仓库<span class="capacity" id="stash-count"></span></h2>
-              <span class="explain" id="stash-hint"></span><span id="selected-toast" role="status" aria-live="polite"></span>
+              <span class="explain" id="stash-hint"></span><span id="toast" role="status" aria-live="polite"></span>
             </div>
             <div class="row slots" id="stash"></div>
           </section>
@@ -149,7 +149,7 @@
             <button type="button" id="scroll-buy" class="buy-scroll" aria-live="polite" data-action="scroll" aria-label="购买卷轴" aria-keyshortcuts="Q"></button>
             <div class="tray" id="tray"></div>
           </div>
-          <div class="action-hint"><div id="selection"></div><div id="toast" aria-live="polite" role="status"></div></div>
+          <div id="selection"></div>
         </div>
       </section>
       <aside class="side" aria-label="计时与合成指引">

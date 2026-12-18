@@ -21,6 +21,7 @@
     else closePages();
   }
   function closePages(force=false) {
+    cancelPreview();
     if((updating||cloudBusy) && !force)return;
     if(s.over && !force) {showPage('over',{},true);return;}
     stack=[];page=null;modal.close();box.replaceChildren();document.body.classList.remove('in-modal');lastFrame=performance.now();
@@ -29,16 +30,16 @@
     const kind=page.kind;
     modal.className='dialog-'+kind;
     if(kind==='help'&&!guided()){
-      box.innerHTML=heading('高手模式')+'<div class="page-content guide-text"><p>没有配方提示和装备图鉴。免卷轴装备自动合成，付费升级请点击「购买卷轴」或按 Q，选择已集齐的成品后扣款。取消不花金币。</p><p class="explain-box">合成按总价加分，另奖 '+G.RULES.bonusPercent+'% 金币。原料卖半价，成品卖全价。金币逐笔四舍五入。十二格全满、金币归零，或变卖后仍无法刷新也不能合成时结算。</p><p>按 1 到 6 购买，按住 Shift 存入仓库。购买仅限六格货架。按 S 查看材料和解锁积分，按 R 花 '+G.RULES.refresh+' 金刷新六格。高手模式每格有 '+G.RULES.stock.missing+'% 的概率补缺，其余随机。选中物品可移动或出售，按空格暂停。</p></div><div class="modal-foot">'+btn('close','知道了','primary')+'</div>';
+      box.innerHTML=heading('高手模式')+'<div class="page-content guide-text"><p>没有配方提示和装备图鉴。免卷轴装备自动合成，付费升级请点击「购买卷轴」或按 Q，选择已集齐的成品后扣款。取消不花金币。</p><p class="explain-box">合成按总价加分，另奖 '+G.RULES.bonusPercent+'% 金币。原料卖半价，成品卖全价。金币逐笔四舍五入。十二格全满、金币归零，或变卖后仍无法刷新也不能合成时结算。</p><p>按 1 到 6 购买，按住 Shift 存入仓库。购买仅限六格货架。按 S 查看商品和解锁积分，按 R 花 '+G.RULES.refresh+' 金刷新六格。货架会出现可继续合成的成品，直接买入不加分。低价商品更常见，积分越高，中高价商品越多。高手模式每格有 '+G.RULES.stock.missing+'% 的概率补缺，其余随机。选中物品可移动或出售，按空格暂停。</p></div><div class="modal-foot">'+btn('close','知道了','primary')+'</div>';
     }else if(kind==='help') {
       box.innerHTML=heading('玩法说明')+'<div class="page-content guide-text">'+
       '<div class="how-intro">'+seal+'<p>从 <b>3,000 金</b>开始经营工坊。合成装备就能得分，把成品卖掉，再用本钱和奖励冲击更高纪录。</p></div>'+
-      '<ol class="how"><li><b>购买与放置</b><p>点击刷新或按 <kbd>R</kbd>，花 <b>'+G.RULES.refresh+' 金</b>更换六件商品。每格 '+G.RULES.stock.random+'% 随机、'+G.RULES.stock.missing+'% 补充已有配方的缺件、'+G.RULES.stock.tracked+'% 补充追踪目标。没有对应缺件时改为随机。只能从这六格购买材料。「全部商品」可查阅 '+base.length+' 种材料与解锁积分。开局只刷低于 500 金的材料，积分越高价位越多。低价材料始终保留。点击商品优先放进背包，背包满了转入仓库。右键或按住 Shift 点击可优先存入仓库，也可直接拖入空格。背包和仓库各六格。</p></li>'+
-      '<li><b>合成与升级</b><p>免卷轴配方默认自动合成。点击<b>购买卷轴</b>或按 <kbd>Q</kbd>。背包里只有一种可合成的成品且没有预留冲突时，按显示的价格直接购买。有多种配方、预留材料或材料在仓库时，选择成品后再扣款，所需材料会自动调入。关闭选择框不扣款。合成后按总价加分，另奖 <b>'+G.RULES.bonusPercent+'%</b> 金币。保留中间件继续合成，每次升级都能得分。展开合成指引可查看已集齐的配方，或找出能从当前货架补齐的材料。追踪配方会预留材料，手动购买卷轴仍能选择其他装备。</p></li>'+
+      '<ol class="how"><li><b>购买与放置</b><p>点击刷新或按 <kbd>R</kbd>，花 <b>'+G.RULES.refresh+' 金</b>更换六件商品。每格 '+G.RULES.stock.random+'% 随机、'+G.RULES.stock.missing+'% 补充已有配方的缺件、'+G.RULES.stock.tracked+'% 补充追踪目标。没有对应缺件时改为随机。只能在六格货架买入。「全部商品」可查阅 '+base.length+' 种基础材料和 '+G.intermediates.length+' 种可进阶成品。开局只刷低于 500 金的商品。低价商品更常见，积分提升后中高价商品会增加。买入成品不加分、不发奖励，继续合成时正常计分。点击商品优先放进背包，背包满了转入仓库。右键或按住 Shift 点击可优先存入仓库，也可直接拖入空格。背包和仓库各六格。</p></li>'+
+      '<li><b>合成与升级</b><p>长按装备或购买卷轴的图标查看配方，松手不会购买。免卷轴配方默认自动合成。点击<b>购买卷轴</b>或按 <kbd>Q</kbd>。背包里只有一种可合成的成品且没有预留冲突时，按显示的价格直接购买。有多种配方、预留材料或材料在仓库时，选择成品后再扣款，所需材料会自动调入。关闭选择框不扣款。合成后按总价加分，另奖 <b>'+G.RULES.bonusPercent+'%</b> 金币。保留中间件继续合成，每次升级都能得分。展开合成指引可查看已集齐的配方，或找出能从当前货架补齐的材料。追踪配方会预留材料，手动购买卷轴仍能选择其他装备。</p></li>'+
       '<li><b>移位与出售</b><p>拖动装备，或先点装备再点目标格，可以移动或交换。选中后按出售，或右键快速售出。原料按半价回收，成品按全价回收，卖出不再加分。回收价和合成奖励逐笔四舍五入到整数。</p></li>'+
       '<li><b>结算条件</b><p>即时合成后十二格全满或金币归零时结算。即使卖出装备也凑不够刷新费，且货架、仓库、背包凑不出可负担的配方时，按卡死结算。</p></li></ol>'+
-      '<div class="explain-box"><b>限时模式</b> · 首购后每 '+G.RULES.seconds+' 秒买入标记的第一件可负担商品。每合成 3 件，间隔缩短 '+G.RULES.step+' 秒，最短 '+G.RULES.min+' 秒。六件都买不起时暂停进货，出售装备、合成或刷新后有可买的材料就会继续。<br><b>悠闲模式</b> · 不会自动买入，两种模式分别保存最高分。</div>'+
-      '<div class="shortcuts"><span><kbd>S</kbd> 全部商品</span><span><kbd>1–6</kbd> 购买</span><span><kbd>Shift</kbd> + 数字 存入仓库</span><span><kbd>Q</kbd> 购买卷轴</span><span><kbd>R</kbd> 刷新</span><span><kbd>B</kbd> 图鉴</span><span><kbd>空格</kbd> 暂停</span><span><kbd>M</kbd> 音效</span><span><kbd>Esc</kbd> 返回</span></div>'+
+      '<div class="explain-box"><b>限时模式</b> · 首购后每 '+G.RULES.seconds+' 秒买入标记的第一件可负担商品。每合成 3 件，间隔缩短 '+G.RULES.step+' 秒，最短 '+G.RULES.min+' 秒。六件都买不起时暂停进货，出售装备、合成或刷新后有可买的商品就会继续。<br><b>悠闲模式</b> · 不会自动买入，两种模式分别保存最高分。</div>'+
+      '<div class="shortcuts"><span><kbd>S</kbd> 全部商品</span><span><kbd>1–6</kbd> 购买</span><span><kbd>Shift</kbd> + 数字 存入仓库</span><span><kbd>Q</kbd> 购买卷轴</span><span><kbd>Shift + Q</kbd> 查看配方</span><span><kbd>R</kbd> 刷新</span><span><kbd>B</kbd> 图鉴</span><span><kbd>空格</kbd> 暂停</span><span><kbd>M</kbd> 音效</span><span><kbd>Esc</kbd> 返回</span></div>'+
       '<p class="tiny">物品价格和配方参考 Liquipedia Dota 2，取自本机 2026-12-16 的物品清单。成品回收、奖励、计时和补货规则为本游戏设定。图标可从本机导入。</p></div>'+
       '<div class="modal-foot">'+btn('import',icon('image')+'图标管理')+btn('book',icon('book')+'装备图鉴')+btn('close','知道了','primary')+'</div>';
     } else if(kind==='pause') {
@@ -49,7 +50,7 @@
       box.innerHTML=heading('结算本局')+'<div class="page-content"><p>'+caption+'</p></div><div class="modal-foot">'+btn('close','继续游戏')+btn('settle','确认结算','primary')+'</div>';
     } else if(kind==='mode') {
       box.innerHTML=heading('选择进货节奏')+'<div class="page-content mode-view">'+
-        ['rush','calm'].map(k=>btn('switchMode','<div class="mode-option"><strong>'+modeName(k)+'</strong><span>'+(k==='rush'?'首购后开始计时，材料会定时自动入场，合成越多速度越快。':'没有倒计时，自由选择购买时机。满格和资金规则依然生效。')+'</span><small data-peak="'+k+'">'+(best[k]===undefined?'最高分 —':'最高 '+fmt(best[k])+' 分')+'</small></div>'+(s.mode===k?icon('check'):icon('right')),'mode-card '+(s.mode===k?'active':''),'data-mode="'+k+'"')).join('')+
+        ['rush','calm'].map(k=>btn('switchMode','<div class="mode-option"><strong>'+modeName(k)+'</strong><span>'+(k==='rush'?'首购后开始计时，商品会定时自动入场，合成越多速度越快。':'没有倒计时，自由选择购买时机。满格和资金规则依然生效。')+'</span><small data-peak="'+k+'">'+(best[k]===undefined?'最高分 —':'最高 '+fmt(best[k])+' 分')+'</small></div>'+(s.mode===k?icon('check'):icon('right')),'mode-card '+(s.mode===k?'active':''),'data-mode="'+k+'"')).join('')+
         '<p class="tiny">'+(s.started?'切换节奏后，当前进度会保存在本机。':'两种模式各自保留最高纪录。')+'</p></div>';
     } else if(kind==='restart') {
       const changePace=page.mode&&page.mode!==s.mode;
@@ -65,7 +66,7 @@
     } else if(kind==='history') {
       const list=s.history.filter(e=>e && items[e.id] || e?.kind==='refresh');
       box.innerHTML=heading('本局明细')+'<div class="page-content"><dl class="end-stats">'+
-        pair('开局金币',price(G.RULES.start))+pair('合成奖励','+'+fmt(s.bonus))+pair('购入材料','−'+fmt(s.spent))+pair('购买卷轴','−'+fmt(s.fees))+
+        pair('开局金币',price(G.RULES.start))+pair('合成奖励','+'+fmt(s.bonus))+pair('购入商品','−'+fmt(s.spent))+pair('购买卷轴','−'+fmt(s.fees))+
         pair('累计出售','+'+fmt(s.sales))+pair('刷新开销','−'+fmt(s.refreshSpent))+pair('剩余金币',price(s.gold))+pair('积分',fmt(s.score))+'</dl>'+
         '<div class="minor-heading">交易记录 <span>最多显示最近 40 条</span></div>'+
         (list.length?'<div class="logs">'+list.map(e=>{
@@ -102,11 +103,11 @@
       const parts=guided()?'<small>'+r.inputs.map(itemName).join(' + ')+'</small>':'';
       const shortcut=i<9?'<kbd>'+(i+1)+'</kbd>':'';
       const purchase=t.ready?'<span>购买</span>':'<span class="alert">差 '+fmt(r.fee-s.gold)+' 金</span>';
-      const label='购买'+itemName(r.id)+'卷轴，'+fmt(r.fee)+' 金'+(flags.length?'，'+flags.join('，'):'');
+      const label='购买'+itemName(r.id)+'卷轴，'+fmt(r.fee)+' 金'+(flags.length?'，'+flags.join('，'):'')+(guided()?'，长按查看配方':'');
       return btn('buyRecipe',shortcut+image(r.id)+'<span class="scroll-name"><b>'+itemName(r.id)+'</b>'+parts+
         (flags.length?'<small class="scroll-flag">'+flags.join(' · ')+'</small>':'')+'</span>'+
         '<span class="scroll-pay">'+price(r.fee)+purchase+'</span>','scroll-option'+(t.tracked?' tracked':''),
-        'data-key="'+r.key+'" aria-label="'+label+'" '+(t.ready?'':'disabled'));
+        'data-key="'+r.key+'" aria-label="'+label+'" aria-disabled="'+(!t.ready)+'"');
     });
     box.innerHTML=heading('选择卷轴')+'<div class="page-content"><div class="choice-note"><span>选择成品，支付卷轴费并合成</span>'+price(s.gold)+'</div>'+
       '<div class="choices">'+list.join('')+'</div></div>';
@@ -127,7 +128,7 @@
     return words.some(x=>clean(x).includes(clean(q)));
   }
   function drawStore(){
-    const unlocked=base.filter(id=>G.unlockScore(id)<=s.score).length;
+    const unlocked=G.tierFor(s.score).offers.length;
     const tier=G.tierFor(s.score);
     const levels=G.tiers.map(t=>{
       const prices=t.pool.map(G.cost);
@@ -136,9 +137,9 @@
         '<b>'+(t.score?fmt(t.score)+' 分':'开局')+'</b><span>'+label+'</span></div>';
     }).join('');
     box.innerHTML=heading('全部商品')+'<div class="page-content">'+
-      '<div class="store-toolbar"><label class="search">'+icon('search')+'<input id="shop-query" value="'+esc(shopSearch)+'" placeholder="搜索名称、简称或英文名" autocomplete="off" aria-label="搜索基础物品"><span id="stock-count"></span></label>'+
-      '<span class="stock-limit">已解锁 <b>'+unlocked+'</b> / '+base.length+'</span></div>'+
-      '<div class="tier-steps" role="group" aria-label="积分和新增材料价位">'+levels+'</div>'+
+      '<div class="store-toolbar"><label class="search">'+icon('search')+'<input id="shop-query" value="'+esc(shopSearch)+'" placeholder="搜索名称、简称或英文名" autocomplete="off" aria-label="搜索商品"><span id="stock-count"></span></label>'+
+      '<span class="stock-limit">已解锁 <b>'+unlocked+'</b> / '+G.stock.length+'</span></div>'+
+      '<div class="tier-steps" role="group" aria-label="积分和新增商品价位">'+levels+'</div>'+
       '<div id="store-grid"></div></div>'+
       '<div class="modal-foot store-foot"><div id="stock-info" aria-live="polite"></div>'+btn('close','返回货架','secondary')+'</div>';
     drawStoreTiles();
@@ -150,22 +151,22 @@
   }
   function drawStoreTiles() {
     const q=shopSearch.trim();
-    const ids=q?base.filter(id=>matchItem(id,q)):base;
+    const ids=q?G.stock.filter(id=>matchItem(id,q)):G.stock;
     el('stock-count').textContent=ids.length+' 件';
-    const pinned=guided()&&lookup[s.pinned],need=pinned?G.plan(s,pinned).missing:[];
-    const groups=Object.entries(D.groups).map(([label,groupIds])=>{
+    const need=trackedGoods();
+    const groups=[...Object.entries(D.groups),['可进阶成品',G.intermediates]].map(([label,groupIds])=>{
       const group=groupIds.filter(id=>ids.includes(id));
       if(!group.length)return '';
       return '<section class="store-group"><h3>'+label+'</h3><div class="stock-list">'+group.map(id=>{
         const it=items[id],locked=G.unlockScore(id)>s.score,numbers=stockNumbers(id);
-        const flag=locked?icon('lock'):numbers.length?numbers.join('·'):need.includes(id)?icon('pin'):'';
+        const flag=locked?icon('lock'):numbers.length?numbers.join('·'):need.has(id)?icon('pin'):'';
         const hint=it.name+' · '+fmt(it.price)+' 金 · '+stockState(id);
-        return btn('stockInfo',image(id)+'<span class="stock-name">'+it.name+'</span>'+price(it.price)+(flag?'<span class="stock-flag">'+flag+'</span>':''),
-          'stock-good '+(it.name.length>5?'long-title ':'')+(locked?'locked':numbers.length?'on-shelf':need.includes(id)?'stock-wanted':''),
+        return btn('stockInfo',image(id)+'<span class="stock-name">'+(it.name.length>5?abbr(id):it.name)+'</span>'+price(it.price)+(flag?'<span class="stock-flag">'+flag+'</span>':''),
+          'stock-good '+(it.name.length>5?'long-title ':'')+(locked?'locked':numbers.length?'on-shelf':need.has(id)?'stock-wanted':''),
           'data-stock="'+id+'" title="'+hint+'" aria-label="'+hint+'" aria-pressed="false"');
       }).join('')+'</div></section>';
     }).join('');
-    el('store-grid').innerHTML=groups||'<p class="empty-message">没有匹配的材料，请换个关键词。</p>';
+    el('store-grid').innerHTML=groups||'<p class="empty-message">没有匹配的商品，请换个关键词。</p>';
     showStockInfo(ids.length===1?ids[0]:null);
   }
   function drawCatalog() {
@@ -186,9 +187,9 @@
     const rows=[...counts].map(([id,count])=>
       '<div class="part-line shopping-row">'+image(id)+'<span>'+itemName(id)+(count>1?' × '+count:'')+'</span>'+price(G.cost(id)*count)+
       '<span class="where '+(s.shop.includes(id)?'shop':'')+'">'+stockState(id)+'</span></div>');
-    const line=plan.fees?'<div class="part-line"><img class="scroll-art" alt="" src="'+ForgeScroll+'"><span>待付卷轴合计</span>'+price(plan.fees)+'</div>':'';
+    const line=plan.fees?'<p class="tiny">逐级合成另需卷轴费 '+price(plan.fees)+'</p>':'';
     return '<details class="shopping-list"><summary>还缺哪些基础材料 <span>'+plan.missing.length+' 件</span></summary>'+
-      rows.join('')+line+'<p class="tiny">金额已扣除持有的材料和成品。逐级合成还可先获得 '+fmt(plan.earned)+' 金奖励。</p></details>';
+      rows.join('')+line+'<p class="tiny">按自行合成计算，已扣除持有装备。中间步骤可先获得 '+fmt(plan.earned)+' 金奖励。</p></details>';
   }
   function drawDetail() {
     const id=page.id,it=items[id],choices=byOutput[id]||[];
@@ -211,16 +212,15 @@
     }
     const variants=choices.length>1?'<div class="segmented variants">'+choices.map((r,i)=>btn('variant',['力量','敏捷','智力'][i],'','data-key="'+r.key+'" aria-pressed="'+(r===current)+'"')).join('')+'</div>':'';
     const parts=t?t.parts.map((p,i)=>{
-      const text=({forge:'在背包',stash:'在仓库',shop:'货架第 '+(p.index+1)+' 格',missing:items[p.id].crafted?'需要合成':G.unlockScore(p.id)>s.score?fmt(G.unlockScore(p.id))+' 分解锁':'待刷新'})[p.where];
+      const text=({forge:'在背包',stash:'在仓库',shop:'货架第 '+(p.index+1)+' 格',missing:items[p.id].crafted?(G.unlockScore(p.id)<=s.score?'合成或购买':'需要合成'):G.unlockScore(p.id)>s.score?fmt(G.unlockScore(p.id))+' 分解锁':'待刷新'})[p.where];
       return '<div class="part-line"><button data-action="inspect" data-detail="'+p.id+'">'+image(p.id)+'<span>'+itemName(p.id)+'</span></button>'+price(G.cost(p.id))+'<span class="where '+p.where+'">'+text+'</span></div>';
     }).join(''):'';
     const can=t?.all && s.gold>=current.fee;
-    const branch=current?'<div class="minor-heading">合成材料'+variants+'</div><div class="parts-list">'+parts+
-      (current.fee?'<div class="part-line">'+'<img class="scroll-art" src="'+ForgeScroll+'" alt="">'+'<span>合成卷轴</span>'+price(current.fee)+'<span class="where">单独购买</span></div>':'')+'</div>'+
+    const branch=current?'<div class="minor-heading">合成材料'+variants+'</div><div class="parts-list">'+parts+'</div>'+
       '<div class="detail-total">'+(can?'<span class="in-hand">'+(scroll?.shared?'将使用追踪材料'+(scroll.held?'，从仓库调入 '+scroll.held+' 件':''):t.held?'合成时自动调入仓库材料':'材料已齐')+'</span>':'还需支付 '+price(materialPlan.gross))+(materialPlan.gross>s.gold && !materialPlan.earned?'<span class="alert">还差 '+fmt(materialPlan.gross-s.gold)+' 金</span>':'')+'</div>'+shoppingList(materialPlan):'';
     const upgrades=used.length?'<div class="minor-heading">可合成为</div><div class="upgrades">'+used.map(out=>btn('inspect',image(out)+itemName(out),'up-chip','data-detail="'+out+'"')).join('')+'</div>':'';
     box.innerHTML=heading(it.crafted?'合成配方':'基础材料')+'<div class="page-content"><div class="detail-title">'+image(id)+'<div><h3>'+it.name+'</h3><p>'+esc(it.en)+'</p><div>'+price(it.price)+'<span>持有 '+owned+' 件</span></div></div></div>'+
-      '<div class="explain-box">'+(it.crafted?(current?.fee?'需要购买一张卷轴。':'免卷轴配方。')+'每次合成获得 <b>'+fmt(it.price)+' 分</b>，另奖 <b>'+fmt(G.bonus(id))+' 金</b>。可按全价出售。':(uses[id].length?'基础材料 · '+stockState(id):'已下架，只可出售')+'。出售时返还 <b>'+fmt(G.resale(id))+' 金</b>，不计积分。')+'</div>'+branch+upgrades+'</div><div class="modal-foot">'+action+'</div>';
+      '<div class="explain-box">'+(it.crafted?(current?.fee?'卷轴费 '+fmt(current.fee)+' 金。':'免卷轴配方。')+'每次合成获得 <b>'+fmt(it.price)+' 分</b>，另奖 <b>'+fmt(G.bonus(id))+' 金</b>。可按全价出售。'+(G.unlockScore(id)!==undefined?'货架直购不计分。'+stockState(id)+'。':''):(uses[id].length?'基础材料 · '+stockState(id):'已下架，只可出售')+'。出售时返还 <b>'+fmt(G.resale(id))+' 金</b>，不计积分。')+'</div>'+branch+upgrades+'</div><div class="modal-foot">'+action+'</div>';
   }
   function drawArt() {
     const ids=Object.keys(items), count=Object.keys(art).length;

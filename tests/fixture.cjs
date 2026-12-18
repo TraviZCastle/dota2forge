@@ -3,7 +3,7 @@ const crypto=require('node:crypto');
 const {endpoint}=require('../cloud/config.json');
 require('../src/items.js');require('../src/engine.js');
 const G=ForgeGame;
-const oldRules=Object.fromEntries([1,2,3,4].map(n=>{
+const oldRules=Object.fromEntries([1,2,3,4,5].map(n=>{
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../cloud/engine-v'+n+'.js'),'utf8');
  return [n,require('node:vm').runInNewContext(source+'\nglobalThis.ForgeGame',{ForgeDB})];
 }));

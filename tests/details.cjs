@@ -71,7 +71,7 @@ const warnings=[],failures=[],checks=[];
     await click('.good');await click('#forge .filled');
     await verify('材料选中与操作');await act('sell');
     await act('pause');await verify('暂停选项');
-    server.nextSeed=694;await act('restart');await act('newRun');await loc('#modal').waitFor({state:'hidden'});
+    server.nextSeed=1105;await act('restart');await act('newRun');await loc('#modal').waitFor({state:'hidden'});
     for(const id of ['ring_of_regen','gloves'])await click('.good[data-id='+id+']');await verify('多卷轴预览');
     await act('expandGuide');await verify('展开合成指引',{'1440x900':'expanded','390x844':'mobile-expanded'});
     await click('[data-action=guideFilter][data-filter=ready]');await verify('已集齐的配方');

@@ -1,6 +1,4 @@
 @media(pointer:coarse){
-  .mouse-hint{display:none}
-  .touch-hint{display:inline}
   .tool,.text-button,.auto-switch,#mode{touch-action:manipulation}
 }
 @media(min-width:951px) and (max-height:664px){
@@ -150,10 +148,6 @@
  .tray-side .text-button{height:2.62rem;gap:.3rem}
  .tray-side strong{font-size:.9rem}
  .sale-tag{display:none}
- .instructions,.sell-info{gap:.32rem}
- .instructions .mouse-hint{display:none}
- .instructions .touch-hint{display:inline}
- .instructions .ic{display:none}
  .guide-head{padding-block:.88rem}
  .guide-head h2{font-size:1.04rem}
  .guide-head .text-button{font-size:.88rem}
@@ -165,7 +159,6 @@
  .reward{font-size:.9rem}
  .form-parts{gap:.45rem}
  .part{width:3.36rem}
- .scroll-part small{font-size:.79rem}
  .legend{padding-block:.8rem;font-size:.8rem}
  .history{padding-block:.94rem}
  .history>div{gap:.38rem}
@@ -194,7 +187,7 @@
  .detail-title .art{width:6rem;height:4.35rem}
  .detail-title h3{font-size:1.23rem}
  .part-line{gap:.4rem;font-size:.82rem}
- .part-line>.ic,.part-line .art,.scroll-art{width:2.1rem;height:1.63rem}
+ .part-line>.ic,.part-line .art{width:2.1rem;height:1.63rem}
  .part-line .mini-action{min-height:2.2rem}
  .pair{font-size:.82rem;gap:.42rem}
  .end-stats{padding:.71rem .7rem;gap:.54rem 1.02rem}
@@ -211,7 +204,6 @@
  .segmented button{padding-inline:.4rem}
  .market h2{font-size:.98rem}
  .bonus-label{font-size:.71rem}
- .instructions,.sell-info{gap:.24rem}
  .part{width:3.06rem}
  .form-parts{gap:.4rem}
  .sell-action .price-tag .coin{display:none}
@@ -226,7 +218,7 @@
  .market .zone-head button,.store-link{font-size:.73rem}
  .market h2{font-size:.91rem}
  .refresh{gap:.15rem;padding:0 .31rem}
- .refresh .price-tag .coin,.bonus-label,.sell-action>.ic,.instructions em:nth-of-type(2),.instructions .touch-hint{display:none}
+ .refresh .price-tag .coin,.bonus-label,.sell-action>.ic{display:none}
  .auto-switch{margin-left:auto}
  .meter{padding:0 .12rem}
  .top .tool{width:2.3rem}
@@ -363,7 +355,6 @@
 }
 @media(max-width:590px){
  .buy-scroll>.art{width:2.14rem}
- .buy-scroll .scroll-caption small{font-size:.73rem}
  .buy-scroll .price-tag{margin:0;font-size:.84rem}
  .goods-cost{font-size:clamp(10px,2.7vw,13px)}
  .good-name,.good.long-title .good-name{font-size:clamp(10px,2.65vw,13px);line-height:1.18;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
@@ -384,7 +375,8 @@
 }
 @media(max-width:365px){
  .guide-filters button{padding-inline:.24rem;font-size:.76rem}
- .buy-scroll>.art,.buy-scroll .shortfall+.ic{display:none}
- .buy-scroll .scroll-caption small{font-size:.71rem}
+ .buy-scroll>.art{width:1.9rem}
+ .buy-scroll .shortfall{font-size:.72rem}
+ .buy-scroll .price-tag .coin{display:none}
  .scroll-option{gap:.46rem}
 }

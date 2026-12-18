@@ -8,7 +8,7 @@ import '../src/items.js';
 import '../src/engine.js';
 const G=ForgeGame,D=ForgeDB;
 const archives={};
-for(const [i,sha] of [[1,'365f99eb132cd0f862396c620e28280536df417d1a878fee470dd2cd6e98dbfd'],[2,'d1e18c13463e2be4be9700fa7fc820459a08cf58d1ee1dc99167e906fd9fc501'],[3,'14913a5b2d33174aadb552d24dfb2754e6a0138f5f713dfeac210df1407c7ac2'],[4,'d2a9efefb64b14bb4593bb336d5f421afc35522f1b8bdf2c423a4f0e83f0128b']]){
+for(const [i,sha] of [[1,'365f99eb132cd0f862396c620e28280536df417d1a878fee470dd2cd6e98dbfd'],[2,'d1e18c13463e2be4be9700fa7fc820459a08cf58d1ee1dc99167e906fd9fc501'],[3,'14913a5b2d33174aadb552d24dfb2754e6a0138f5f713dfeac210df1407c7ac2'],[4,'d2a9efefb64b14bb4593bb336d5f421afc35522f1b8bdf2c423a4f0e83f0128b'],[5,'0061eb44cf26a65592c070a743a41fdb029198a9be9f50965c5f1299176ed011']]){
  const file=readFileSync(new URL('../cloud/engine-v'+i+'.js',import.meta.url),'utf8');
  assert.equal(createHash('sha256').update(file).digest('hex'),sha);
  archives[i]=vm.runInNewContext(file+'\nglobalThis.ForgeGame',{ForgeDB:D});
@@ -19,7 +19,7 @@ const outcome=(s,run=s)=>JSON.parse(JSON.stringify(G.replay({...run,pace:run.mod
 const opened=(o={})=>Object.assign(G.start({seed:79,...o}),{tape:[]});
 test('四种模式仅能购买当前六个货架位，拒绝按 ID 下单、错位、锁定材料和旧操作码',()=>{
  for(const options of modes){
-   const run={...options,seed:79,rule_version:5,auto:true},s=opened(run);
+   const run={...options,seed:79,rule_version:6,auto:true},s=opened(run);
    for(const a of [{kind:'order',id:'circlet'},{kind:'order',id:'relic'},{kind:'buy',index:6},{kind:'buy',index:-1,id:'boots'},{kind:'buy',index:0,id:'relic'}]){
      const frozen=structuredClone(s);assert(!G.act(s,a).ok);assert.deepEqual(s,frozen);
    }
@@ -28,7 +28,7 @@ test('四种模式仅能购买当前六个货架位，拒绝按 ID 下单、错�
    assert.deepEqual(s.shop.slice(1),before.slice(1));act(s,{kind:'settle'});
    assert.deepEqual(outcome(s,run),{score:0,equipment:{}});
    assert.equal(G.decode([1,'circlet']),null);
-   for(const row of [[1,'branches'],[1,'relic'],[0,6],[6,'stash'],[14],[15],[16],[17],[12,0]])assert.equal(G.replay(run,[row,...s.tape],archives),null);
+   for(const row of [[1,'branches'],[1,'relic'],[0,6],[6,'stash'],[14],[15],[16],[17],[18],[12,0]])assert.equal(G.replay(run,[row,...s.tape],archives),null);
  }
 });
 test('四种模式的价位和初始货架相同，解锁只看积分，低价档始终保留',()=>{
@@ -40,7 +40,12 @@ test('四种模式的价位和初始货架相同，解锁只看积分，低价�
    for(const s of states)assert.deepEqual(s.shop,states[0].shop);
  }
  for(const t of G.tiers){
-   assert(t.weights[0]>=45);
+   assert(t.offers.some(id=>G.cost(id)<500));
+   const weights=t.offers.map((_,i)=>t.cumulative[i+1]-t.cumulative[i]);
+   for(let j=1;j<t.offers.length;j++){
+     const same=G.cost(t.offers[j])===G.cost(t.offers[j-1]);
+     assert(same?weights[j]===weights[j-1]:weights[j]<weights[j-1]);
+   }
    for(const id of t.pool)assert.equal(G.unlockScore(id),t.score);
    if(t.score)assert.equal(G.nextTier(t.score-1),t);
    assert.equal(G.tierFor(t.score),t);
@@ -87,7 +92,7 @@ test('实体材料、同名数量、卷轴费用、出售闲置装备、仓库�
 });
 test('残余金币、半价库存都不足，虽还能买便宜散件但无法合成时立即结算，四种模式可重放',()=>{
  for(const opt of modes){
-   const r={...opt,rule_version:5,auto:true,seed:8},s=opened(r);
+   const r={...opt,rule_version:6,auto:true,seed:65},s=opened(r);
    act(s,{kind:'buy',index:0,zone:'stash'});assert.equal(s.board[0],'blood_grenade');
    for(let i=0;i<28;i++)act(s,{kind:'refresh'});
    assert.equal(s.gold,150);assert(!s.over);
@@ -99,17 +104,17 @@ test('残余金币、半价库存都不足，虽还能买便宜散件但无法�
 });
 test('15% 奖励逐笔四舍五入，半价回收和全价回收保持不变，所有难度得分可复盘',()=>{
  for(const opt of modes){
-   const r={...opt,auto:true,seed:79},s=opened(r);
+   const r={...opt,auto:true,seed:114408},s=opened(r);
    act(s,{kind:'buy',index:2});assert.equal(G.cashable(s),28);act(s,{kind:'sell',slot:6});
-   act(s,{kind:'buy',index:0});act(s,{kind:'buy',index:4});act(s,{kind:'scroll'});
+   act(s,{kind:'buy',index:0});act(s,{kind:'buy',index:1});act(s,{kind:'scroll'});
    assert.equal(s.bonus,76);act(s,{kind:'sellAll'});assert.equal(s.gold,3049);
-   act(s,{kind:'buy',index:1});act(s,{kind:'scroll'});act(s,{kind:'sellAll'});
+   act(s,{kind:'buy',index:4});act(s,{kind:'scroll'});act(s,{kind:'sellAll'});
    assert.equal(s.bonus,406);assert.equal(s.gold,3379);assert(G.valid(s));
    assert.equal(s.score,2705);act(s,{kind:'settle'});
    assert.deepEqual(outcome(s,r),{score:s.score,equipment:{bracer:1,hand_of_midas:1}});
  }
 });
-test('第一、二版对局可直接升至第五版，旧局存量奖励和刷新费保留，升级后新购买和奖励按新规则执行',()=>{
+test('第一、二版对局可直接升至第六版，旧局存量奖励和刷新费保留，升级后新购买和奖励按新规则执行',()=>{
  for(const opts of modes)for(const path of [[1],[2],[1,2]]){
    const r={...opts,seed:15,rule_version:path[0],auto:true};
    const start=archives[path[0]],s=structuredClone(start.start(r));s.tape=[];
@@ -120,7 +125,7 @@ test('第一、二版对局可直接升至第五版，旧局存量奖励和刷�
    }
    const orig=structuredClone(s);act(orig,{kind:'settle'},archives[path.at(-1)]);
    assert.deepEqual(outcome(orig,r),{score:505,equipment:{bracer:1}});
-   assert(G.valid(s));assert(G.upgrade(s));assert(!G.upgrade(s));assert.equal(s.version,5);
+   assert(G.valid(s));assert(G.upgrade(s));assert(!G.upgrade(s));assert.equal(s.version,6);
    assert.equal(s.refreshSpent,path.length>1?150:path[0]===1?50:100);assert.equal(s.bonus,51);
    assert(s.shop.every(id=>G.cost(id)<500));assert(G.valid(s));
    for(let i=0;i<18&&!s.shop.includes('ring_of_regen');i++)act(s,{kind:'refresh'});
@@ -128,7 +133,7 @@ test('第一、二版对局可直接升至第五版，旧局存量奖励和刷�
    assert.equal(s.bonus,115);assert(G.valid(s));assert.deepEqual(outcome(s,r),{score:930,equipment:{bracer:1,headdress:1}});
    for(const rows of [[...s.tape,[16]],[[16],...s.tape],[...s.tape.slice(0,-1),[16],[13]],[[14],[14],...s.tape],[...s.tape.slice(0,-1),[1,'boots'],[13]]])
      assert.equal(G.replay(r,rows,archives),null);
-   assert.equal(G.replay({...r,rule_version:5},s.tape,archives),null);
+   assert.equal(G.replay({...r,rule_version:6},s.tape,archives),null);
  }
 });
 
@@ -158,21 +163,21 @@ test('同一件护腕跨版本按 10%、12%、15% 逐件记账，升级不重抽
     act(old,{kind:'settle'},engine);
     assert.deepEqual(outcome(old,run),{score:505*(prior+1),equipment:{bracer:prior+1}});
     const before=JSON.stringify(s);
-    engine=G;assert(G.valid(s));assert(G.upgrade(s));assert.equal(s.version,5);
+    engine=G;assert(G.valid(s));assert(G.upgrade(s));assert.equal(s.version,6);
     const restored=JSON.parse(before);
     assert.equal(s.shop.length,6);assert.deepEqual(Array.from(s.shop).slice(0,5),restored.shop);
     assert.equal(s.board.length,12);
     const {target,...priorState}=restored;
-    assert.deepEqual(JSON.parse(JSON.stringify(s)),{...priorState,version:5,shop:[...s.shop],rng:s.rng,
+    assert.deepEqual(JSON.parse(JSON.stringify(s)),{...priorState,version:6,shop:[...s.shop],rng:s.rng,
       board:[...restored.board.slice(0,5),null,...restored.board.slice(5),null],
-      preV4Collection:restored.collection,tape:[...restored.tape,[17]]});
+      preV4Collection:restored.collection,tape:[...restored.tape,[18]]});
     assert(!G.upgrade(s));
     bracer();assert.equal(s.bonus,prior*51+61+76);assert.equal(s.gold,3000+s.bonus-s.refreshSpent);
     assert(G.valid(s));assert(G.valid(JSON.parse(JSON.stringify(s))));
     const bad=structuredClone(s);bad.preV4Collection.bracer=prior;assert(!G.valid(bad));
     act(s,{kind:'settle'});
     assert.deepEqual(outcome(s,run),{score:505*(prior+2),equipment:{bracer:prior+2}});
-    for(const row of [[14],[15],[16],[17],[16,'x']])assert.equal(G.replay(run,[...s.tape.slice(0,-1),row,[13]],archives),null);
+    for(const row of [[14],[15],[16],[17],[18],[16,'x']])assert.equal(G.replay(run,[...s.tape.slice(0,-1),row,[13]],archives),null);
   }
 });
 
@@ -201,7 +206,7 @@ test('猎鹰战刃和王者之戒同时可选，跟踪不能隐藏任一配方�
  for(const opts of modes)for(const pin of [null,'ring_of_basilius:0','falcon_blade:0']){
    if(pin&&opts.difficulty==='expert')continue;
    for(const stash of [false,true])for(const key of ['falcon_blade:0','ring_of_basilius:0']){
-     const run={...opts,seed:71,rule_version:5,auto:true},s=opened(run);
+     const run={...opts,seed:53398,rule_version:6,auto:true},s=opened(run);
      if(pin)act(s,{kind:'pin',key:pin});
      for(const index of [3,0,5])act(s,{kind:'buy',index,zone:stash&&index===3?'stash':'forge'});
      const ready=G.scrollOptions(s);
@@ -255,10 +260,83 @@ test('五格旧局首五件保留，各排末尾补空位，版本 4 结算与�
    assert(G.valid(s));assert(G.upgrade(s));assert(G.valid(s));
    assert.deepEqual(s.board,[...prior.board.slice(0,5),null,...prior.board.slice(5),null]);
    assert.deepEqual(s.shop.slice(0,5),prior.shop);assert.equal(s.shop.length,6);
-   assert.deepEqual(s.tape.at(-1),[17]);assert.equal(s.pinned,prior.pinned);
+   assert.deepEqual(s.tape.at(-1),[18]);assert.equal(s.pinned,prior.pinned);
    for(const k of ['gold','score','bonus','fees','sales','spent','remaining','refreshSpent'])assert.equal(s[k],prior[k]);
    const sixth=s.shop[5];act(s,{kind:'buy',index:5});assert.equal(s.board[6],sixth);
    act(s,{kind:'settle'});assert.deepEqual(outcome(s,r),{score:s.score,equipment:s.collection});
-   assert.equal(G.replay(r,s.tape.filter(a=>a[0]!==17),archives),null);
+   assert.equal(G.replay(r,s.tape.filter(a=>a[0]!==18),archives),null);
  }
+});
+
+test('六格旧局升级保留货架、随机数和每笔记录，原样结算、升版后补货均可核分',()=>{
+ const old=archives[5];
+ for(const opt of modes){
+   const run={...opt,rule_version:5,auto:true,seed:79};
+   const s=structuredClone(old.start(run));s.tape=[];
+   act(s,{kind:'buy',index:0,zone:'stash'},old);
+   act(s,{kind:'buy',index:5},old);
+   if(opt.difficulty==='guide')act(s,{kind:'pin',key:'sange_and_yasha:0'},old);
+   act(s,{kind:'refresh'},old);
+   const prior=structuredClone(s),ended=structuredClone(s);
+   act(ended,{kind:'settle'},old);
+   assert.deepEqual(outcome(ended,run),{score:ended.score,equipment:ended.collection});
+   assert(G.valid(s));assert(G.upgrade(s));assert(G.valid(s));assert(!G.upgrade(s));
+   assert.deepEqual(structuredClone(s),{...prior,version:6,tape:[...prior.tape,[18]]});
+   const bad=structuredClone(prior);bad.shop[0]='headdress';assert(!G.valid(bad));
+   act(s,{kind:'refresh'});act(s,{kind:'buy',index:2});act(s,{kind:'settle'});
+   assert.deepEqual(outcome(s,run),{score:s.score,equipment:s.collection});
+   assert.equal(G.replay(run,[[18],...s.tape],archives),null);
+   assert.equal(G.replay(run,[[17],...s.tape],archives),null);
+ }
+});
+test('四种模式下购买可进阶成品不加分、不付卷轴费、原价回收，云端重放只记录实际合成',()=>{
+ for(const mode of modes){
+   const run={...mode,seed:824,rule_version:6,auto:true},s=opened(run);
+   assert.equal(s.shop[4],'headdress');assert.equal(s.shop[0],'magic_wand');
+   for(const index of [4,0]){
+     const id=s.shop[index],gold=s.gold,price=G.cost(id);
+     const res=act(s,{kind:'buy',index});
+     assert.deepEqual(res.events.map(e=>e.kind),['buy']);
+     assert.equal(s.gold,gold-price);assert.equal(s.board[6],id);
+     assert.equal(s.made,0);assert.equal(s.score,0);assert.equal(s.bonus,0);assert.equal(s.fees,0);
+     assert.deepEqual(s.collection,{});assert.equal(G.cashable(s),price);assert(G.valid(s));
+     act(s,{kind:'sell',slot:6});assert.equal(s.gold,gold);assert(G.valid(s));
+   }
+   act(s,{kind:'settle'});assert.deepEqual(outcome(s,run),{score:0,equipment:{}});
+ }
+});
+test('散华和夜叉达到一万分才上架，直购后合成散夜对剑只计算新装备',()=>{
+ for(const mode of modes){
+   const s=opened(mode);
+   s.shop[0]='sange';s.shop[1]='yasha';s.score=9999;
+   assert(!G.act(s,{kind:'buy',index:0}).ok);
+   Object.assign(s,{started:true,score:10000,made:5,collection:{sange:5},bonus:1500,gold:4500});
+   assert(G.valid(s));
+   act(s,{kind:'buy',index:0});
+   assert.equal(s.gold,2500);assert.equal(s.score,10000);assert.equal(s.bonus,1500);
+   const result=act(s,{kind:'buy',index:1});
+   assert.deepEqual(result.events.map(e=>[e.kind,e.id]),[['buy','yasha'],['craft','sange_and_yasha']]);
+   assert.equal(s.score,14000);assert.equal(s.gold,1100);assert.equal(s.bonus,2100);
+   assert.equal(s.made,6);assert.deepEqual(s.collection,{sange:5,sange_and_yasha:1});assert(G.valid(s));
+   assert.equal(s.board[6],'sange_and_yasha');
+   act(s,{kind:'sellAll'});assert.equal(s.gold,5100);assert(G.valid(s));
+   const helm=opened(mode);
+   helm.board[6]='helm_of_iron_will';helm.board[7]='crown';
+   act(helm,{kind:'scroll',key:'helm_of_the_dominator:0'});
+   assert.equal(helm.board[6],'helm_of_the_dominator');
+   helm.shop[0]=helm.board[6];assert(!G.act(helm,{kind:'buy',index:0}).ok);
+ }
+});
+test('定向补货可给已解锁的成品，已有组件则追踪其余材料，不能绕过解锁门槛',()=>{
+ const r=D.lookup['sange_and_yasha:0'];
+ const s=opened();s.shop.fill('branches');s.score=9999;
+ assert.deepEqual(G.wanted(s,r,true),['ogre_axe','belt_of_strength','blade_of_alacrity','boots_of_elves']);
+ s.score=10000;assert.deepEqual(G.wanted(s,r,true),['sange','yasha']);
+ s.board[0]='ogre_axe';assert.deepEqual(G.wanted(s,r,true),['belt_of_strength','yasha']);
+ s.shop[0]='yasha';assert.deepEqual(G.wanted(s,r,true),['belt_of_strength']);
+ s.shop[1]='belt_of_strength';assert.deepEqual(G.wanted(s,r,true),[]);
+ const miss=opened({seed:6});miss.score=10000;miss.board[0]='sange';
+ act(miss,{kind:'refresh'});assert.equal(miss.shop[0],'kaya');
+ const track=opened({seed:18});track.score=10000;track.pinned=r.key;
+ act(track,{kind:'refresh'});assert.equal(track.shop[0],'yasha');
 });

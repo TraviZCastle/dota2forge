@@ -41,7 +41,7 @@ function report(t){checks.push(t);console.log(t)}
  await click('#sign-button');assert.match(await l('#sign-status').innerText(),/不一致/);
  await click('[data-op=login]');await mock.sign(page,'测试玩家中文长名字十九个字补齐长度');
  await click('[data-pace=calm]');await testWidths('大厅');
- server.nextSeed=694;await home('start');await wait('#game');await testWidths('开局');
+ server.nextSeed=1105;await home('start');await wait('#game');await testWidths('开局');
  await buy('ring_of_regen');await buy('gloves');
  for(let i=0;i<5;i++)await key('r');
  assert.equal(await l('#score').innerText(),'0');
@@ -53,11 +53,11 @@ function report(t){checks.push(t);console.log(t)}
  await key('q');assert.equal(await l('#gold').innerText(),'1,689');assert.match(await l('#toast').innerText(),/61/);
  await testWidths('缺少金币');
  await click('[data-slot="6"]');await key('q');
- await wait('#selected-toast.show');assert.equal(await l('#gold').innerText(),'1,689');
+ await wait('#toast.show');assert.equal(await l('#gold').innerText(),'1,689');
  assert.ok(await l('#selection .tray-side').first().isVisible());await testWidths('选中成品');
  await act('sell');assert.equal(await l('#gold').innerText(),'2,114');
  report('选择卷轴先预览再扣费，快捷键购买，资金不足不扣钱，出售价格无误');
- server.nextSeed=6;await restart();await buy('circlet',true);await buy('gauntlets');
+ server.nextSeed=31;await restart();await buy('circlet',true);await buy('gauntlets');
  await key('q');assert.equal(await l('#score').innerText(),'0');
  assert.match(await l('.scroll-option').innerText(),/从仓库调入/);assert.equal(await l('#gold').innerText(),'2,705');
  await click('[data-action=buyRecipe][data-key="bracer:0"]');assert.equal(await l('#score').innerText(),'505');
@@ -85,7 +85,7 @@ function report(t){checks.push(t);console.log(t)}
  await home('prev');await wait('[data-home=next]:not([disabled])');
  await click('[data-scope=mine]');await wait('.my-scores .score-details');assert.equal(await l('.score-details').count(),1);
  assert.equal(await l('.my-scores .player-name').count(),0);
- server.nextSeed=8807;await click('#difficulty [data-level=expert]');await home('start');await wait('#game');
+ server.nextSeed=425;await click('#difficulty [data-level=expert]');await home('start');await wait('#game');
  await buy('orb_of_frost');await buy('blight_stone');await key('b');
  assert.ok(!await l('#modal').isVisible());
  assert.equal(await l('.rec').count(),0);assert.ok(!await l('#live-stats').isHidden());

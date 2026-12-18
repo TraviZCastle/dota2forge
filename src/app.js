@@ -28,7 +28,7 @@
   const guided=()=>s.difficulty!=='expert';
   const levelName=level=>level==='expert'?'高手模式':'指引模式';
   let art={...artBuiltIn}, localArt={},importMessage='',editId=null,updating=false,previousArt=null;
-  let selected=null,drag=null,mutedClick=false,toastTimer=0,tipTimer=0,focusedTip=null;
+  let selected=null,drag=null,recipePress=null,mutedClick=false,toastTimer=0,tipTimer=0,focusedTip=null;
   let stack=[],page=null,lastFrame=performance.now(),savedSecond=-1;
   let audio=null,screenTime='',timerSecond=-1,blink=null;
   let libraryFilter='all',libraryQuery='',shopSearch='';
@@ -60,10 +60,10 @@
     }
     set('prefs',prefs);
   }
-  function dismissNotice(){clearTimeout(toastTimer);el('toast').className='';el('selected-toast').className=''}
+  function dismissNotice(){clearTimeout(toastTimer);el('toast').className=''}
   function notify(message,type='') {
     dismissNotice();
-    const node=el(selected!==null&&s.board[selected]?'selected-toast':'toast');
+    const node=el('toast');
     node.className='show '+type;
     node.textContent=message;toastTimer=setTimeout(()=>{node.className=''},2550);
   }
@@ -141,8 +141,8 @@
     put('clock-label',rush&&id?'秒':'');
     put('mode',(rush?'限时模式':'悠闲模式')+icon('down'));
     put('watch-head',rush?'下次入场':'自动进货');
-    put('incoming',rush?(id?image(id)+'<span>'+itemName(id)+'</span>'+price(G.cost(id)):'<span class="alert">暂无可购材料</span>'):'已关闭');
-    put('watch-sub',!rush?'手动选购货架材料':!id?(warning?'进货暂停，刷新会结算':s.gold>=G.RULES.refresh?'进货暂停，可刷新货架':'进货暂停，请出售或合成'):!s.started?'首次购买后开始计时':'每 '+G.period(s)+' 秒自动买入');
+    put('incoming',rush?(id?image(id)+'<span>'+itemName(id)+'</span>'+price(G.cost(id)):'<span class="alert">暂无可购商品</span>'):'已关闭');
+    put('watch-sub',!rush?'手动选购货架商品':!id?(warning?'进货暂停，刷新会结算':s.gold>=G.RULES.refresh?'进货暂停，可刷新货架':'进货暂停，请出售或合成'):!s.started?'首次购买后开始计时':'每 '+G.period(s)+' 秒自动买入');
     refreshWatch();
   }
   const stockNumbers=id=>s.shop.flatMap((x,i)=>x===id?[i+1]:[]);
@@ -152,11 +152,16 @@
     if(unlock===undefined)return '已下架';
     return unlock>s.score?fmt(unlock)+' 分解锁':'待刷新';
   }
+  function trackedGoods(){
+    const goal=guided()&&lookup[s.pinned];
+    // 已买到的组件不再重复标记，未开工时同时显示可直接购入的中间件。
+    return goal ? new Set([...G.plan(s,goal).missing,...G.wanted({...s,shop:[]},goal,true)]) : new Set();
+  }
   function renderShop(warning) {
     const next=G.nextTier(s.score),level=G.tierFor(s.score);
     const progress=next?100*(s.score-level.score)/(next.score-level.score):100;
     put('stock-level',(next?'下一档 '+fmt(next.score)+' 分':'全价位已解锁')+'<i><b style="width:'+progress+'%"></b></i>');
-    el('stock-level').title=next?'再得 '+fmt(next.score-s.score)+' 分，可刷出 '+fmt(Math.min(...next.pool.map(G.cost)))+' 金起的新材料':'60 种基础材料均可刷出';
+    el('stock-level').title=next?'再得 '+fmt(next.score-s.score)+' 分，可刷出 '+fmt(Math.min(...next.pool.map(G.cost)))+' 金起的新商品':G.stock.length+' 种商品均可刷出';
     put('roll',(warning?'<span class="risk-label">刷新<small>即结算</small></span>':icon('refresh')+'刷新')+price(G.RULES.refresh));
     const fee=G.RULES.refresh;
     const roll=el('roll');
@@ -164,14 +169,14 @@
     roll.classList.toggle('at-risk',!!warning);
     roll.title=warning||(s.gold<fee?'刷新还差 '+fmt(fee-s.gold)+' 金':'花费 '+fee+' 金刷新全部 6 件商品（R）');
     roll.setAttribute('aria-label','刷新商店，花费 '+fee+' 金，快捷键 R'+(warning?'，'+warning:''));
-    const pin=lookup[s.pinned],need=pin?G.plan(s,pin).missing:[];
+    const need=trackedGoods();
     const monitored=G.due(s);
     put('shop',s.shop.map((id,i)=>{
-      const it=items[id],tracked=need.includes(id);
+      const it=items[id],tracked=need.has(id);
       const mark=s.mode==='rush'&&i===monitored;
-      const tags=(tracked?'<span class="tracked-tag">'+icon('pin')+'</span>':'')+(mark?'<span class="incoming-tag">'+icon('enter')+'</span>':'');
-      return '<button type="button" class="good '+(it.price>s.gold?'too-much ':'')+(it.name.length>5?'long-title ':'')+(tracked?'needed':'')+'" style="--ink:'+it.color+'" data-index="'+i+'" data-id="'+id+'" aria-label="购买'+it.name+'，'+it.price+' 金，快捷键 '+(i+1)+(mark?'，计时结束自动购买':'')+'">'+
-       '<span class="key">'+(i+1)+'</span>'+tags+image(id)+'<span class="good-name">'+it.name+'</span><span class="goods-cost">'+coin+fmt(it.price)+'</span></button>';
+      const tags=(tracked?'<span class="tracked-tag">'+icon('pin')+'</span>':'')+(mark?'<span class="incoming-tag">'+icon('enter')+'</span>':it.crafted&&!tracked?'<span class="done-tag">'+icon('star')+'</span>':'');
+      return '<button type="button" class="good '+(it.crafted?'product ':'')+(it.price>s.gold?'too-much ':'')+(it.name.length>5?'long-title ':'')+(tracked?'needed':'')+'" style="--ink:'+it.color+'" data-index="'+i+'" data-id="'+id+'" aria-label="购买'+it.name+(it.crafted?'，可进阶成品':'')+'，'+it.price+' 金，快捷键 '+(i+1)+(mark?'，计时结束自动购买':'')+'">'+
+       '<span class="key">'+(i+1)+'</span>'+tags+image(id)+'<span class="good-name">'+(it.name.length>5?abbr(id):it.name)+'</span><span class="goods-cost">'+coin+fmt(it.price)+'</span></button>';
     }).join(''));
   }
   function emptySymbol(field) {
@@ -192,21 +197,15 @@
     buy.setAttribute('aria-disabled',String(!n));
     if(openList)buy.setAttribute('aria-haspopup','dialog');else buy.removeAttribute('aria-haspopup');
     buy.dataset.key=direct?one.r.key:'';
-    const scroll='<img class="scroll-art" src="'+ForgeScroll+'" alt="" draggable="false">';
-    let note='', charge='',title='集齐材料后可购买卷轴';
-    if(one){
-      const r=one.r;
-      title='合成'+itemName(r.id)+'，卷轴 '+fmt(r.fee)+' 金';
-      note=abbr(r.id);
-      charge=direct?price(r.fee):'<span class="shortfall">差 '+fmt(r.fee-s.gold)+' 金</span>';
-    }else if(n){
-      title='选择要合成的装备';
-      note=guided()?(n>1?n+' 种可选':options[0].shared?'使用预留材料':'从仓库调入'):'选择成品';
-      charge=icon('right');
-    }
-    buy.title=title+'（Q）';buy.setAttribute('aria-label','购买卷轴，'+title);
-    put(buy,(one?image(one.r.id):scroll)+'<span class="scroll-caption">购买卷轴'+
-      (note?'<small>'+note+'</small>':'')+'</span>'+charge+'<kbd>Q</kbd>');
+    const single=guided()&&n===1?options[0]:null;
+    const visual=single?image(single.r.id):'<img class="scroll-art" src="'+ForgeScroll+'" alt="" draggable="false">';
+    const charge=one?(direct?price(one.r.fee):'<span class="shortfall">差 '+fmt(one.r.fee-s.gold)+' 金</span>'):n?icon('right'):'';
+    const hint=guided()?'，长按查看配方':'';
+    const title=one?'合成'+itemName(one.r.id)+'，卷轴 '+fmt(one.r.fee)+' 金':
+      n?'选择要合成的装备'+(guided()?'，'+n+' 种可选':''):'集齐材料后可购买卷轴';
+    buy.title=title+'（Q）'+hint;buy.setAttribute('aria-label','购买卷轴，'+title+hint);
+    buy.setAttribute('aria-keyshortcuts',guided()?'Q Shift+Q':'Q');
+    put(buy,visual+'<span class="scroll-caption">购买卷轴</span>'+charge+'<kbd>Q</kbd>');
   }
   function renderBoard() {
     const occupied=G.count(s);
@@ -238,20 +237,18 @@
         btn('transfer',icon('swap')+(canMove?(G.STASH.includes(selected)?'移入背包':'移入仓库'):'点格交换'),'text-button',canMove?'':'disabled')+'</div>');
       put('tray',btn('sell',icon('coinbag')+'出售 '+price(G.resale(id)),'sell-action','data-sell="1"'));
     } else {
-      put('selection','<div class="instructions">'+icon('mouse')+'<span>拖动换位</span><em></em><span class="mouse-hint">右键出售</span><span class="touch-hint">点选出售</span></div>'+
-        '<div class="sell-info">成品全价<span>·</span>材料半价</div>');
+      put('selection','');
       put('tray',btn('sellAll',icon('coinbag')+'出售全部成品'+(productValue?price(productValue):''),'sell-action '+(!productValue?'idle':''),
-       'data-sell="1" aria-disabled="'+!productValue+'" title="售出全部合成装备。拖入一件物品可单独出售。"'));
+       'data-sell="1" aria-disabled="'+!productValue+'" title="原价出售全部成品。拖入一件物品可单独出售，基础材料半价回收。"'));
     }
     renderScroll();
   }
-  function partsLine(t,includeFee=true) {
+  function partsLine(t) {
     const row=t.parts.map(p=>{
-      const note=itemName(p.id)+' · '+(p.where==='forge'?'背包':p.where==='stash'?'仓库':items[p.id].crafted?'查看合成方法':p.where==='shop'?'货架第 '+(p.index+1)+' 格':stockState(p.id));
+      const note=itemName(p.id)+' · '+(p.where==='forge'?'背包':p.where==='stash'?'仓库':p.where==='shop'?'货架第 '+(p.index+1)+' 格':items[p.id].crafted?'查看合成方法':stockState(p.id));
       const sign=p.where==='shop'?'<em>'+(p.index+1)+'</em>':p.slot!==undefined?icon('check'):'';
       return btn('inspect',image(p.id)+sign,'part '+p.where,'data-detail="'+p.id+'" title="'+note+'" aria-label="'+note+'"');
     });
-    if(includeFee&&t.r.fee)row.push('<span class="part scroll-part" title="卷轴 '+fmt(t.r.fee)+' 金"><img src="'+ForgeScroll+'" alt="卷轴"><small>'+fmt(t.r.fee)+'</small></span>');
     return '<div class="form-parts">'+row.join('<span class="plus">+</span>')+'</div>';
   }
   function recipeUnlock(r){
@@ -271,17 +268,16 @@
     const manual=!expanded&&all&&!r.fee;
     const status=manual?(held?'调入并合成':'立即合成'):all?(r.fee>s.gold?'差 '+fmt(r.fee-s.gold)+' 金':t.shared?'将使用追踪材料':held?'仓库有 '+held+' 件':'材料已齐'):
       (threshold>s.score?'再得 '+fmt(threshold-s.score)+' 分':t.step?'追踪所需':inShop?'货架可凑齐':'已备 '+(field+held)+' / '+r.inputs.length);
-    const fee=r.fee?'卷轴 '+fmt(r.fee):'免卷轴';
     const data='data-key="'+r.key+'"';
     const action=!expanded?'':all?
       (r.fee?btn('scroll',(held?'调入并购买 ':'购买卷轴 ')+price(r.fee),'mini-action',data+(s.gold<r.fee?' disabled':'')):
         btn('doForge',held?'调入并合成':'立即合成','mini-action',data)):
       btn('pin',icon('pin')+(tracked?'取消追踪':'追踪'),'text-button',data);
-    return '<article class="rec '+(tracked?'selected-rec':'')+'"><button type="button" class="item-line" data-action="'+(manual?'doForge':'inspect')+'" '+data+' data-recipe="'+r.key+'" data-detail="'+r.id+'" aria-label="'+it.name+'，'+r.price+' 分，'+fee+'，'+(manual?status:'查看配方')+'">'+
+    return '<article class="rec '+(tracked?'selected-rec':'')+'"><button type="button" class="item-line" data-action="'+(manual?'doForge':'inspect')+'" '+data+' data-recipe="'+r.key+'" data-detail="'+r.id+'" aria-label="'+it.name+'，'+r.price+' 分，'+(manual?status:'查看配方')+'">'+
       image(r.id)+'<div><div class="recipe-title"><span>'+(tracked?icon('pin'):'')+(it.name.length>=8?abbr(it.id):it.name)+'</span>'+
       '<span class="reward">+'+fmt(it.price)+' 分</span></div><div class="recipe-desc"><span class="'+(t.shared||all&&r.fee>s.gold?'buyable':all?'rec-go':inShop?'buyable':'')+'">'+status+'</span>'+
-      (r.fee?'':'<span>免卷轴</span>')+'</div></div>'+icon('right')+'</button>'+
-      (expanded?'<div class="rec-tools">'+partsLine(t,!all)+action+'</div>':partsLine(t))+'</article>';
+      '</div></div>'+icon('right')+'</button>'+
+      (expanded?'<div class="rec-tools">'+partsLine(t)+action+'</div>':partsLine(t))+'</article>';
   }
   function renderGuide(warning) {
     const isGuide=guided();
@@ -302,7 +298,7 @@
 
     const goal=s.pinned?lookup[s.pinned]:null;
     const needScore=goal?recipeUnlock(goal)-s.score:0;
-    const tip=!G.incoming(s)?(s.gold>=G.RULES.refresh?'暂无买得起的材料，按 R 刷新货架':'暂无买得起的材料，可先出售装备或合成'):goal?'正在追踪 <b>'+itemName(goal.id)+'</b>'+(needScore>0?'，再得 '+fmt(needScore)+' 分可解锁全部材料':'，标记材料已为此配方预留'):
+    const tip=!G.incoming(s)?(s.gold>=G.RULES.refresh?'暂无买得起的商品，按 R 刷新货架':'暂无买得起的商品，可先出售装备或合成'):goal?'正在追踪 <b>'+itemName(goal.id)+'</b>'+(needScore>0?'，再得 '+fmt(needScore)+' 分可解锁全部材料':'，标记材料已为此配方预留'):
         s.started?'留出空位，十二格全满时结算':'点击买入背包，拖到仓库可暂存';
     put('footnote',warning?icon('warn')+warning:icon('info')+tip);
     put('session-note',!memoryOK?'当前浏览器无法存档':'<span><kbd>Shift</kbd>点击入库</span><span><kbd>S</kbd>商店</span><span><kbd>B</kbd>图鉴</span><span><kbd>空格</kbd>暂停</span>');
@@ -392,7 +388,7 @@
   function clock(now) {
     requestAnimationFrame(clock);
     const dt=(now-lastFrame)/1000;lastFrame=now;
-    if(!contextAllowed() || !s.started || dt<=0 || drag?.active)return;
+    if(!contextAllowed() || !s.started || dt<=0 || drag?.active || recipePress)return;
     const result=G.tick(s,Math.min(dt,1));
     if(result.events.length) {
       if(drag?.from?.hasAttribute('data-index'))cancelDrag();

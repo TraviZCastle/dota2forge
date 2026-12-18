@@ -1,4 +1,4 @@
-// 固定真实开局种子 71。浏览器中从六格货架买齐两套共用贤者面具的配方。
+// 固定真实开局种子 53398。浏览器中从六格货架买齐两套共用贤者面具的配方。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),mock=require('./fixture.cjs');
 const {chromium}=require('../tools/dev-deps.cjs')('playwright');
@@ -12,7 +12,7 @@ const verified=[],issues=[];
       const context=await browser.newContext({offline:true,reducedMotion:'reduce',hasTouch:mobile,locale:'zh-CN',viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
       const page=await context.newPage();page.setDefaultTimeout(6000);
       page.on('pageerror',e=>issues.push(e.message));
-      const server=await mock.attach(page);server.nextSeed=71;
+      const server=await mock.attach(page);server.nextSeed=53398;
       const find=s=>page.locator(s),click=s=>mobile?find(s).first().tap():find(s).first().click();
       const key=k=>page.keyboard.press(k),act=a=>click('[data-action="'+a+'"]');
       const snap=async name=>{await page.mouse.move(0,0);await page.waitForTimeout(230);await page.screenshot({path:path.join(qa,name+'.png'),fullPage:false})};

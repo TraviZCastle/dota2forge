@@ -117,29 +117,39 @@ test('种子一致时可复盘，随机操作后满足会计恒等式',()=>{
     }
   }
 });
-test('统一商店只提供 60 件有合成用途的基础物品，排除中立物品、卷轴、成品与无用基础物品',()=>{
+test('商店提供 60 件基础物品和 43 件可进阶成品，排除中立物品、卷轴和无后续配方的商品',()=>{
   const s=start({mode:'calm'});
   assert.deepEqual(Object.values(DB.groups).flat().sort(),[...DB.base].sort());
   assert.equal(Object.keys(DB.items).length,191);
-  for(const id of DB.base) {
+  assert.equal(G.stock.length,103);assert.equal(G.intermediates.length,43);
+  assert.deepEqual([...G.stock].sort(),[...new Set(DB.recipes.flatMap(r=>r.inputs))].sort());
+  assert(G.intermediates.includes('sange'));assert(!G.stock.includes('helm_of_the_dominator'));
+  assert.ok(DB.lookup['helm_of_the_dominator:0']);assert.equal(G.unlockScore('sange'),10000);
+  for(const id of G.stock) {
     const z=start({mode:'calm'});z.gold=10000;
     z.score=15000;
     assert.equal(act(z,{kind:'order',id}).ok,false);
     assert.ok(offer(z,id).ok,id);
     assert.equal(z.gold,10000-G.cost(id));
     assert.equal(z.board[6],id);
+    assert.equal(z.score,15000);assert.equal(z.bonus,0);assert.equal(z.made,0);assert.deepEqual(z.collection,{});
+    assert(act(z,{kind:'sell',slot:6}).ok);
+    assert.equal(z.gold,10000-G.cost(id)+G.resale(id));
   }
   const legacy=Object.keys(DB.items).filter(id=>!DB.items[id].crafted&&!DB.uses[id].length);
   assert.equal(legacy.length,14);assert.ok(DB.base.includes('blood_grenade'));
   assert.ok(DB.base.every(id=>DB.uses[id].length));
   for(const id of [...DB.outputs,...legacy,'recipe','recipe_bracer','aegis','cheese','ward_dispenser','tango_single','madstone','book_of_the_dead'])assert.equal(act(s,{kind:'order',id}).ok,false);
   assert.equal(s.gold,3000);
+  for(const id of [...DB.outputs.filter(id=>!DB.uses[id].length),...legacy,'recipe','aegis']){
+    const z=start();z.score=15000;z.gold=10000;assert.equal(offer(z,id).ok,false);
+  }
   for(let i=0;i<100;i++) {
     const z=start({seed:i});
     for(let j=0;j<50;j++) {
       act(z,{kind:'refresh'});
       assert.equal(z.shop.length,6);
-      assert.ok(z.shop.every(id=>DB.materials.includes(id)&&DB.uses[id].length>0));
+      assert.ok(z.shop.every(id=>G.stock.includes(id)&&DB.uses[id].length>0));
     }
   }
 });
@@ -239,13 +249,13 @@ test('限时、刷新、出售与调位都不会自动购买卷轴，十二格�
   offer(t,'circlet');assert.equal(t.over,'full');assert.equal(t.fees,0);
 });
 test('云端逐步重算的分数与成品包括卖掉的中间件，忽略伪造分数与非法操作',()=>{
-  const opt={seed:115,difficulty:'guide',pace:'calm',auto:true};
+  const opt={seed:475,difficulty:'guide',pace:'calm',auto:true};
   const s=start({...opt,mode:opt.pace});s.tape=[];
   for(const a of [
     {kind:'buy',index:0,zone:'stash'},{kind:'move',from:0,to:6},
     {kind:'scroll',key:'headdress:0'},{kind:'sellAll'},
     {kind:'pin',key:'bracer:0'},
-    {kind:'buy',index:2,zone:'forge'},{kind:'buy',index:4,dest:9},{kind:'scroll',key:'bracer:0'},
+    {kind:'buy',index:2,zone:'forge'},{kind:'buy',index:3,dest:9},{kind:'scroll',key:'bracer:0'},
     {kind:'pin',key:null},{kind:'auto',value:false},{kind:'sell',slot:6},{kind:'refresh'},{kind:'settle'}
   ])assert.ok(act(s,a).ok,a.kind);
   s.score=9999999;s.collection.rapier=7;
@@ -255,7 +265,7 @@ test('云端逐步重算的分数与成品包括卖掉的中间件，忽略伪�
   for(const bad of [null,{},false,[[]],[[null]],[[4,'guest']],[[0,'0']],[[1,'cheese']],[[1,'rapier']],[[10,'__proto__']],[[11,'constructor']],[[13]]])assert.equal(G.replay(opt,bad),null,JSON.stringify(bad));
 });
 test('高手模式拒绝追踪、强制配方与切换自动合成，仍可购买付费卷轴',()=>{
-  const run={difficulty:'expert',seed:694,pace:'rush',auto:false};
+  const run={difficulty:'expert',seed:1105,pace:'rush',auto:false};
   const s=start(run);s.tape=[];assert.ok(s.auto);
   for(const a of [{kind:'pin',key:'bracer:0'},{kind:'forge',key:'power_treads:0'},{kind:'auto',value:false},{kind:'stage',key:'phase_boots:0'}])assert.equal(act(s,a).ok,false);
   assert.equal(s.tape.length,0);

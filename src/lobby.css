@@ -241,21 +241,6 @@
 }
 
 
-/* 消息占用操作说明这一行，避免遮挡余额、得分和出售按钮。 */
-.action-hint{position:relative;isolation:isolate}
-.action-hint #toast{position:absolute;left:var(--pad);right:var(--pad);width:auto;min-width:0;max-width:none;top:0;bottom:.24rem;margin:0;transform:translateY(.12rem);border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:.81rem;font-weight:560;line-height:1.35;padding:.05rem .36rem;transition:opacity .15s,transform .15s}
-.action-hint #toast.show{transform:translateY(0)}
-.action-hint:has(#toast.show) #selection:not(:has(.tray-side)){visibility:hidden}
-#selected-toast{display:none}
-#selected-toast.show{display:block;margin-left:auto;font-size:.78rem;line-height:1.35;text-align:right;color:#f4e5bf}
-#selected-toast.warn{color:#ffb591}
-.warehouse:has(#selected-toast.show) #stash-hint{display:none}
-@media(max-width:590px){
- .action-hint #toast{font-size:.78rem;bottom:.14rem}
- #selected-toast.show{font-size:.74rem}
-}
-
-
 @media(max-width:950px){
  .score-details .board-row,.table-head,.my-scores .board-row,.all-scores .board-row{padding-inline-end:1.04rem}
  .my-scores .board-row{grid-template-columns:5.3rem minmax(4.1rem,auto) minmax(0,1fr);padding-inline-start:.27rem}

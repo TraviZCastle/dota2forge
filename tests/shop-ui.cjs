@@ -39,25 +39,25 @@ function pass(label){verified.push(label);console.log(label)}
   assert.equal(carried.bonus,191);assert.equal(carried.sales,1428);
   await p.keyboard.press('r');assert.equal(await loc('#gold').innerText(),'2,509');
   await p.reload();await home('resume');await loc('#game').waitFor();
-  assert.equal((await read()).tape.filter(a=>a[0]===17).length,1);
+  assert.equal((await read()).tape.filter(a=>a[0]===18).length,1);
   await act('history');const text=await loc('#modal').innerText();
   assert.match(text,/刷新开销\s*−150/);assert.match(text,/奖励 \+51/);
   assert.doesNotMatch(text,/\d\.\d/);await snap('integer-gold-history');
   await click('#modal [data-action=close]');await settle();await synced();assert.equal(server.rows[0].score,1905);
   pass('旧局保留已解锁货架、装备和历史刷新费。续玩和重载后仅升级一次，明细及核分一致');
-  await restart(79);await buy('gloves');await roll(25);const low=await read();assert.equal(low.gold,50);
+  await restart(114408);await buy('gloves');await roll(25);const low=await read();assert.equal(low.gold,50);
   await click('#roll');assert.match(await loc('#toast').innerText(),/100/);await p.keyboard.press('r');
   const still=await read();assert.deepEqual(low.shop,still.shop);assert.equal(low.rng,still.rng);
   assert.equal(still.gold,50);assert.equal(still.refreshSpent,2500);
   pass('余额 50 金时，点击和快捷键刷新均提示需要 100 金，货架、随机数和余额均不变');
-  await settle();await synced();await restart(6);await buy('quelling_blade');await roll(28);assert.equal((await read()).gold,100);
+  await settle();await synced();await restart(31);await buy('quelling_blade');await roll(28);assert.equal((await read()).gold,100);
   assert.match(await loc('#roll').getAttribute('title'),/金币归零/);
   await click('#roll');await synced();assert.equal(await loc('#gold').innerText(),'0');
   assert.match(await loc('#modal').innerText(),/资金耗尽/);
   await click('#modal [data-action=history]');assert.match(await loc('#modal').innerText(),/刷新开销\s*−2,900/);assert.match(await loc('.log-row').first().innerText(),/刷新商店\s*−100 金/);
   assert.equal(server.rows.length,3);assert.deepEqual(issues,[]);
   pass('余额 100 金时可刷新，扣费后按金币归零结算，交易明细记录 100 金且仅入榜一次');
-  await click('#modal [data-action=back]');await restart(8);
+  await click('#modal [data-action=back]');await restart(65);
   await p.keyboard.press('Shift+1');await roll(28);
   assert.equal((await read()).gold,150);
   assert.match(await loc('#roll.at-risk').getAttribute('title'),/卡死/);
@@ -65,7 +65,7 @@ function pass(label){verified.push(label);console.log(label)}
   assert.match(await loc('#modal').innerText(),/卡死/);assert.equal(await loc('#gold').innerText(),'50');
   assert.equal(server.rows.length,4);await snap('over-stuck');
   pass('卡死时仍有 50 金且仓库里有原料，系统扣除刷新费后立即结算并写入唯一记录');
-  await click('#modal [data-action=home]');await click('[data-pace=rush]');server.nextSeed=30;await home('start');
+  await click('#modal [data-action=home]');await click('[data-pace=rush]');server.nextSeed=65;await home('start');
   await loc('#game').waitFor();await buy('blood_grenade');await roll(28);
   assert.match(await loc('#incoming').innerText(),/暂无可购/);assert.match(await loc('#watch-sub').innerText(),/进货暂停/);
   assert.equal(await loc('#time').innerText(),'—');await snap('stock-pause');
@@ -80,7 +80,7 @@ function pass(label){verified.push(label);console.log(label)}
   await act('refresh');await synced();assert.match(await loc('#modal').innerText(),/卡死/);
   assert.equal(server.rows.length,5);
   pass('限时模式有刷新费但买不起货架时暂停且不越界进货，六种窗口尺寸都能看到刷新结算预警');
-  await click('#modal [data-action=home]');await click('[data-pace=calm]');server.nextSeed=9;await home('start');
+  await click('#modal [data-action=home]');await click('[data-pace=calm]');server.nextSeed=2;await home('start');
   await loc('#game').waitFor();await roll(29);const beforeHover=await read();
   assert.equal(beforeHover.gold,100);
   await loc('.good[data-id=blood_grenade]').hover();await loc('#tooltip').waitFor();
@@ -90,12 +90,12 @@ function pass(label){verified.push(label);console.log(label)}
   assert.equal(await loc('#gold').innerText(),'50');assert.equal(server.rows.length,6);
   pass('同样剩 100 金时，刷新提示金币归零，买血腥榴弹提示卡死，预览不改货架和存档');
   // 不改存档，在浏览器中按六格真实价格连续游玩，经过所有积分门槛。
-  await restart(142);
+  await restart(306);
   const {play}=require('./stock-play.cjs');
-  const high=play({seed:142,pace:'calm',auto:true,difficulty:'guide'},8);
+  const high=play({seed:306,pace:'calm',auto:true,difficulty:'guide'},8);
   high.commands.push({kind:'refresh'});assert.ok(ForgeGame.act(high.s,high.commands.at(-1)).ok);
-  const unlocked=[24,37,48,52,55,60];let band=0;
-  const expectedRun=ForgeGame.start({seed:142,mode:'calm',difficulty:'guide',auto:true});expectedRun.tape=[];
+  const unlocked=[28,43,57,67,79,103];let band=0;
+  const expectedRun=ForgeGame.start({seed:306,mode:'calm',difficulty:'guide',auto:true});expectedRun.tape=[];
   for(const a of high.commands){
     assert.ok(ForgeGame.act(expectedRun,a).ok);
     if(a.kind==='refresh')await roll(1);
@@ -118,9 +118,9 @@ function pass(label){verified.push(label);console.log(label)}
     assert.match(await loc('.tier-step.current').innerText(),new RegExp(level.score.toLocaleString('en-US')));
     await click('#modal [data-action=close]');
   }
-  assert.equal(band,5);assert.equal(high.s.score,15585);assert.equal(high.s.gold,4838);
+  assert.equal(band,5);assert.equal(high.s.score,16100);assert.equal(high.s.gold,4816);
   assert.equal(await loc('#stock-level').innerText(),'全价位已解锁');
-  assert.equal(await loc('#score').innerText(),'15,585');
+  assert.equal(await loc('#score').innerText(),'16,100');
   assert.deepEqual(await loc('.good').evaluateAll(tiles=>tiles.map(b=>b.dataset.id)),high.s.shop);
   assert.ok(high.s.shop.some(id=>ForgeGame.cost(id)<500));
   assert.ok(high.s.shop.some(id=>ForgeGame.cost(id)>=2500));
@@ -131,10 +131,10 @@ function pass(label){verified.push(label);console.log(label)}
   await settle();await synced();
   assert.equal(server.rows.length,7);assert.equal(server.rows[0].score,high.s.score);
   assert.deepEqual(server.rows[0].equipment,high.s.collection);
-  pass('从开局实际操作到 15,585 分，解锁数依次为 24、37、48、52、55、60。低价和最高档材料同屏，重载结算一致');
+  pass('从开局实际操作到 16,100 分，解锁数依次为 28、43、57、67、79、103。低价和最高档材料同屏，重载结算一致');
   // 从真正的第三版快照生成浏览器存档，续玩后再次合成同名装备。
   await click('#modal [data-action=home]');
-  const v3=mock.oldRules[3],legacy={...r,id:crypto.randomUUID(),rule_version:3,seed:142};
+  const v3=mock.oldRules[3],legacy={...r,id:crypto.randomUUID(),rule_version:3,seed:3477};
   server.byId.set(legacy.id,legacy);
   const prior=v3.start({...legacy,mode:'calm'});prior.runId=legacy.id;prior.tape=[];
   for(const id of ['circlet','gauntlets'])assert.ok(v3.act(prior,{kind:'buy',index:prior.shop.indexOf(id)}).ok);
@@ -145,7 +145,7 @@ function pass(label){verified.push(label);console.log(label)}
   await buy('circlet');await buy('gauntlets');await p.keyboard.press('q');await act('sellAll');
   assert.equal(await loc('#gold').innerText(),'3,137');assert.equal(await loc('#score').innerText(),'1,010');
   await p.reload();await home('resume');await loc('#game').waitFor();
-  assert.equal((await read()).bonus,137);assert.equal((await read()).tape.filter(a=>a[0]===17).length,1);
+  assert.equal((await read()).bonus,137);assert.equal((await read()).tape.filter(a=>a[0]===18).length,1);
   await act('history');const hist=await loc('#modal').innerText();
   assert.ok(hist.includes('奖励 +61')&&hist.includes('奖励 +76'));
   await snap('mixed-bonus');await click('#modal [data-action=close]');
