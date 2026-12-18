@@ -225,8 +225,9 @@
     renderScroll();
   }
   function partsLine(t) {
+    const sources={forge:'背包',stash:'仓库',shop:'商店',missing:'暂缺'};
     const row=t.parts.map(p=>{
-      const note=itemName(p.id)+' · '+(p.where==='forge'?'背包':p.where==='stash'?'仓库':'商店');
+      const note=itemName(p.id)+' · '+sources[p.where];
       return btn('inspect',image(p.id),'part '+p.where,'data-detail="'+p.id+'" title="'+note+'" aria-label="'+note+'"');
     });
     return '<div class="form-parts">'+row.join('<span class="plus">+</span>')+'</div>';
@@ -237,14 +238,12 @@
   function guideRows() {
     // 预览与实际扣款共用同一份配方匹配，包括优先取用未预留的副本。
     const offers=new Map(G.scrollOptions(s).map(t=>[t.r.key,t]));
-    return G.ranked(s).map(t=>offers.has(t.r.key)?{...t,...offers.get(t.r.key)}:t)
-      .sort((a,b)=>Number(b.tracked)-Number(a.tracked)||Number(b.all)-Number(a.all)||
-        Number(b.step)-Number(a.step)||Number(b.inShop)-Number(a.inShop));
+    return G.ranked(s).map(t=>offers.has(t.r.key)?{...t,...offers.get(t.r.key)}:t);
   }
   function recipeRow(t,expanded=false) {
     const {r,held,all,inShop,tracked}=t, it=items[r.id];
     const manual=!expanded&&all&&!r.fee;
-    const status=manual?(held?'调入并合成':'立即合成'):all?(r.fee>s.gold?'差 '+fmt(r.fee-s.gold)+' 金':t.shared?'将使用追踪材料':'材料已齐'):'货架可凑齐';
+    const status=manual?(held?'调入并合成':'立即合成'):all?(r.fee>s.gold?'差 '+fmt(r.fee-s.gold)+' 金':t.shared?'将使用追踪材料':'材料已齐'):inShop?'货架可凑齐':'材料未齐';
     const data='data-key="'+r.key+'"';
     const action=!expanded?'':all?
       (r.fee?btn('scroll',(held?'调入并购买 ':'购买卷轴 ')+price(r.fee),'mini-action',data+(s.gold<r.fee?' disabled':'')):
@@ -270,9 +269,9 @@
       put('session-note','<span><kbd>S</kbd>商店</span><span><kbd>Q</kbd>购买卷轴</span><span><kbd>空格</kbd>暂停</span>');
       return;
     }
-    const list=guideRows().slice(0,4);
+    const list=guideRows().slice(0,5);
     $('.guide .legend').hidden=!list.length;
-    put('recommendations',list.length?list.map(t=>recipeRow(t)).join(''):'<div class="guide-empty">暂无可凑齐的配方</div>');
+    put('recommendations',list.length?list.map(t=>recipeRow(t)).join(''):'<div class="guide-empty">暂无匹配的配方</div>');
 
     const goal=s.pinned?lookup[s.pinned]:null;
     const needScore=goal?recipeUnlock(goal)-s.score:0;

@@ -455,15 +455,53 @@ test('旧版自动购买只在升级前重放，续玩无计时也不丢失已�
  act(s,{kind:'settle'});assert.deepEqual(outcome(s,run),{score:0,equipment:{}});
  assert.equal(G.replay(run,[...s.tape.slice(0,-1),[12],[13]],archives),null);
 });
-test('推荐列表只包含材料齐全的直接配方，重复材料按背包、仓库和商店的实际数量抵扣',()=>{
- const s=opened({seed:174});s.board[6]='magic_stick';s.shop.fill('robe');s.shop[1]='branches';s.pinned='magic_wand:0';
- assert(!G.ranked(s).some(t=>t.r.id==='magic_wand'));
- s.board[1]='branches';const t=G.ranked(s).find(t=>t.r.id==='magic_wand');
- assert(t);assert.deepEqual(t.parts.map(p=>p.where).sort(),['forge','shop','stash']);
- assert(G.ranked(s).every(t=>t.missing===0));
- s.shop[1]='robe';assert(!G.ranked(s).some(t=>t.r.id==='magic_wand'));
- s.board[7]='branches';assert(G.ranked(s).some(t=>t.r.id==='magic_wand'&&t.all));
- const q=opened({seed:5411});assert.deepEqual(G.ranked(q),[]);
+test('指引按 18 格匹配直接材料，重复件需对应副本，缺件时仍能查看',()=>{
+ const s=opened();s.shop.fill('robe');s.pinned='magic_wand:0';s.gold=1;
+ const wand=()=>G.ranked(s).find(t=>t.r.id==='magic_wand');
+ assert.equal(wand(),undefined);
+ s.shop[5]='branches';
+ assert.equal(wand().matched,1);assert.equal(wand().missing,2);
+ assert.equal(wand().inShop,false);assert.equal(wand().all,false);
+ s.board[11]='magic_stick';
+ assert.equal(wand().matched,2);assert.equal(wand().missing,1);
+ assert.equal(wand().parts.filter(x=>x.where==='shop').length,1);
+ s.board[5]='branches';
+ assert.deepEqual(wand().parts.map(p=>p.where).sort(),['forge','shop','stash']);
+ assert(wand().inShop);assert(!wand().all);assert.equal(wand().matched,3);
+ s.board[6]='branches';
+ assert(wand().all);assert(!wand().inShop);assert.equal(wand().matched,3);
+ assert(!G.scrollOptions(s).find(t=>t.r.id==='magic_wand').ready);
+ s.shop.fill('robe');s.board.fill(null);s.board[0]='arcane_boots';
+ const greaves=G.ranked(s).find(t=>t.r.id==='guardian_greaves');
+ assert.equal(greaves.matched,1);assert.equal(greaves.steps,5);
+ s.board[0]='boots';assert(!G.ranked(s).some(t=>t.r.id==='guardian_greaves'));
+});
+test('推荐先按匹配件数，再按全树合成步数，追踪不覆盖前两项，同名只展示最佳分支',()=>{
+ const s=opened();s.shop=['magic_stick','branches','boots','robe','ring_of_regen','sobi_mask'];
+ s.board[0]='arcane_boots';s.pinned='ring_of_basilius:0';
+ const rows=G.ranked(s),ids=rows.map(t=>t.r.id);
+ assert(ids.indexOf('magic_wand')<ids.indexOf('guardian_greaves'));
+ assert(ids.indexOf('guardian_greaves')<ids.indexOf('ring_of_basilius'));
+ assert.deepEqual(rows.filter(t=>t.r.id==='power_treads').map(t=>t.r.key),['power_treads:2']);
+ assert.equal(rows.find(t=>t.r.id==='power_treads').matched,2);
+ assert.equal(rows.find(t=>t.r.id==='guardian_greaves').steps,5);
+ s.shop.fill('robe');s.board.fill(null);s.pinned=null;
+ assert.equal(G.ranked(s).find(t=>t.r.id==='power_treads').matched,1);
+});
+test('全部配方的单件入口、同名变体、匹配数量与合成步数均按实际材料展开，不影响对局',()=>{
+ const steps=r=>1+r.inputs.flatMap(id=>D.byOutput[id]?.slice(0,1)||[]).reduce((n,part)=>n+steps(part),0);
+ for(const id of G.stock){
+   const s=opened();s.shop.fill(id);
+   const prior=structuredClone(s),list=G.ranked(s);
+   assert.deepEqual(new Set(list.map(t=>t.r.id)),new Set(D.uses[id].map(r=>r.id)),id);
+   assert.equal(new Set(list.map(t=>t.r.id)).size,list.length);
+   for(const [i,t] of list.entries()){
+     const n=t.r.inputs.filter(v=>v===id).length;
+     assert(n>=1);assert.equal(t.matched,n);assert.equal(t.steps,steps(t.r));
+     if(i)assert(list[i-1].matched>t.matched || list[i-1].matched===t.matched && list[i-1].steps>=t.steps);
+   }
+   assert.deepEqual(s,prior);
+ }
 });
 test('背包出售覆盖全部 12 格同名成品组合，不波及仓库和购入物品',()=>{
  for(const mode of modes)for(const self of G.SLOTS)for(const bought of G.SLOTS){

@@ -213,17 +213,22 @@
     return {r,parts,field,held,shop,missing,need,all:field+held===parts.length,
       ready:field===parts.length && s.gold>=r.fee, inShop:missing===0 && shop>0, tracked:r.key===s.pinned};
   }
+  // 完整合成树中，每次合成算一步。相同的中间件需要几份就算几次，卷轴不另计。
+  function synthesisSteps(r) {
+    return r.inputs.reduce((n,id)=>n+(items[id].crafted?synthesisSteps(byOutput[id][0]):0),1);
+  }
+  const stepsByKey=new Map(recipes.map(r=>[r.key,synthesisSteps(r)]));
   function ranked(s) {
-    const path=s.pinned ? plan(s,lookup[s.pinned]).tasks : null;
     const list=recipes.map(r=>{
-      const t=status(s,r), n=r.inputs.length;
-      t.step=!!path?.has(r.key) && !t.tracked;
-      t.weight=(r.single?(t.all?-950:-846):0)+(t.tracked?6000:t.step?1550:0)+(t.ready?2000:t.all?1500:t.inShop?900:0)+
-        ((t.field*1.1+t.held)*370 + t.shop*146)/n + (t.need<=s.gold?30:0) + t.field*2 +(r.id==="power_treads"?1:0) +
-        (r.fee===0?3:0) - (r.inputs.some(x=>items[x].crafted) && !t.field && !t.held?70:0);
+      const t=status(s,r);
+      t.matched=t.field+t.held+t.shop;
+      t.steps=stepsByKey.get(r.key);
       return t;
-    // 先按实有副本筛选，再合并同名配方，避免缺料的变体挤掉可用变体。
-    }).filter(t=>t.missing===0).sort((a,b)=>b.weight-a.weight);
+    }).filter(t=>t.matched>0);
+    // 只按直接材料的实际份数匹配。前两项相同才优先自有材料、缺件少和追踪的配方。
+    list.sort((a,b)=>b.matched-a.matched || b.steps-a.steps || a.shop-b.shop ||
+      a.missing-b.missing || Number(b.tracked)-Number(a.tracked));
+    // 同一成品只展示匹配度最高的变体，保留其实际材料和配方编号。
     const unique=new Set();
     return list.filter(t=>!unique.has(t.r.id) && unique.add(t.r.id));
   }

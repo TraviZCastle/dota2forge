@@ -38,7 +38,15 @@ const verified=[],issues=[];
       assert.equal(await find('#scroll-buy').getAttribute('aria-haspopup'),'dialog');
       if(!expert){
         if(!mobile)await snap('falcon-board');
-        await act('expandGuide');assert.equal(await find('.guide-grid .rec').count(),3);assert.equal(await find('.guide-grid .missing,.guide-grid .part em').count(),0);
+        const rows=ForgeGame.ranked(before),keys=zone=>find(zone+' .item-line').evaluateAll(nodes=>nodes.map(n=>n.dataset.recipe));
+        assert.deepEqual(await keys('#recommendations'),rows.slice(0,5).map(t=>t.r.key));
+        assert.equal(await find('#recommendations .rec').count(),5);
+        await act('expandGuide');
+        assert.deepEqual(await keys('.guide-grid'),rows.map(t=>t.r.key));
+        assert.equal(await find('.guide-grid .part.missing').count(),rows.reduce((n,t)=>n+t.missing,0));
+        assert.equal(await find('.guide-grid .part em,.guide-grid .scroll-art').count(),0);
+        await click('[data-action=guideFilter][data-filter=shop]');
+        assert.deepEqual(await keys('.guide-grid'),rows.filter(t=>t.inShop).map(t=>t.r.key));
         await click('[data-action=guideFilter][data-filter=ready]');assert.equal(await find('.guide-grid .rec').count(),2);
         await click('.guide-grid [data-recipe="falcon_blade:0"]');
         assert.match(await find('#modal').innerText(),/使用追踪材料/);
@@ -46,7 +54,7 @@ const verified=[],issues=[];
         assert.equal(await find('.guide-grid .rec').count(),2);
         if(mobile){
           await snap('mobile-falcon-expanded');
-          assert.match(await find('.guide-grid .rec').last().innerText(),/将使用追踪材料/);
+          assert.match(await find('.guide-grid .rec:has([data-recipe="falcon_blade:0"])').innerText(),/将使用追踪材料/);
           await click('.guide-grid [data-action=scroll][data-key="falcon_blade:0"]');
         }else await key('Escape');
         await find('#modal').waitFor({state:'hidden'});

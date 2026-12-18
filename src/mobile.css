@@ -1,6 +1,10 @@
 @media(pointer:coarse){
   .tool,.text-button,.auto-switch{touch-action:manipulation}
 }
+/* 五条推荐与左边的棋盘并排时，给底部的卷轴和出售操作留出空间。 */
+@media(min-width:951px) and (min-height:593px){
+ #recommendations:has(>.rec:nth-child(5)) .rec{padding-block:.51rem;gap:.35rem}
+}
 @media(min-width:951px) and (max-height:664px){
   :root{font-size:clamp(12px,1.965svh,13px)}
   .top{height:4.78rem}
@@ -159,7 +163,7 @@
  .detail-title .art{width:6rem;height:4.35rem}
  .detail-title h3{font-size:1.23rem}
  .part-line{gap:.4rem;font-size:.82rem}
- .part-line>.ic,.part-line .art{width:2.1rem;height:1.63rem}
+ .part-line .art{width:2.1rem;height:1.63rem}
  .part-line .mini-action{min-height:2.2rem}
  .pair{font-size:.82rem;gap:.42rem}
  .end-stats{padding:.71rem .7rem;gap:.54rem 1.02rem}
@@ -258,7 +262,7 @@
  .underbar{min-height:2.3rem}
 }
 @media(min-width:620px) and (max-height:551px){
- :root:has(body.in-game){font-size:clamp(11px,min(1.52vw,3.12svh),14px);--gap:.46rem;--pad:.72rem;--item-gap:.46rem}
+ :root:has(body.in-game){font-size:clamp(10px,min(1.52vw,3.12svh),14px);--gap:.46rem;--pad:.72rem;--item-gap:.46rem}
  #game{--tile-h:clamp(3.1rem,calc((100svh - 22.5rem - env(safe-area-inset-bottom)) / 3),5.43rem)}
  #game .top{height:3.42rem}
  #game .seal{height:2.58rem;width:2.58rem}
@@ -279,6 +283,10 @@
  .slot-name{font-size:.85rem;line-height:1.17;padding-bottom:.11rem}
  .guide-head{padding-block:.38rem}
  .rec{gap:.32rem;padding-block:.21rem}
+ #recommendations:has(>.rec:nth-child(5)) .rec{gap:.16rem;padding-block:.13rem}
+ #recommendations:has(>.rec:nth-child(5)) .item-line>.art{width:2.56rem}
+ #recommendations:has(>.rec:nth-child(5)) .form-parts{min-height:1.63rem}
+ #recommendations:has(>.rec:nth-child(5)) .part{width:2.25rem}
  .recipe-desc{display:none}
  .item-line{gap:.65rem}
  .item-line>.art{width:2.8rem}
