@@ -1,126 +1,91 @@
-// 固定种子，独立按价格逐项扣权重，核对正式游戏的抽取、保底和专用补货路径。
+// 按独立的上下限、抽样区间及权重检查每次进货，不依赖网页显示的概率。
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {writeFileSync,mkdirSync} from 'node:fs';
 import '../src/items.js';
 import '../src/engine.js';
-const G=ForgeGame,D=ForgeDB,N=100000;
+const G=ForgeGame,D=ForgeDB;
 assert.deepEqual(G.RULES.stock,{random:80,missing:15,tracked:5});
-const bounds=[0,1000,3000,6000,10000,15000],prices=[0,500,1000,1500,2000,2500];
-const biases=[300,500,850,1200,1650,2300],targets=[0,0,0,1,1,2];
-const inputs=[...new Set(D.recipes.flatMap(r=>r.inputs))];
-const goods=[...D.materials,...inputs.filter(id=>D.items[id].crafted)].sort((a,b)=>G.cost(a)-G.cost(b));
-assert.deepEqual(new Set(goods),new Set(inputs));
-assert.deepEqual(G.stock,goods);
-const band=id=>prices.findLastIndex(min=>min<=G.cost(id));
-const groups=prices.map((_,i)=>goods.filter(id=>band(id)===i));
-assert.deepEqual(groups.map(group=>group.length),[28,15,14,10,12,24]);
+const ids=[...new Set(D.recipes.flatMap(r=>r.inputs))];
+const stock=[...D.materials,...ids.filter(id=>D.items[id].crafted)].sort((a,b)=>G.cost(a)-G.cost(b));
+assert.deepEqual(stock,G.stock);assert.deepEqual(new Set(ids),new Set(stock));
+const band=id=>G.cost(id)<500?0:G.cost(id)<1000?1:G.cost(id)<2000?2:3;
+const groups=[0,1,2,3].map(i=>stock.filter(id=>band(id)===i));
+assert.deepEqual(groups.map(g=>g.length),[28,15,24,36]);
+const pools=groups.map(g=>g.map(id=>({id,weight:Math.round(1e8/(300+G.cost(id)))})));
+const totals=pools.map(items=>items.reduce((n,i)=>n+i.weight,0));
+const percent=(n,total)=>+(100*n/total).toFixed(3);
 function next(x){x^=x<<13;x^=x>>>17;x^=x<<5;return x>>>0}
-const seedFor=i=>1+(Math.imul(i,0x9e3779b1)>>>0)%2147483646;
-const percent=(n,d=N)=>Number((n*100/d).toFixed(3));
-function pool(t,highOnly=false,gold=Infinity){
-  const list=goods.filter(id=>band(id)<=t&&(!highOnly||(G.cost(id)>=1000&&G.cost(id)<gold)));
-  const weights=list.map(id=>Math.round(1e8/(biases[t]+G.cost(id))));
-  const total=weights.reduce((sum,w)=>sum+w,0);
-  return {list,weights,total,pick(x){
-    let n=x/2**32*total;
-    for(let j=0;j<list.length;j++)if((n-=weights[j])<0)return list[j];
-    assert.fail('权重区间不完整');
-  }};
+function expected(k){
+ return [90,10,0,0].map((p,i)=>p+([50,25,15,10][i]-p)*k/10);
 }
-const all=bounds.map((_,i)=>pool(i)),high=bounds.map((_,i)=>pool(i,true,2900));
-const tests=[];
-for(const difficulty of ['guide','expert'])for(const mode of ['rush','calm']){
- const tracked=difficulty==='guide',count={random:0,missing:0,tracked:0},opening=new Map(),first=new Map();
- for(let i=1;i<=N;i++){
-   const seed=seedFor(i);
-   const s=G.start({difficulty,mode,seed});let x=seed;
+function pick(k,x,y){
+ const odds=expected(k),ticket=x/2**32*100;
+ const group=ticket<odds[0]?0:ticket<odds[0]+odds[1]?1:ticket<100-odds[3]?2:3;
+ let n=y/2**32*totals[group];
+ for(const p of pools[group])if((n-=p.weight)<0)return p.id;
+ assert.fail('权重不完整');
+}
+const tiers=[],tests=[];
+assert.equal(G.tiers.length,11);
+for(let k=0;k<=10;k++){
+ const score=k*10000,target=expected(k),r=G.tierFor(score);
+ assert.deepEqual(r.odds,target);assert.equal(r.score,score);
+ assert.equal(G.tierFor(score+9999),r);
+ assert.equal(G.nextTier(score)?.score,k===10?undefined:score+10000);
+ if(k)assert.equal(G.tierFor(score-1).score,score-10000);
+ const seen=new Set(),counts=[0,0,0,0],rolls=50000,s=G.start({seed:0x31fc5411+k});
+ let sum=0,intermediate=0,noneHigh=0;
+ for(let j=0;j<rolls;j++){
+   s.score=score+(j%10000);s.gold=j%2?5100:620;
+   let x=s.rng;assert(G.act(s,{kind:'refresh'}).ok);
+   if(s.shop.every(id=>G.cost(id)<1000))noneHigh++;
    for(const id of s.shop){
-     x=next(next(x));assert.equal(id,all[0].pick(x));
-     assert(G.cost(id)<500);opening.set(id,(opening.get(id)||0)+1);
-   }
-   const step=Math.floor((i-1)/2)%6,lo=bounds[step],hi=bounds[step+1]??25001;
-   s.score=Math.floor((i-1)/12)%2?lo:hi-1;
-   // 只有魔棒缺两根树枝，追踪的恢复头巾只缺回复戒指，两个分支可明确区分。
-   if(tracked)s.pinned='headdress:0';
-   const single=i%2===0;
-   if(single){
-     s.shop=['magic_stick','robe','mantle','fluffy_hat','wind_lace','robe'];
-     assert(G.act(s,{kind:'buy',index:0,zone:i%4?'stash':'forge'}).ok);
-   }else{
-     s.board[i%4===1?0:6]='magic_stick';
-     assert(G.act(s,{kind:'refresh'}).ok);
-   }
-   let branches=0,rings=0,affordable=0;
-   for(let j=0;j<(single?1:6);j++){
-     x=next(x);const u=x/2**32;x=next(x);
-     const path=u>=.80&&u<.95&&branches<2?'missing':u>=.95&&tracked&&!rings?'tracked':'random';
-     const fill=!single&&targets[step]-affordable>=6-j;
-     const target=path==='missing'?'branches':path==='tracked'?'ring_of_regen':(fill?high:all)[step].pick(x);
-     assert.equal(s.shop[j],target);
-     assert(G.unlockScore(target)<=s.score);
-     if(j===0){count[path]++;first.set(target,(first.get(target)||0)+1)}
-     if(target==='branches')branches++;
-     if(target==='ring_of_regen')rings++;
-     if(G.cost(target)>=1000&&G.cost(target)<s.gold)affordable++;
+     const a=next(x);x=next(a);
+     assert.equal(id,pick(k,a,x));
+     assert(G.unlockScore(id)<=s.score);
+     seen.add(id);sum+=G.cost(id);counts[band(id)]++;if(D.items[id].crafted)intermediate++;
    }
    assert.equal(s.rng,x);
  }
- assert(Math.abs(percent(count.random)-(tracked?80:85))<.55);
- assert(Math.abs(percent(count.missing)-15)<.55);
- assert(Math.abs(percent(count.tracked)-(tracked?5:0))<.4);
- assert.equal(opening.size,28);
- all[0].list.forEach((id,i)=>{
-   const expected=N*6*all[0].weights[i]/all[0].total;
-   assert(Math.abs(opening.get(id)-expected)<expected*.05);
- });
- const row={difficulty,mode,draws:N,initialCount:opening.size,initialMaxPrice:Math.max(...[...opening.keys()].map(G.cost)),
-   branchPercent:Object.fromEntries(Object.entries(count).map(([k,n])=>[k,percent(n)])),
-   itemPercent:{branches:percent(first.get('branches')),ring_of_regen:percent(first.get('ring_of_regen'))}};
- console.log(difficulty,mode,row.branchPercent);tests.push(row);
+ const slots=rolls*6,observed=counts.map(v=>percent(v,slots));
+ assert.equal(seen.size,k===0?43:103);assert.equal(seen.size,r.offers.length);assert(noneHigh>0);
+ for(let j=0;j<4;j++)if(!target[j])assert.equal(counts[j],0);else assert(Math.abs(observed[j]-target[j])<.44,JSON.stringify({score,target,observed}));
+ tiers.push({score,target,observed,unlocked:seen.size,mean:Math.round(sum/slots),intermediate:percent(intermediate,slots),rolls,noneHigh});
+ console.log(score+' 分',observed.join(' / ')+'%');
 }
-// 独立统计：空盘、无追踪、每次刷新后恢复固定余额，避免把定向补货当作普通随机结果。
-function sampleTier(step,gold,rolls){
- const s=G.start({seed:seedFor(42),mode:'calm'});s.score=bounds[step];
- const seen=new Set(),byBand=Array(step+1).fill(0),slots=rolls*6;
- const canFill=gold>1000?targets[step]:0,limited=pool(step,true,gold);
- let low=0,products=0,sum=0,noHigh=0,minimum=6,beyond=0;
- for(let i=0;i<rolls;i++){
-   s.gold=gold+100;
-   let x=s.rng;
-   assert(G.act(s,{kind:'refresh'}).ok);assert.equal(s.gold,gold);
-   let affordable=0;
-   for(const [j,id] of s.shop.entries()){
-     x=next(next(x));
-     const fill=canFill-affordable>=6-j;
-     assert.equal(id,(fill?limited:all[step]).pick(x));
-     const p=G.cost(id);
-     if(p>=1000&&p<gold)affordable++;
-     if(p>=gold)beyond++;
-     if(p<250)low++;
-     if(D.items[id].crafted)products++;
-     sum+=p;byBand[band(id)]++;seen.add(id);
+assert.deepEqual(G.tierFor(1e9).odds,[50,25,15,10]);
+for(const difficulty of ['guide','expert']){
+ const tracked=difficulty==='guide',draws=110000,drawn=[0,0,0],hits=[0,0],initial=[0,0,0,0];
+ for(let i=0;i<draws;i++){
+   const k=i%11,seed=1+(Math.imul(i+1,0x9e3779b1)>>>0)%2147483646;
+   const s=G.start({difficulty,seed});let x=seed;
+   for(const id of s.shop){
+     const a=next(x);x=next(a);assert.equal(id,pick(0,a,x));initial[band(id)]++;
    }
-   assert(affordable>=canFill);assert.equal(s.rng,x);
-   minimum=Math.min(minimum,affordable);
-   if(!s.shop.some(id=>G.cost(id)>=1000))noHigh++;
+   s.score=k*10000;s.shop.fill('robe');s.shop[0]='magic_stick';
+   if(tracked)s.pinned='headdress:0';
+   // 持有魔棒时缺两根铁树枝干，追踪恢复头巾时缺回复戒指。两者均在低价区。
+   if(i%2===0)assert(G.act(s,{kind:'buy',index:0,zone:i%4?'stash':'forge'}).ok);
+   else{s.board[i%4===1?0:6]='magic_stick';assert(G.act(s,{kind:'refresh'}).ok)}
+   let branches=0,rings=0;
+   for(let j=0;j<(i%2===0?1:6);j++){
+     const a=next(x);x=next(a);
+     const fallback=pick(k,a,x),u=Math.floor(a/2**32*20000)%100;
+     const route=u<80?0:u<95?1:2;drawn[route]++;
+     let want=fallback;
+     if(band(fallback)===0&&route===1&&branches<2){want='branches';hits[0]++}
+     if(band(fallback)===0&&route===2&&tracked&&!rings){want='ring_of_regen';hits[1]++}
+     assert.equal(s.shop[j],want);
+     if(want==='branches')branches++;if(want==='ring_of_regen')rings++;
+   }
+   assert.equal(s.rng,x);
  }
- assert.equal(seen.size,all[step].list.length);
- const stat={score:s.score,gold,rolls,unlocked:seen.size,observed:byBand.map(n=>percent(n,slots)),mean:Math.round(sum/slots),
-   under250:percent(low,slots),under500:percent(byBand[0],slots),overOrEqual1000:percent(byBand.slice(2).reduce((a,b)=>a+b,0),slots),
-   intermediate:percent(products,slots),atOrAboveBudget:percent(beyond,slots),minimumAffordableHigh:minimum,withoutHigh:noHigh};
- console.log(s.score+' 分，'+gold+' 金，<250 / <500 / ≥1000 / 成品 (%)',stat.under250,stat.under500,stat.overOrEqual1000,stat.intermediate,'均价',stat.mean);
- return stat;
+ const shares=drawn.map(n=>percent(n,drawn.reduce((a,b)=>a+b)));
+ shares.forEach((p,i)=>assert(Math.abs(p-[80,15,5][i])<.4));
+ assert(hits[0]>0);assert.equal(hits[1]>0,tracked);assert.deepEqual(initial.slice(2),[0,0]);
+ assert(Math.abs(percent(initial[0],draws*6)-90)<.3);
+ tests.push({difficulty,draws,shares,hits,initial});console.log(difficulty,shares,hits);
 }
-const tiers=bounds.map((_,i)=>sampleTier(i,5000,50000));
-assert(tiers[0].under250>50&&tiers[0].under500===100);
-assert(tiers[5].under500>25&&tiers[5].under500<40&&tiers[5].overOrEqual1000>45);
-for(let i=1;i<tiers.length;i++){
- assert(tiers[i].mean>tiers[i-1].mean);
- assert(tiers[i].under500<tiers[i-1].under500);
-}
-const budgets=[150,999,1000,1001,1250,2500].map(gold=>sampleTier(5,gold,10000));
-assert(budgets.slice(0,3).every(t=>t.withoutHigh>0));
-assert(budgets.slice(3).every(t=>t.minimumAffordableHigh>=2));
-const report={source:'四种组合各 10 万次，单格补货和整店刷新各半，每轮核对开局和补货的每一格。',
- setup:'持有魔棒，指引模式追踪恢复头巾。按第一个补货位统计分流。各价位占比另按空盘、无追踪、刷新后余 5000 金，每阶段 5 万次整店刷新计算。',tests,tiers,budgets,issues:[]};
+const report={source:'11 档分别整店刷新 5 万次，交替使用 5,100 金和 620 金。两种难度再各测 11 万次单格补货与整店刷新，逐格核对定向分支不会跨价位。',tiers,tests,issues:[]};
+mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
 writeFileSync(new URL('../qa/distribution-report.json',import.meta.url),JSON.stringify(report,null,2)+'\n');

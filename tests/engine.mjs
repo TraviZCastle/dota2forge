@@ -4,7 +4,7 @@ import '../src/items.js';
 import '../src/engine.js';
 import '../src/icon-pack.js';
 const G=ForgeGame,DB=ForgeDB;
-const {start,act,tick}=G;
+const {start,act}=G;
 const buy=(s,index,extra={})=>act(s,{kind:'buy',index,...extra});
 // 单元用例固定货架内容，仍只通过合法卡位购买。概率与真实种子另有独立回归。
 const offer=(s,id,extra={})=>{
@@ -46,13 +46,13 @@ test('购买动力鞋材料，保留余款和积分',()=>{
 });
 test('仓库隔离、自动填补、手动换位、调入材料后完成合成',()=>{
   const s=start();
-  s.score=1000;
+  s.score=4000;
   for(const id of ['boots','blades_of_attack','chainmail'])offer(s,id,{zone:'stash'});
-  assert.equal(s.score,1000);assert.equal(G.count(s),3);
+  assert.equal(s.score,4000);assert.equal(G.count(s),3);
   assert.equal(act(s,{kind:'forge',key:'phase_boots:0'}).ok,false);
   place(s,...Array(6).fill('branches'));
   assert.ok(act(s,{kind:'forge',key:'phase_boots:0',stage:true}).ok);
-  assert.equal(s.board[6],'phase_boots');assert.equal(s.score,2450);assert.equal(s.board.filter(id=>id==='branches').length,6);
+  assert.equal(s.board[6],'phase_boots');assert.equal(s.score,5450);assert.equal(s.board.filter(id=>id==='branches').length,6);
   const z=start();place(z,...Array(6).fill('boots'));
   offer(z,'blades_of_attack');assert.equal(z.board[0],'blades_of_attack');
   act(z,{kind:'move',from:0,to:6});assert.equal(z.board[6],'blades_of_attack');assert.equal(z.board[0],'boots');
@@ -83,17 +83,27 @@ test('连续升级，每级单独得分，出售不重复加分',()=>{
   assert.equal(s.board[6],'sange_and_yasha');assert.equal(s.score,6000);assert.equal(s.bonus,900);assert.equal(s.gold,7350);
   act(s,{kind:'sell',slot:6});assert.equal(s.score,6000);assert.equal(s.gold,11350);
 });
-test('倒计时不在首购前启动，无计时模式永不强制购买，缺款可出售或结算',()=>{
-  const s=start();tick(s,100);assert.equal(s.bought,0);assert.equal(s.remaining,15);
-  offer(s,'gloves');s.shop[0]='gauntlets';tick(s,14.75);assert.equal(s.falls,0);tick(s,0.25);assert.equal(s.falls,1);assert.equal(s.board[7],'gauntlets');
-  const t=start({mode:'calm'});offer(t,'gloves');tick(t,5000);assert.equal(t.bought,1);
-  const q=start();offer(q,'gloves');q.gold=10;tick(q,15);assert.equal(q.over,null);assert.equal(q.falls,0);
+test('两种难度只接受点击或快捷键触发的购买，拒绝旧版自动购买操作',()=>{
+  for(const difficulty of ['guide','expert']){
+    const s=start({difficulty,seed:174,mode:'rush'});s.tape=[];
+    assert.equal(s.mode,'calm');assert.equal(G.tick,undefined);assert.equal(G.period,undefined);
+    for(const k of ['remaining','falls','elapsed'])assert(!(k in s));
+    buy(s,0);const prior=structuredClone(s);
+    assert(!act(s,{kind:'fall'}).ok);assert.deepEqual(s,prior);assert.equal(G.decode([12]),null);
+  }
   const p=start();p.gold=100;act(p,{kind:'refresh'});assert.equal(p.over,'money');
 });
 test('图标匹配，中文、英文、内部名、像素前缀与缩略图后缀',()=>{
   for(const x of Object.values(DB.items))for(const file of [x.name+'.png',x.en.replaceAll(' ','_')+'_icon.png','item_'+x.id+'.png','128px-'+x.en+'_item_icon.png',x.id+'_lg.png',x.id+'_png.png'])assert.equal(ForgeArt.identify(file),x.id,file);
   assert.equal(ForgeArt.identify('recipe_bracer.png'),null);
   assert.equal(ForgeArt.identify('strange.png'),null);
+});
+test('两枚段位徽章支持按原文件名和模式名导入，与装备列表分开',()=>{
+  for(const file of ['SeasonalRank3-1.png','中军模式.png','中军.webp','rank_guide.png'])assert.equal(ForgeArt.identify(file),'rank_guide');
+  for(const file of ['SeasonalRankTop0.png','冠绝一世.png','冠绝模式.webp','rank_expert.png'])assert.equal(ForgeArt.identify(file),'rank_expert');
+  const png='data:image/png;base64,iVBORw0KGgo=';
+  assert.deepEqual(Object.keys(ForgeArt.safePack({rank_guide:png,rank_expert:png,rank_bad:png,constructor:png})),['rank_guide','rank_expert']);
+  for(const id of Object.values(ForgeArt.rankIds)){assert(!DB.items[id]);assert(!G.stock.includes(id))}
 });
 test('种子一致时可复盘，随机操作后满足会计恒等式',()=>{
   const random=(()=>{let x=387;return ()=>((x=Math.imul(1664525,x)+1013904223>>>0)/4294967296)})();
@@ -109,8 +119,7 @@ test('种子一致时可复盘，随机操作后满足会计恒等式',()=>{
       else if(n<.5)a={kind:'pin',key:DB.recipes[Math.floor(random()*DB.recipes.length)].key};
       else if(n<.55)a={kind:'auto',value:!s.auto};
       else if(n<.64)a={kind:'scroll'};
-      const dt=random()*5;
-      for(const z of [s,t]){act(z,a);tick(z,dt)}
+      for(const z of [s,t])act(z,a);
       assert.ok(G.valid(s),JSON.stringify(s));
       assert.equal(s.gold+G.cashable(s),t.gold+G.cashable(t));
       assert.deepEqual(s.board,t.board);assert.deepEqual(s.shop,t.shop);
@@ -127,14 +136,14 @@ test('商店提供 60 件基础物品和 43 件可进阶成品，排除中立物
   assert.ok(DB.lookup['helm_of_the_dominator:0']);assert.equal(G.unlockScore('sange'),10000);
   for(const id of G.stock) {
     const z=start({mode:'calm'});z.gold=10000;
-    z.score=15000;
+    z.score=22000;
     assert.equal(act(z,{kind:'order',id}).ok,false);
     assert.ok(offer(z,id).ok,id);
     assert.equal(z.gold,10000-G.cost(id));
     assert.equal(z.board[6],id);
-    assert.equal(z.score,15000);assert.equal(z.bonus,0);assert.equal(z.made,0);assert.deepEqual(z.collection,{});
+    assert.equal(z.score,22000);assert.equal(z.bonus,0);assert.equal(z.made,0);assert.deepEqual(z.collection,{});
     assert(act(z,{kind:'sell',slot:6}).ok);
-    assert.equal(z.gold,10000-G.cost(id)+G.resale(id));
+    assert.equal(z.gold,10000-G.cost(id)+Math.round(G.cost(id)/2));
   }
   const legacy=Object.keys(DB.items).filter(id=>!DB.items[id].crafted&&!DB.uses[id].length);
   assert.equal(legacy.length,14);assert.ok(DB.base.includes('blood_grenade'));
@@ -142,7 +151,7 @@ test('商店提供 60 件基础物品和 43 件可进阶成品，排除中立物
   for(const id of [...DB.outputs,...legacy,'recipe','recipe_bracer','aegis','cheese','ward_dispenser','tango_single','madstone','book_of_the_dead'])assert.equal(act(s,{kind:'order',id}).ok,false);
   assert.equal(s.gold,3000);
   for(const id of [...DB.outputs.filter(id=>!DB.uses[id].length),...legacy,'recipe','aegis']){
-    const z=start();z.score=15000;z.gold=10000;assert.equal(offer(z,id).ok,false);
+    const z=start();z.score=22000;z.gold=10000;assert.equal(offer(z,id).ok,false);
   }
   for(let i=0;i<100;i++) {
     const z=start({seed:i});
@@ -153,13 +162,12 @@ test('商店提供 60 件基础物品和 43 件可进阶成品，排除中立物
     }
   }
 });
-test('限时模式买不起整排时不再从清单兜底，出售后恢复购买',()=>{
-  const s=start({seed:9});s.gold=80;s.started=true;s.shop.fill('gloves');s.board[6]='bracer';
-  assert.equal(G.incoming(s),null);
-  tick(s,30);assert.equal(s.gold,80);assert.equal(s.falls,0);assert.equal(s.over,null);
+test('买不起整排时不从清单兜底，出售后可以手动购买',()=>{
+  const s=start({seed:9});s.gold=80;s.started=true;s.shop.fill('gloves');s.board[6]='bracer';s.forged[6]=true;
+  assert(!buy(s,0).ok);assert.equal(s.gold,80);assert.equal(s.over,null);
   assert.equal(act(s,{kind:'fall'}).ok,false);
   act(s,{kind:'sell',slot:6});assert.equal(s.gold,585);
-  tick(s,15);assert.equal(s.gold,135);assert.equal(s.board[6],'gloves');
+  assert(buy(s,0).ok);assert.equal(s.gold,135);assert.equal(s.board[6],'gloves');
 });
 test('119 条配方正序与逆序均能从商店材料合成，付费配方只在点击购买卷轴时扣款',()=>{
   const make=(s,r,reverse=false)=>{
@@ -176,7 +184,7 @@ test('119 条配方正序与逆序均能从商店材料合成，付费配方只�
     }
   };
   for(const r of DB.recipes)for(const reverse of [false,true]){
-    const s=start({mode:'calm'});s.gold=15000;s.score=15000;
+    const s=start({mode:'calm'});s.gold=15000;s.score=22000;
     act(s,{kind:'pin',key:r.key});make(s,r,reverse);
     assert.deepEqual(s.board.filter(Boolean),[r.id],r.key);
     assert.equal(s.spent+s.fees,r.price);
@@ -187,7 +195,7 @@ test('119 条配方正序与逆序均能从商店材料合成，付费配方只�
   }
 });
 test('追踪配方锁住共用材料，仍可合成不相关的装备',()=>{
-  const s=start();s.gold=13000;s.score=15000;
+  const s=start();s.gold=13000;s.score=22000;
   act(s,{kind:'pin',key:'soul_booster:0'});
   for(const id of ['energy_booster','vitality_booster','circlet','gauntlets'])offer(s,id);
   assert.deepEqual(G.scrollOptions(s).map(t=>[t.r.id,t.shared]),[['bracer',false],['aeon_disk',true]]);
@@ -241,9 +249,9 @@ test('多份卷轴优先可买和追踪目标，可明确选择另一件，不�
   assert.equal(G.scrollOptions(b)[0].r.id,'hand_of_midas');
   assert.ok(act(b,{kind:'scroll',key:'hand_of_midas:0'}).ok);assert.ok(b.board.includes('boots'));
 });
-test('限时、刷新、出售与调位都不会自动购买卷轴，十二格满时不会擅自付费救场',()=>{
+test('刷新、出售与调位都不会自动购买卷轴，十二格满时不会擅自付费救场',()=>{
   const s=start();place(s,'gauntlets','circlet');s.started=true;
-  act(s,{kind:'refresh'});tick(s,15);act(s,{kind:'move',from:6,to:9});
+  act(s,{kind:'refresh'});act(s,{kind:'move',from:6,to:9});
   assert.equal(s.fees,0);assert.equal(s.made,0);
   const t=start();t.board.fill('branches');t.board[6]='gauntlets';t.board[8]=null;
   offer(t,'circlet');assert.equal(t.over,'full');assert.equal(t.fees,0);
@@ -264,8 +272,8 @@ test('云端逐步重算的分数与成品包括卖掉的中间件，忽略伪�
   assert.equal(G.replay(opt,[...s.tape,[1,1]]),null);
   for(const bad of [null,{},false,[[]],[[null]],[[4,'guest']],[[0,'0']],[[1,'cheese']],[[1,'rapier']],[[10,'__proto__']],[[11,'constructor']],[[13]]])assert.equal(G.replay(opt,bad),null,JSON.stringify(bad));
 });
-test('高手模式拒绝追踪、强制配方与切换自动合成，仍可购买付费卷轴',()=>{
-  const run={difficulty:'expert',seed:1105,pace:'rush',auto:false};
+test('冠绝模式拒绝追踪、强制配方与切换自动合成，仍可购买付费卷轴',()=>{
+  const run={difficulty:'expert',seed:1105,pace:'calm',auto:false};
   const s=start(run);s.tape=[];assert.ok(s.auto);
   for(const a of [{kind:'pin',key:'bracer:0'},{kind:'forge',key:'power_treads:0'},{kind:'auto',value:false},{kind:'stage',key:'phase_boots:0'}])assert.equal(act(s,a).ok,false);
   assert.equal(s.tape.length,0);
@@ -275,11 +283,12 @@ test('高手模式拒绝追踪、强制配方与切换自动合成，仍可购�
   act(s,{kind:'scroll',key:'headdress:0'});assert.ok(s.board.includes('headdress'));act(s,{kind:'settle'});
   assert.deepEqual(G.replay(run,s.tape),{score:s.score,equipment:s.collection});
 });
-test('限时自动买入、待售和结算可在云端按种子重现',()=>{
+test('手动购买与结算可重放，伪造的旧版计时操作会被拒绝',()=>{
   for(let seed=1;seed<=75;seed++){
-    const run={difficulty:seed%2?'guide':'expert',seed,pace:'rush',auto:true};
-    const s=start(run);s.tape=[];const first=G.due(s);buy(s,first);tick(s,300);
-    if(!s.over){assert.equal(G.due(s),-1);assert.ok(act(s,{kind:'settle'}).ok)}
+    const run={difficulty:seed%2?'guide':'expert',seed,pace:'calm',auto:true};
+    const s=start(run);s.tape=[];buy(s,seed%6);assert.equal(s.bought,1);
+    assert.ok(act(s,{kind:'settle'}).ok);
+    assert.equal(G.replay(run,[s.tape[0],[12],[13]]),null);
     assert.ok(s.over);assert.deepEqual(G.replay(run,s.tape),{score:s.score,equipment:s.collection});
   }
 });

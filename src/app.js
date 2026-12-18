@@ -22,30 +22,36 @@
   function set(k,v) {
     try{localStorage.setItem(key+k,JSON.stringify(v));return true}catch{return false}
   }
-  let prefs={sound:true,mode:'rush',auto:true,...get('prefs',{})};
-  let player=null,playing=false,cloudBusy=false,difficulty='guide',pace='rush';
+  const settings=get('prefs',{});
+  let prefs={sound:settings.sound!==false,auto:settings.auto!==false};
+  let player=null,playing=false,cloudBusy=false,difficulty='guide',saveSlot='calm';
   let best={},s=G.start(),memoryOK=true,previousBest=0;
   const guided=()=>s.difficulty!=='expert';
-  const levelName=level=>level==='expert'?'高手模式':'指引模式';
-  let art={...artBuiltIn}, localArt={},importMessage='',editId=null,updating=false,previousArt=null;
+  const levelName=level=>level==='expert'?'冠绝模式':'中军模式';
+  let art=artBuiltIn, localArt={},importMessage='',editId=null,updating=false,previousArt=null;
   let selected=null,drag=null,recipePress=null,mutedClick=false,toastTimer=0,tipTimer=0,focusedTip=null;
-  let stack=[],page=null,lastFrame=performance.now(),savedSecond=-1;
-  let audio=null,screenTime='',timerSecond=-1,blink=null;
+  let stack=[],page=null,audio=null;
   let libraryFilter='all',libraryQuery='',shopSearch='';
-  const contextAllowed=()=>playing&&!cloudBusy&&!modal.open && !s.over && !document.hidden;
   const icon=(key,extra='')=>'<svg aria-hidden="true" class="ic '+extra+'"><use href="#i-'+key+'"></use></svg>';
   const coin='<svg aria-hidden="true" class="coin"><use href="#coin"></use></svg>';
   const price=v=>'<span class="price-tag">'+coin+fmt(v)+'</span>';
   const btn=(a,label,cls='secondary',attrs='')=>'<button type="button" class="'+cls+'" data-action="'+a+'" '+attrs+'>'+label+'</button>';
   const itemName=id=>items[id].name;
   const abbr=id=>({tiara_of_selemene:'赛莉蒙妮冠',aghanims_shard:'魔晶',dagon_2:'达贡 2',dagon_3:'达贡 3',dagon_4:'达贡 4',dagon_5:'达贡 5',armlet:'臂章',berserkers_sabatons:'护足',vladmir:'祭品',cyclone:'风杖',ristuls_devotion:'瑞斯图尔',ultimate_scepter_2:'福佑',ultimate_scepter:'神杖',greater_crit:'大炮'}[id]||itemName(id));
-  const timeString=t=>Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0');
   const seal='<svg class="seal"><use href="#seal-art"></use></svg>';
   const glyphPattern='<svg class="rune-mark" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="38.5"/><circle cx="55" cy="55" r="43.5" stroke-dasharray=".7 3.57" stroke-width="3"/><circle cx="55" cy="55" r="46"/><path d="m55 5 35 15 15 35-15 35-35 15-35-15L5 55l15-35Z M55 5l35 85L5 55l85-35-35 85-35-85 85 35-85 35Z"/><path fill="currentColor" d="m55 5 3 7-3 7-3-7zM5 55l7-3 7 3-7 3Zm50 50-3-7 3-7 3 7Zm50-50-7 3-7-3 7-3z"/></svg>';
   function image(id) {
     const it=items[id], src=art[id];
     return '<span aria-hidden="true" class="art '+(src?'has-image':'rune')+'" style="--ink:'+it.color+'">'+
       (src?'<img draggable="false" src="'+src+'" alt="">':glyphPattern+'<b>'+it.glyph+'</b>')+'</span>';
+  }
+  // 段位图标只用于界面。存档和榜单继续使用原来的难度标识。
+  function setLocalArt(images){
+    localArt=images;art={...artBuiltIn,...localArt};
+    for(const button of $$('#lobby button[data-level]')){
+      const medal=button.querySelector('.rank-medal');
+      medal.src=art[A.rankIds[button.dataset.level]];
+    }
   }
   function save() {
     if(!playing||!player)return;
@@ -54,7 +60,7 @@
       if(!s.over)memoryOK=set('run',s);
       else set('run',null);
     }else{
-      const slot=gameKey(s.difficulty,s.mode);
+      const slot=gameKey(s.difficulty,saveSlot);
       if(s.over){queueResult(s);set(slot,null)}
       else memoryOK=set(slot,s);
     }
@@ -93,7 +99,6 @@
       note(255,0,.048,.15,'triangle',85);note(868,.015,.024,.17);note(652,.043,.013,.23);
     }else if(name==='refresh'){[310,392,467].forEach((f,i)=>note(f,i*.036,.042,.18,'triangle'))}
     else if(name==='over'){[294,247,196,147].forEach((f,i)=>note(f,i*.16,.065,.79,'triangle'))}
-    else if(name==='warn'){note(495,0,.018,.13)}
     else if(name==='fail'){note(190,0,.036,.18,'triangle',92)}
     else note(356,0,.032,.13,'triangle',250);
   }
@@ -104,23 +109,12 @@
     el('auto').hidden=!guided();
     el('gold').textContent=fmt(s.gold);
     el('score').textContent=fmt(s.score);
-    el('best').textContent=best[s.mode]===undefined&&!s.score&&!previousBest?'—':fmt(Math.max(best[s.mode]||0,previousBest,s.score));
+    el('best').textContent=best[s.difficulty]===undefined&&!s.score&&!previousBest?'—':fmt(Math.max(best[s.difficulty]||0,previousBest,s.score));
     for(const k of ['gold','score','best']){const node=el(k),len=node.textContent.length;node.classList.toggle('big-value',len>6);node.classList.toggle('long-value',len>9)}
     put('sound',icon(prefs.sound?'sound':'mute'));
     el('sound').setAttribute('aria-pressed',String(prefs.sound));
     el('sound').title=prefs.sound?'关闭音效（M）':'开启音效（M）';
 
-  }
-  function refreshWatch() {
-    const rush=s.mode==='rush',sec=Math.ceil(s.remaining),waiting=rush && G.due(s)<0;
-    const time=waiting?'—':rush?String(sec):'∞';
-    if(screenTime!==time) {
-      el('time').textContent=time;screenTime=time;
-      if(s.started && !s.over && rush && !waiting && sec<=3 && sec>0 && timerSecond!==sec && contextAllowed())sound('warn');
-      timerSecond=sec;
-      el('watch').classList.toggle('warn',rush&&!waiting&&s.remaining<=3);
-    }
-    el('progress').style.transform='scaleX('+(waiting?0:rush?Math.max(0,s.remaining/G.period(s)):1)+')';
   }
   function endWarning(action,reason){
     const outcome={full:'占满十二格',money:'金币归零',stuck:'会卡死'}[reason];
@@ -136,15 +130,6 @@
     G.act(preview,{kind:'refresh'});
     return endWarning('刷新',preview.over);
   }
-  function renderWatch(warning) {
-    const next=G.incoming(s),rush=s.mode==='rush',id=next?.id;
-    put('clock-label',rush&&id?'秒':'');
-    put('mode',(rush?'限时模式':'悠闲模式')+icon('down'));
-    put('watch-head',rush?'下次入场':'自动进货');
-    put('incoming',rush?(id?image(id)+'<span>'+itemName(id)+'</span>'+price(G.cost(id)):'<span class="alert">暂无可购商品</span>'):'已关闭');
-    put('watch-sub',!rush?'手动选购货架商品':!id?(warning?'进货暂停，刷新会结算':s.gold>=G.RULES.refresh?'进货暂停，可刷新货架':'进货暂停，请出售或合成'):!s.started?'首次购买后开始计时':'每 '+G.period(s)+' 秒自动买入');
-    refreshWatch();
-  }
   const stockNumbers=id=>s.shop.flatMap((x,i)=>x===id?[i+1]:[]);
   function stockState(id){
     const at=stockNumbers(id),unlock=G.unlockScore(id);
@@ -158,10 +143,6 @@
     return goal ? new Set([...G.plan(s,goal).missing,...G.wanted({...s,shop:[]},goal,true)]) : new Set();
   }
   function renderShop(warning) {
-    const next=G.nextTier(s.score),level=G.tierFor(s.score);
-    const progress=next?100*(s.score-level.score)/(next.score-level.score):100;
-    put('stock-level',(next?'下一档 '+fmt(next.score)+' 分':'全价位已解锁')+'<i><b style="width:'+progress+'%"></b></i>');
-    el('stock-level').title=next?'再得 '+fmt(next.score-s.score)+' 分，可刷出 '+fmt(Math.min(...next.pool.map(G.cost)))+' 金起的新商品':G.stock.length+' 种商品均可刷出';
     put('roll',(warning?'<span class="risk-label">刷新<small>即结算</small></span>':icon('refresh')+'刷新')+price(G.RULES.refresh));
     const fee=G.RULES.refresh;
     const roll=el('roll');
@@ -170,12 +151,10 @@
     roll.title=warning||(s.gold<fee?'刷新还差 '+fmt(fee-s.gold)+' 金':'花费 '+fee+' 金刷新全部 6 件商品（R）');
     roll.setAttribute('aria-label','刷新商店，花费 '+fee+' 金，快捷键 R'+(warning?'，'+warning:''));
     const need=trackedGoods();
-    const monitored=G.due(s);
     put('shop',s.shop.map((id,i)=>{
       const it=items[id],tracked=need.has(id);
-      const mark=s.mode==='rush'&&i===monitored;
-      const tags=(tracked?'<span class="tracked-tag">'+icon('pin')+'</span>':'')+(mark?'<span class="incoming-tag">'+icon('enter')+'</span>':it.crafted&&!tracked?'<span class="done-tag">'+icon('star')+'</span>':'');
-      return '<button type="button" class="good '+(it.crafted?'product ':'')+(it.price>s.gold?'too-much ':'')+(it.name.length>5?'long-title ':'')+(tracked?'needed':'')+'" style="--ink:'+it.color+'" data-index="'+i+'" data-id="'+id+'" aria-label="购买'+it.name+(it.crafted?'，可进阶成品':'')+'，'+it.price+' 金，快捷键 '+(i+1)+(mark?'，计时结束自动购买':'')+'">'+
+      const tags=tracked?'<span class="tracked-tag">'+icon('pin')+'</span>':it.crafted?'<span class="done-tag">'+icon('star')+'</span>':'';
+      return '<button type="button" class="good '+(it.crafted?'product ':'')+(it.price>s.gold?'too-much ':'')+(it.name.length>5?'long-title ':'')+(tracked?'needed':'')+'" style="--ink:'+it.color+'" data-index="'+i+'" data-id="'+id+'" aria-label="购买'+it.name+(it.crafted?'，可进阶成品':'')+'，'+it.price+' 金，快捷键 '+(i+1)+'">'+
        '<span class="key">'+(i+1)+'</span>'+tags+image(id)+'<span class="good-name">'+(it.name.length>5?abbr(id):it.name)+'</span><span class="goods-cost">'+coin+fmt(it.price)+'</span></button>';
     }).join(''));
   }
@@ -216,9 +195,11 @@
       put(badge,'<b>'+n+'</b> / '+indices.length);badge.classList.toggle('full',n===indices.length);
       const tiles=indices.map(i=>{
         const id=s.board[i], it=items[id];
-        const cls=(it?'filled':'empty')+(it?.crafted?' product':'')+(i===selected?' selected':selected!==null?' valid-drop':'');
-        return '<button type="button" class="slot '+cls+'" data-slot="'+i+'" aria-pressed="'+(i===selected)+'" aria-label="'+title+'第'+(i%G.RULES.slots+1)+'格，'+(it?it.name:'空')+'" '+(id?'data-id="'+id+'"':'')+'>'+
-          (it?image(id)+'<span class="slot-name">'+abbr(id)+'</span>'+(reserved.has(i)?'<span class="tracked-tag">'+icon('pin')+'</span>':it.crafted?'<span class="done-tag">'+icon('star')+'</span>':''):emptySymbol(zone==='forge'))+'</button>';
+        const made=s.forged[i], origin=it?.crafted?(made?'自己合成':'商店购入'):'';
+        const stamp=origin?'<span class="done-tag'+(made?'':' purchased-tag')+'">'+icon(made?'star':'shop')+'</span>':'';
+        const cls=(it?'filled':'empty')+(made?' product':'')+(i===selected?' selected':selected!==null?' valid-drop':'');
+        return '<button type="button" class="slot '+cls+'" data-slot="'+i+'" aria-pressed="'+(i===selected)+'" aria-label="'+title+'第'+(i%G.RULES.slots+1)+'格，'+(it?it.name+(origin?'，'+origin:''):'空')+'" '+(id?'data-id="'+id+'"':'')+'>'+
+          (it?image(id)+'<span class="slot-name">'+abbr(id)+'</span>'+stamp+(reserved.has(i)?'<span class="tracked-tag">'+icon('pin')+'</span>':''):emptySymbol(zone==='forge'))+'</button>';
       }).join('');
       put(zone,tiles);
     }
@@ -227,27 +208,26 @@
     put('bonus-label',icon('spark')+'合成奖励 '+G.RULES.bonusPercent+'%');
     el('auto').setAttribute('aria-checked',String(s.auto));
     el('auto').title=s.auto?'免卷轴配方自动合成，付费卷轴需主动购买':'免卷轴配方也需手动选择合成';
-    const productValue=s.board.reduce((sum,id)=>sum+(items[id]?.crafted?items[id].price:0),0);
+    const productValue=G.cashable(s,G.backpackProducts(s));
     if(selected!==null && s.board[selected]){
-      const id=s.board[selected],it=items[id],other=G.STASH.includes(selected)?'forge':'stash';
+      const id=s.board[selected],other=G.STASH.includes(selected)?'forge':'stash';
       const canMove=G.free(s,other)!==undefined;
       put('selection','<div class="tray-side">'+btn('deselect',icon('close'),'tool','aria-label="取消选择"')+
-        '<strong>'+abbr(id)+'</strong><span class="sale-tag">'+(it.crafted?'成品原价':'材料半价')+'</span></div>'+
+        '<strong>'+abbr(id)+'</strong></div>'+
         '<div class="tray-side">'+(guided()?btn('inspect',icon('book')+'配方','text-button','data-detail="'+id+'"'):'')+
         btn('transfer',icon('swap')+(canMove?(G.STASH.includes(selected)?'移入背包':'移入仓库'):'点格交换'),'text-button',canMove?'':'disabled')+'</div>');
-      put('tray',btn('sell',icon('coinbag')+'出售 '+price(G.resale(id)),'sell-action','data-sell="1"'));
+      put('tray',btn('sell',icon('coinbag')+'出售 '+price(G.resale(s,selected)),'sell-action','data-sell="1"'));
     } else {
       put('selection','');
-      put('tray',btn('sellAll',icon('coinbag')+'出售全部成品'+(productValue?price(productValue):''),'sell-action '+(!productValue?'idle':''),
-       'data-sell="1" aria-disabled="'+!productValue+'" title="原价出售全部成品。拖入一件物品可单独出售，基础材料半价回收。"'));
+      put('tray',btn('sellAll',icon('coinbag')+'出售背包成品'+(productValue?price(productValue):''),'sell-action '+(!productValue?'idle':''),
+       'data-sell="1" aria-disabled="'+!productValue+'" title="拖入一件物品可单独出售"'));
     }
     renderScroll();
   }
   function partsLine(t) {
     const row=t.parts.map(p=>{
-      const note=itemName(p.id)+' · '+(p.where==='forge'?'背包':p.where==='stash'?'仓库':p.where==='shop'?'货架第 '+(p.index+1)+' 格':items[p.id].crafted?'查看合成方法':stockState(p.id));
-      const sign=p.where==='shop'?'<em>'+(p.index+1)+'</em>':p.slot!==undefined?icon('check'):'';
-      return btn('inspect',image(p.id)+sign,'part '+p.where,'data-detail="'+p.id+'" title="'+note+'" aria-label="'+note+'"');
+      const note=itemName(p.id)+' · '+(p.where==='forge'?'背包':p.where==='stash'?'仓库':'商店');
+      return btn('inspect',image(p.id),'part '+p.where,'data-detail="'+p.id+'" title="'+note+'" aria-label="'+note+'"');
     });
     return '<div class="form-parts">'+row.join('<span class="plus">+</span>')+'</div>';
   }
@@ -258,16 +238,13 @@
     // 预览与实际扣款共用同一份配方匹配，包括优先取用未预留的副本。
     const offers=new Map(G.scrollOptions(s).map(t=>[t.r.key,t]));
     return G.ranked(s).map(t=>offers.has(t.r.key)?{...t,...offers.get(t.r.key)}:t)
-      .filter(t=>t.tracked||t.all||recipeUnlock(t.r)<=s.score)
       .sort((a,b)=>Number(b.tracked)-Number(a.tracked)||Number(b.all)-Number(a.all)||
         Number(b.step)-Number(a.step)||Number(b.inShop)-Number(a.inShop));
   }
   function recipeRow(t,expanded=false) {
-    const {r,field,held,all,inShop,tracked}=t, it=items[r.id];
-    const threshold=recipeUnlock(r);
+    const {r,held,all,inShop,tracked}=t, it=items[r.id];
     const manual=!expanded&&all&&!r.fee;
-    const status=manual?(held?'调入并合成':'立即合成'):all?(r.fee>s.gold?'差 '+fmt(r.fee-s.gold)+' 金':t.shared?'将使用追踪材料':held?'仓库有 '+held+' 件':'材料已齐'):
-      (threshold>s.score?'再得 '+fmt(threshold-s.score)+' 分':t.step?'追踪所需':inShop?'货架可凑齐':'已备 '+(field+held)+' / '+r.inputs.length);
+    const status=manual?(held?'调入并合成':'立即合成'):all?(r.fee>s.gold?'差 '+fmt(r.fee-s.gold)+' 金':t.shared?'将使用追踪材料':'材料已齐'):'货架可凑齐';
     const data='data-key="'+r.key+'"';
     const action=!expanded?'':all?
       (r.fee?btn('scroll',(held?'调入并购买 ':'购买卷轴 ')+price(r.fee),'mini-action',data+(s.gold<r.fee?' disabled':'')):
@@ -289,16 +266,17 @@
         (inventory.length?'<div class="live-collection">'+inventory.map(([id,n])=>'<div title="'+itemName(id)+'">'+image(id)+'<span>'+abbr(id)+'</span><b>×'+fmt(n)+'</b></div>').join('')+'</div>':
         '<div class="empty-trophy">'+icon('blades')+'<span>尚未合成装备</span></div>'));
       put('recommendations','');
-      put('footnote',warning?icon('warn')+warning:icon('info')+(memoryOK?'高手模式 · 本局不显示合成提示':'浏览器无法保存本局进度'));
+      put('footnote',warning?icon('warn')+warning:icon('info')+(memoryOK?levelName(s.difficulty)+' · 本局不显示合成提示':'浏览器无法保存本局进度'));
       put('session-note','<span><kbd>S</kbd>商店</span><span><kbd>Q</kbd>购买卷轴</span><span><kbd>空格</kbd>暂停</span>');
       return;
     }
-    const list=guideRows().slice(0,3);
-    put('recommendations',list.map(t=>recipeRow(t)).join(''));
+    const list=guideRows().slice(0,4);
+    $('.guide .legend').hidden=!list.length;
+    put('recommendations',list.length?list.map(t=>recipeRow(t)).join(''):'<div class="guide-empty">暂无可凑齐的配方</div>');
 
     const goal=s.pinned?lookup[s.pinned]:null;
     const needScore=goal?recipeUnlock(goal)-s.score:0;
-    const tip=!G.incoming(s)?(s.gold>=G.RULES.refresh?'暂无买得起的商品，按 R 刷新货架':'暂无买得起的商品，可先出售装备或合成'):goal?'正在追踪 <b>'+itemName(goal.id)+'</b>'+(needScore>0?'，再得 '+fmt(needScore)+' 分可解锁全部材料':'，标记材料已为此配方预留'):
+    const tip=!s.shop.some(id=>G.cost(id)<=s.gold)?(s.gold>=G.RULES.refresh?'暂无买得起的商品，按 R 刷新货架':'暂无买得起的商品，可先出售装备或合成'):goal?'正在追踪 <b>'+itemName(goal.id)+'</b>'+(needScore>0?'，再得 '+fmt(needScore)+' 分可解锁全部材料':'，标记材料已为此配方预留'):
         s.started?'留出空位，十二格全满时结算':'点击买入背包，拖到仓库可暂存';
     put('footnote',warning?icon('warn')+warning:icon('info')+tip);
     put('session-note',!memoryOK?'当前浏览器无法存档':'<span><kbd>Shift</kbd>点击入库</span><span><kbd>S</kbd>商店</span><span><kbd>B</kbd>图鉴</span><span><kbd>空格</kbd>暂停</span>');
@@ -306,7 +284,7 @@
   function render() {
     if(selected!==null && !s.board[selected])selected=null;
     const warning=refreshWarning();
-    renderHeader();renderShop(warning);renderBoard();renderWatch(warning);renderGuide(warning);
+    renderHeader();renderShop(warning);renderBoard();renderGuide(warning);
   }
   function choose(slot) {
     dismissNotice();
@@ -340,20 +318,66 @@
       const gain=crafts.reduce((x,e)=>x+e.bonus,0),score=crafts.reduce((x,e)=>x+e.score,0),fee=crafts.reduce((x,e)=>x+e.fee,0);
       const last=crafts.at(-1);
       notify((crafts.length>1?crafts.length+' 连合成 · ':'合成 ')+itemName(last.id)+'  +'+fmt(score)+' 分  +'+fmt(gain)+' 金'+(fee?'  卷轴 −'+fmt(fee):''),'success');
-      sound('craft');burst(last.dest);pulse(el('score'));
+      sound('craft');burst(last.dest);pulse(el('score'));celebrateScore(score);
     } else if(sells.length){
       const total=sells.reduce((v,e)=>v+e.amount,0);
-      notify((sells.length>1?'卖出 '+sells.length+' 件成品':(sells[0].raw?'半价出售 ':'出售 ')+itemName(sells[0].id))+'  +'+fmt(total)+' 金','income');
+      notify((sells.length>1?'卖出 '+sells.length+' 件成品':'出售 '+itemName(sells[0].id))+'  +'+fmt(total)+' 金','income');
       sound('sell');pulse(el('gold'));
     } else if(buys.length) {
       const e=buys.at(-1);
-      if(e.fall)notify('自动买入 '+itemName(e.id)+'  −'+fmt(e.amount)+' 金');
-      else if(G.STASH.includes(e.dest))notify(itemName(e.id)+' 已放入仓库');
+      if(G.STASH.includes(e.dest))notify(itemName(e.id)+' 已放入仓库');
       sound('buy');
       fly(e.index,e.dest,e.id);
     } else if(events.some(e=>e.kind==='refresh')){sound('refresh');pulse(el('shop'))}
     else sound('soft');
     if(G.count(s)===G.SLOTS.length-1 && buys.length && !crafts.length)notify('仅剩一格，填满就会结算。请先出售或合成。','warn');
+  }
+  // 只在本次合成跨过整万分时庆祝。与商店最高档无关，读档和重绘都不会重播。
+  const milestones=[];
+  let milestoneTimer=0;
+  function clearMilestones(){
+    clearTimeout(milestoneTimer);milestoneTimer=0;milestones.length=0;
+    el('milestone').replaceChildren();
+  }
+  function celebrateScore(added){
+    const step=10000;
+    for(let mark=(Math.floor((s.score-added)/step)+1)*step;mark<=s.score;mark+=step)milestones.push(mark);
+    if(!milestoneTimer&&milestones.length)showMilestone();
+  }
+  function showMilestone(){
+    const host=el('milestone'),meter=$('.meter.points').getBoundingClientRect();
+    const link=$('.store-link').getBoundingClientRect(),roll=el('roll').getBoundingClientRect();
+    const top=Math.max(24,Math.ceil(meter.bottom)+3);
+    let center=innerWidth<600?innerWidth/2:meter.x+meter.width/2;
+    host.innerHTML='<span class="milestone-label"><svg aria-hidden="true"><use href="#record-art"></use></svg><span>达成 </span><b>'+fmt(milestones.shift())+'</b> 分</span>';
+    const label=host.firstElementChild;
+    // 横屏或矮屏下，提示可能落在商店标题行，避开两侧按钮。
+    if(top+label.offsetHeight>Math.min(link.top,roll.top)&&top<roll.bottom){
+      const half=label.offsetWidth/2+7;
+      if(roll.left-link.right<2*half){
+        label.classList.add('compact');center=(link.right+roll.left)/2;
+      }else center=Math.max(link.right+half,Math.min(center,roll.left-half));
+    }
+    host.style.top=top+'px';host.style.left=Math.round(center)+'px';
+    milestoneTimer=setTimeout(()=>{
+      host.replaceChildren();milestoneTimer=0;
+      if(milestones.length)showMilestone();
+    },1100);
+    if(reduced.matches)return;
+    const palette=['#fff0ab','#ffb94c','#ff7441','#b5e7fc','#72d3c7'],small=innerWidth<600;
+    const range=Math.min(240,innerWidth*.44);
+    for(let i=0;i<(small?32:48);i++){
+      const piece=document.createElement('i'),side=i%2?1:-1;
+      piece.className='confetti';piece.style.background=palette[i%palette.length];
+      host.append(piece);
+      const dx=range*(.18+Math.random()*.82),lift=18+Math.random()*74;
+      const fall=64+Math.random()*80,spin=side*(200+Math.random()*400);
+      const frames=Array.from({length:9},(_,j)=>{
+        const t=j/8,x=side*(24+dx*t*(2-t)),y=fall*t*t-4*lift*t*(1-t);
+        return {transform:'translate('+x+'px,'+y+'px) rotate('+spin*t+'deg) rotateY('+(spin*2*t)+'deg)',opacity:Math.min(1,4*(1-t))};
+      });
+      piece.animate(frames,{duration:710+Math.random()*315,fill:'both'});
+    }
   }
   function pulse(node) {
     if(!node || reduced.matches)return;
@@ -374,7 +398,6 @@
   function burst(slot) {
     const target=$('[data-slot="'+slot+'"]');if(!target || reduced.matches)return;
     pulse(target);
-    el('smith').animate([{filter:'brightness(1.68) saturate(1.2)'},{filter:'brightness(1)'}],{duration:560,easing:'ease-out'});
     const r=target.getBoundingClientRect();
     for(let i=0;i<27;i++){
       const spark=document.createElement('i');spark.className='spark';
@@ -384,18 +407,5 @@
       const a=2*Math.PI*i/27,d=(.52+Math.random()*.83)*r.height;
       spark.animate([{opacity:1,transform:'scale(1) rotate(45deg)'},{opacity:0,transform:'translate('+(Math.sin(a)*d)+'px,'+(Math.cos(a)*d-18)+'px) scale(.45) rotate(175deg)'}],{duration:446+Math.random()*380,easing:'cubic-bezier(.15,.66,.4,1)'}).onfinish=()=>spark.remove();
     }
-  }
-  function clock(now) {
-    requestAnimationFrame(clock);
-    const dt=(now-lastFrame)/1000;lastFrame=now;
-    if(!contextAllowed() || !s.started || dt<=0 || drag?.active || recipePress)return;
-    const result=G.tick(s,Math.min(dt,1));
-    if(result.events.length) {
-      if(drag?.from?.hasAttribute('data-index'))cancelDrag();
-      finish(result.events);
-    }
-    if(s.mode==='rush')refreshWatch();
-    const sec=Math.floor(s.elapsed);
-    if(savedSecond!==sec){savedSecond=sec;save()}
   }
   // DIALOGS

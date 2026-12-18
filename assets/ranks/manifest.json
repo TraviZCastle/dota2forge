@@ -1,0 +1,14 @@
+{
+  "rank_guide": {
+    "file": "SeasonalRank3-1.png",
+    "width": 256,
+    "height": 256,
+    "sha256": "80222230fe4a8684bfcc17de808e6a5d9872d1a4887893c276083ba32f2def7f"
+  },
+  "rank_expert": {
+    "file": "SeasonalRankTop0.png",
+    "width": 256,
+    "height": 256,
+    "sha256": "4e309ffb7688354b307617e1bb310cd1bbff70dc55381b16dc9db84a37883341"
+  }
+}

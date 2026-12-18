@@ -13,13 +13,15 @@ const data={catalog:{items:raw.items.map(({slug,name,internal,cost,recipes,fee})
 const endpoint=JSON.parse(readFileSync(project+'cloud/config.json','utf8')).endpoint;
 assert.match(endpoint,/^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/forge-api$/);
 const scriptHead='globalThis.ForgeEndpoint='+JSON.stringify(endpoint)+';globalThis.ForgeSource='+JSON.stringify(data)+';';
-const verifiedImage=meta=>{
-  const bytes=readFileSync(project+'assets/original/'+meta.file);
+const verifiedImage=(meta,folder='original')=>{
+  const bytes=readFileSync(project+'assets/'+folder+'/'+meta.file);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),meta.sha256,meta.file);
   return 'data:image/png;base64,'+bytes.toString('base64');
 };
 const pack=Object.fromEntries(raw.items.map(it=>[db.bySlug[it.slug],verifiedImage(it.asset)]));
 assert.equal(Object.keys(pack).length,Object.keys(db.items).length);
+const medals=readData('ranks/manifest.json');
+for(const id of Object.values(ForgeArt.rankIds))pack[id]=verifiedImage(medals[id],'ranks');
 const styles=['game.css','modal.css','mobile.css','lobby.css'].filter(f=>existsSync(project+'src/'+f)).map(read).join('\n');
 const code=[scriptHead,"globalThis.ForgeScroll='"+verifiedImage(raw.recipe)+"';",...['items.js','engine.js','icon-pack.js','scene.js','app.js','dialogs.js','remember.js','lobby.js','controls.js'].map(read)].join('\n');
 new vm.Script(code);

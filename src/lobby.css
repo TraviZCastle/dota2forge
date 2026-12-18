@@ -53,35 +53,34 @@
 .start-button:before{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.47}
 .start-button:disabled{opacity:.62}
 .sign-note{font-size:.8rem;line-height:1.7;color:#9daab8;margin-top:1.23rem}
-.user-strip,.user-strip>span,.pace-row,.rank-mode,.ranking-head,.resume-row,.gear-line,.full-gear,.full-gear>span,.live-collection>div,.expert-numbers,.empty-trophy,#pagination{display:flex;align-items:center}
+.user-strip,.user-strip>span,.rank-mode,.ranking-head,.resume-row,.gear-line,.full-gear,.full-gear>span,.live-collection>div,.expert-numbers,.empty-trophy,#pagination{display:flex;align-items:center}
 .user-strip{color:#c3ced9;font-size:.91rem;gap:1rem;min-width:0}
 .user-strip>span{gap:.53rem;min-width:0}
 .user-strip b{font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-strip .ic{color:#e1b883;width:1.28rem;height:1.28rem}
 .user-strip button{border-left:1px solid #76889966;padding-left:1.1rem;min-height:1.5rem}
 .lobby-grid{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.36fr);gap:1.16rem;padding:0 0 1rem}
-.launcher,.ranking{display:flex;flex-direction:column;min-width:0;min-height:37.5rem}
-.lobby-hero{height:11.9rem;display:flex;align-items:center;padding:0 1.53rem;border-bottom:2px solid #c35d37}
+.launcher,.ranking{display:flex;flex-direction:column;min-width:0;min-height:32rem}
+.lobby-hero{height:11.9rem;flex:1 0 11.9rem;display:flex;align-items:center;padding:0 1.53rem;border-bottom:2px solid #c35d37}
 #lobby-art{object-position:50% 46%}
 .lobby-hero>div{position:relative;display:grid;gap:.17rem;text-shadow:0 2px .52rem #0009}
 .lobby-hero span{font-size:.87rem;color:#d0d3d7;letter-spacing:.1em}
 .lobby-hero b{font:650 2.9rem/1.2 var(--number);color:#f3d3a6}
-.play-settings{display:flex;flex-direction:column;flex:1;padding:1.45rem 1.5rem 1.26rem}
+.play-settings{display:flex;flex-direction:column;padding:1.45rem 1.5rem 1.26rem}
 .play-settings>h2{font-size:1.06rem}
 .difficulties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.84rem;margin:1rem 0 1.24rem}
-.difficulties button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.17rem;background:linear-gradient(145deg,#222c35,#171f27);border:1px solid #4f5c68;padding:.97rem .79rem;text-align:left;height:8.15rem;box-shadow:0 2px .32rem #0003}
+.difficulties button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.16rem;background:linear-gradient(145deg,#222c35,#171f27);border:1px solid #4f5c68;padding:.55rem .4rem;text-align:center;height:8.15rem;box-shadow:0 2px .32rem #0003}
 .difficulties button[aria-pressed=true]{background:linear-gradient(125deg,#513328,#2c2323);border-color:#ee8d59;box-shadow:inset 0 1px #fbc39b29,0 0 .9rem #ee5d221c}
 .difficulties button[aria-pressed=true]:before{content:"";position:absolute;top:0;right:0;border:solid #df753d;border-width:.9rem;border-bottom-color:transparent;border-left-color:transparent}
 .difficulties button[aria-pressed=true]:after{content:"";width:.43rem;height:.21rem;position:absolute;top:.27rem;right:.18rem;border-left:2px solid #fff5df;border-bottom:2px solid #fff5df;transform:rotate(-45deg)}
-.difficulties .ic{width:1.84rem;height:1.84rem;color:#b1c3d3;margin-bottom:.58rem}
-.difficulties button[aria-pressed=true] .ic{color:#ffb881}
+.rank-medal{width:1.47rem;height:1.47rem;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #070c13ba)}
+/* 中军图的下缘有透明留白，只调整显示位置，保留原始 PNG。 */
+[data-level=guide] .rank-medal,[data-id=rank_guide] .rank-medal{position:relative;top:3%}
+.difficulties .rank-medal{width:3.99rem;height:3.99rem;margin-bottom:.08rem;filter:drop-shadow(0 .17rem .2rem #070b0e8c)}
+.difficulties button[aria-pressed=true] .rank-medal{filter:drop-shadow(0 .18rem .16rem #1309078c) drop-shadow(0 0 .48rem #f3a3502e)}
 .difficulties strong{font-size:1rem;font-weight:620;letter-spacing:.03em;color:#f0efee}
 .difficulties small{color:#acb8c4;font-size:.745rem;line-height:1.6}
 .difficulties button[aria-pressed=true] small{color:#dbbfac}
-.pace-row{justify-content:space-between;gap:1rem;color:#d4dce2;font-size:.92rem}
-.pace-row .segmented button{min-width:4.18rem;height:2.12rem}
-#pace-note{font-size:.8rem;line-height:1.65;color:#a7b3c0;margin-top:.58rem}
-#lobby-run{margin-top:auto;padding-top:1.12rem}
 #lobby-note{gap:.35rem;min-height:0;margin-top:.6rem}
 #lobby-note:empty{display:none}
 #lobby-note button,.resume-row button,.legacy-btn{font-size:.82rem;color:#f0c488;min-height:1.75rem;white-space:nowrap}
@@ -94,7 +93,8 @@
 .ranking-head .tabs button{font-size:1.09rem}
 .ranking-head>.tool{height:1.92rem;width:1.92rem;margin-top:-.42rem}
 .rank-mode{margin:1rem 0;gap:.45rem}
-.rank-mode .segmented button{height:2rem;padding-inline:.95rem}
+.rank-mode .segmented button{height:2.22rem;padding-inline:.8rem;gap:.34rem}
+.rank-mode .segmented button[aria-pressed=false] .rank-medal{opacity:.8}
 #rank-label{font-size:.82rem;color:#beccd9}
 #scores{flex:1;overflow-y:auto;min-height:0;max-height:28.3rem;scrollbar-width:thin;scrollbar-color:#53626f #10151a}
 .no-scores,.empty-trophy{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.66rem;font-size:.84rem;color:#98a8b8;min-height:19rem}
@@ -198,14 +198,14 @@
  .lobby-grid{grid-template-columns:1fr}
  .launcher,.ranking{min-height:auto}
  .play-settings{padding:1.15rem 1.25rem 1.36rem}
- .lobby-hero{height:8.12rem;padding-inline:1.19rem}
+ .lobby-hero{height:8.12rem;flex:none;padding-inline:1.19rem}
  .lobby-hero>div span{font-size:.88rem}
  .lobby-hero>div b{font-size:2.21rem}
  .difficulties{margin:.9rem 0;gap:.76rem}
- .difficulties button{height:7.4rem;padding:.74rem}
- .difficulties .ic{height:1.62rem;width:1.62rem;margin-bottom:.34rem}
+ .difficulties button{height:7.4rem;padding:.38rem .3rem}
+ .difficulties .rank-medal{width:3.56rem;height:3.56rem}
  .difficulties small{font-size:.78rem}
- .pace-row .segmented button,.rank-mode .segmented button{min-height:2.56rem;font-size:.86rem;padding-inline:.82rem}
+ .rank-mode .segmented button{min-height:2.56rem;font-size:.86rem;padding-inline:.82rem}
  .ranking{min-height:21rem;height:auto}
  .rank-mode{margin:.81rem 0}
  .rank-mode .segmented button{font-size:.81rem}
@@ -233,7 +233,8 @@
  .user-strip button{font-size:.78rem;padding-left:.41rem}
  .play-settings,.ranking{padding:1rem .83rem}
  .difficulties small{font-size:.74rem}
- .rank-mode .segmented button{font-size:.78rem;padding-inline:.49rem}
+ .rank-mode .segmented button{font-size:.78rem;padding-inline:.4rem;gap:.25rem}
+ .rank-mode .rank-medal{width:1.32rem;height:1.32rem}
  .board-row{grid-template-columns:1rem minmax(0,1fr) 4.65rem minmax(2.98rem,auto) 4.2rem;gap:.23rem;font-size:.74rem}
  .all-scores .score-piece .art{width:1.8rem}
  .my-scores .board-row{grid-template-columns:5rem 4.6rem minmax(0,1fr)}
@@ -280,18 +281,16 @@
  #lobby .identity h1{font-size:1.46rem}
  #lobby .identity .sublogo{margin-top:.1rem}
  .lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:.68rem;padding-bottom:.63rem}
- .launcher,.ranking{min-height:23.8rem}
- .lobby-hero{height:5.35rem;padding-inline:1.09rem}
+ .launcher,.ranking{min-height:20.25rem}
+ .lobby-hero{height:5.35rem;flex:1 0 5.35rem;padding-inline:1.09rem}
  .lobby-hero>div{gap:.1rem}
  #profile-best{font-size:1.88rem}
  .play-settings,.ranking{padding:.7rem .86rem .83rem}
  .difficulties{margin:.44rem 0 .65rem;gap:.6rem}
- .difficulties button{height:5.27rem;padding:.46rem .54rem}
- .difficulties .ic{display:none}
- .difficulties small{font-size:.8rem;line-height:1.25}
- #pace-note{font-size:.81rem;line-height:1.4;margin:.4rem 0 0}
- .pace-row .segmented button,.rank-mode .segmented button{min-height:2.12rem;padding-inline:.72rem}
- #lobby-run{padding-top:.41rem}
+ .difficulties button{height:5.27rem;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;padding:.26rem .28rem;gap:.1rem .34rem}
+ .difficulties .rank-medal{width:2.42rem;height:2.42rem;margin:0}
+ .difficulties small{grid-column:1/-1;font-size:.8rem;line-height:1.25}
+ .rank-mode .segmented button{min-height:2.12rem;padding-inline:.72rem}
  .rank-mode{margin:.58rem 0}
  .no-scores{min-height:13.5rem}
  .ranking{height:100%}
@@ -304,7 +303,7 @@
  :root:has(body.in-lobby){font-size:clamp(11.6px,min(1.83vw,2.15svh),16px)}
  #home{width:min(58rem,calc(100vw - 2.3rem))}
  #lobby .top{height:4.65rem;padding-block:.2rem}
- .launcher,.ranking{min-height:36.5rem}
+ .launcher,.ranking{min-height:31.3rem}
  .difficulties button{height:8rem}
  .difficulties small{font-size:.77rem}
  #scores{max-height:25.75rem}

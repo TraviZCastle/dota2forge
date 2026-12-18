@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const {items}=globalThis.ForgeDB;
+  const rankIds=Object.freeze({guide:'rank_guide',expert:'rank_expert'});
+  const isIcon=id=>Object.hasOwn(items,id)||id===rankIds.guide||id===rankIds.expert;
   const aliases = new Map();
   const norm = str=>str.normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]/g,'');
   for(const it of Object.values(items)) {
@@ -11,6 +13,8 @@
     }
   }
   const extra = {
+    rank_guide:['SeasonalRank3-1','rank_guide','中军','中军模式','Crusader'],
+    rank_expert:['SeasonalRankTop0','rank_expert','冠绝一世','冠绝','冠绝模式','Immortal'],
     power_treads:['power treads strength','power treads agility','power treads intelligence','power treads default'],
     boots:['brown boots'], magic_wand:['wand'],ultimate_scepter:['aghanims','scepter'],
     greater_crit:['buriza'],sange_and_yasha:['sand y','sange yasha'],kaya_and_sange:['kaya sange'],
@@ -19,7 +23,7 @@
     blitz_knuckles:['blitzknuckles'],diadem:['冠冕','王冕'],boots_of_elves:['band_of_elvenskin','band_of_elvinskin'],
     bfury:['battle_fury']
   };
-  for(const [id,words] of Object.entries(extra))if(items[id])for(const word of words)aliases.set(norm(word),id);
+  for(const [id,words] of Object.entries(extra))if(isIcon(id))for(const word of words)aliases.set(norm(word),id);
   function fileLabel(name) {
     let leaf=String(name).split(/[\\/]/).pop().split(/[?#]/)[0];
     try{leaf=decodeURIComponent(leaf)}catch{}
@@ -161,7 +165,7 @@
   function safePack(value) {
     const found=Object.create(null);
     for(const [id,uri] of Object.entries(value||{})){
-      if(items[id] && typeof uri==='string' && /^data:image\/(png|jpeg|webp|avif|gif);base64,[a-z0-9+/=]+$/i.test(uri))found[id]=uri;
+      if(isIcon(id) && typeof uri==='string' && /^data:image\/(png|jpeg|webp|avif|gif);base64,[a-z0-9+/=]+$/i.test(uri))found[id]=uri;
     }
     return found;
   }
@@ -187,5 +191,5 @@
   async function save(icons) {
     try{await access(true,safePack(icons));return true}catch{return false}
   }
-  globalThis.ForgeArt={identify,scan,restore,save,safePack,unzip,crc32};
+  globalThis.ForgeArt={rankIds,identify,scan,restore,save,safePack,unzip,crc32};
 })();

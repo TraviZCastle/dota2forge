@@ -11,7 +11,7 @@ function choice(s){
  return best;
 }
 function play(run,limit,{firstRefresh=false,stopBeforeSale=false}={}){
- const s=G.start({seed:run.seed,difficulty:run.difficulty,mode:run.pace,auto:run.auto});
+ const s=G.start({seed:run.seed,difficulty:run.difficulty,auto:run.auto});
  const commands=[];s.tape=[];
  function act(a){
    const res=G.act(s,a);
@@ -36,7 +36,7 @@ if(require.main===module){
  const assert=require('node:assert/strict'),scores=[],made=[],stops={};
  let replayed=0;
  for(let i=1;i<=1000;i++){
-   const match={seed:(Math.imul(i,0x9e3779b1)>>>0)%2147483646+1,pace:'calm',difficulty:'guide',auto:true,rule_version:G.RULES.version};
+   const match={seed:(Math.imul(i,0x9e3779b1)>>>0)%2147483646+1,difficulty:'guide',auto:true,rule_version:G.RULES.version};
    const {s}=play(match,80);
    if(!G.valid(s))throw Error('状态异常');
    scores.push(s.score);made.push(s.made);const flag=s.over||'cap';
@@ -47,7 +47,7 @@ if(require.main===module){
  scores.sort((a,b)=>a-b);made.sort((a,b)=>a-b);
  const report={
    sample:scores.length,replayed,bonusPercent:G.RULES.bonusPercent,
-   mode:'指引 · 悠闲',
+   mode:'中军模式',
    strategy:'使用可见的六格选取当次能完成且买得起的最高价配方，合成后立即卖出。没有成套配方时刷新。每局最多合成 80 件。',
    indices:[0,10,100,500,900,999],scores:[0,10,100,500,900,999].map(i=>scores[i]),made:[0,10,100,500,900,999].map(i=>made[i]),
    stops,reached:G.tiers.map(t=>({score:t.score,runs:scores.filter(x=>x>=t.score).length})),issues:[]

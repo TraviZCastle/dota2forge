@@ -1,12 +1,11 @@
   // 默认仅保持当前标签页的会话。只有明确勾选后才在浏览器中持久保存。
   const sessionKey='relic.forge.account.v2';
   const personalKey=(name,part)=>'p.'+encodeURIComponent(name)+'.'+part;
-  const gameKey=(level,mode)=>personalKey(player.name,'run.'+level+'.'+mode);
+  const gameKey=(level,slot)=>personalKey(player.name,'run.'+level+'.'+slot);
   const allSelected=(sel,k,v)=>$$(sel).forEach(n=>n.setAttribute('aria-pressed',String(n.dataset[k]===v)));
   let formAction='login',ticket='',scope='all',pages=[null],scorePage=null,revision=0;
   let syncing=null,syncFailure='',lobbyMessage='',confirmNew=false;
   const memoryQueue=new Map();
-  const scoreLabel=(level,mode)=>levelName(level)+' · '+(mode==='rush'?'限时':'悠闲');
   let rememberedId='',restoring=null;
   function tabSession(token){
     try{if(token)sessionStorage.setItem(sessionKey,token);else sessionStorage.removeItem(sessionKey)}catch{}
@@ -129,15 +128,14 @@
   function enterAccount(info,warning=''){
     player={name:info.name};
     const opt=get(personalKey(player.name,'options'),{});
-    difficulty=opt.difficulty==='expert'?'expert':'guide';pace=opt.pace==='calm'?'calm':'rush';
+    difficulty=opt.difficulty==='expert'?'expert':'guide';
     scope='all';best={};el('signed-name').textContent=player.name;
     lobbyMessage=warning;showLobby();flushScores();
   }
   function showLobby(tab=scope){
     if(!player)return;
     if(playing){
-      save();difficulty=s.difficulty||'guide';pace=s.mode;
-      if(s.legacy){difficulty='guide';pace=prefs.mode}
+      save();difficulty=s.difficulty||'guide';
     }
     playing=false;selected=null;confirmNew=false;cancelDrag();hideTip();closePages(true);
     el('session-check').hidden=true;el('home').hidden=false;el('access').hidden=true;el('lobby').hidden=false;el('game').hidden=true;
@@ -146,30 +144,34 @@
     scope=tab;pages=[null];drawLobby();loadScores();
     window.scrollTo(0,0);
   }
-  function savedRun(){
-    const saved=get(gameKey(difficulty,pace),null);
-    return G.valid(saved)&&!saved.over&&saved.runId&&Array.isArray(saved.tape)&&
-      saved.difficulty===difficulty&&saved.mode===pace?saved:null;
+  // 读取曾经分开的两个存档位置。旧局续玩时保留自己的位置，避免覆盖另一局。
+  function savedGames(){
+    const games=[];
+    for(const slot of ['calm','rush']){
+      const saved=get(gameKey(difficulty,slot),null);
+      if(G.valid(saved)&&!saved.over&&saved.runId&&Array.isArray(saved.tape)&&saved.difficulty===difficulty&&
+          (saved.started||saved.rolls||saved.pinned))games.push({saved,slot});
+    }
+    return games;
   }
   function drawLobby(){
     if(!player||playing)return;
     allSelected('[data-home=difficulty]','level',difficulty);
-    allSelected('[data-home=pace]','pace',pace);
     allSelected('[data-home=scope]','scope',scope);
-    el('pace-note').textContent=pace==='rush'?'首购后每 15 秒自动买入货架商品，合成越多，进货越快。':'手动选购货架商品，没有倒计时。满格、破产或卡死时结算。';
-    el('rank-label').textContent=(pace==='rush'?'限时':'悠闲')+' · '+(scope==='mine'?'个人前 10':'全服');
-    const saved=savedRun(),previous=get('run',null);
+    el('rank-label').textContent=scope==='mine'?'个人前 10':'全服';
+    const [current,other]=savedGames(),saved=current?.saved,previous=get('run',null);
     const btnNew='<button data-home="start" class="start-button">'+icon('play')+'开始游戏</button>';
     let buttons=btnNew;
-    if(saved && (saved.started||saved.rolls||saved.pinned)){
+    if(saved){
       buttons=confirmNew?'<div class="resume-row"><span>将放弃未结算的进度</span><button data-home="cancel-new">取消</button></div><button data-home="start" class="start-button">确认重新开始</button>':
-        '<div class="resume-row"><span>本机存档 · '+fmt(saved.score)+' 分</span><button data-home="confirm-new">重新开始</button></div><button data-home="resume" class="start-button">'+icon('play')+'继续游戏</button>';
+        '<div class="resume-row"><span>本机存档 · '+fmt(saved.score)+' 分</span><button data-home="confirm-new">重新开始</button></div><button data-home="resume" data-save="'+current.slot+'" class="start-button">'+icon('play')+'继续游戏</button>';
     }
+    if(other&&!confirmNew)buttons+='<button class="legacy-btn" data-home="resume-alt" data-save="'+other.slot+'">继续另一局 · '+fmt(other.saved.score)+' 分</button>';
     if(G.valid(previous)&&!previous.over&&previous.started)buttons+='<button class="legacy-btn" data-home="legacy">继续本机旧版对局 · 不计入榜单</button>';
     el('lobby-run').innerHTML=buttons;
     const count=getQueue(player.name).length;
     el('lobby-note').innerHTML=count?'<span>'+esc(syncFailure||'有 '+count+' 局成绩等待同步')+'</span> <button data-home="retry">重新同步</button>':esc(lobbyMessage);
-    set(personalKey(player.name,'options'),{difficulty,pace});
+    set(personalKey(player.name,'options'),{difficulty});
   }
   function busy(value){
     cloudBusy=value;
@@ -179,40 +181,56 @@
       if(control)control.textContent='连接中…';
     }
   }
-  function play(saved){
-    if(saved.version!==G.RULES.version && !G.upgrade(saved))return;
+  async function resumeRun(saved,slot='calm'){
+    if(!saved){drawLobby();return}
+    if(!G.needsSources(saved)){play(saved,undefined,slot);return}
+    // 匿名练习没有云端局号或完整操作。来源不明时保留物品，不让批量出售误卖。
+    if(saved.legacy&&!saved.runId){
+      const purchases=saved.history.filter(e=>e.kind==='buy');
+      const complete=purchases.length===saved.bought;
+      const known=saved.board.map(id=>!!items[id]?.crafted&&(!G.stock.includes(id)||
+        (complete&&!purchases.some(e=>e.id===id)&&saved.collection[id]>0)));
+      play(saved,known,slot);return;
+    }
+    // 第六版仅保留最近 40 笔交易，且没有记录换位。遇到来源不明的同名装备时只重放一次。
+    const account=player;
+    busy(true);
+    try{
+      const {forged}=await cloud('origins',{id:saved.runId,moves:saved.tape});
+      if(player===account)play(saved,forged,slot);
+    }catch(e){
+      if(player===account){lobbyMessage=e.message;drawLobby()}
+    }finally{busy(false)}
+  }
+  function play(saved,forged,slot='calm'){
+    if(saved.version!==G.RULES.version && !G.upgrade(saved,forged)){
+      lobbyMessage='暂时无法恢复本局，原存档已保留';drawLobby();return;
+    }
     revision++;playing=true;cloudBusy=false;confirmNew=false;
     cancelDrag();hideTip();closePages(true);
     el('home').hidden=true;el('game').hidden=false;
     document.body.className='in-game';
-    s=saved;
-    selected=null;screenTime='';timerSecond=-1;savedSecond=-1;
-    previousBest=Math.max(s.recordAtStart||0,best[s.mode]||0);
-    if(!s.legacy && best[s.mode]===undefined)updatePeak(s.mode);
-    dismissNotice();lastFrame=performance.now();window.scrollTo(0,0);
+    s=saved;saveSlot=slot;selected=null;
+    previousBest=Math.max(s.recordAtStart||0,best[s.difficulty]||0);
+    if(!s.legacy && best[s.difficulty]===undefined)updatePeak();
+    dismissNotice();window.scrollTo(0,0);
     if(s.over){finish([{kind:'over',reason:s.over}]);return}
     save();render();sound('refresh');
   }
-  async function startRun(mode=pace){
+  async function startRun(){
     if(!player||cloudBusy)return;
-    const level=playing?s.difficulty:difficulty, owner=player.name;
-    const wasPlaying=playing,old=s;
-    const existing=get(personalKey(owner,'run.'+level+'.'+mode),null);
-    if(playing && mode!==s.mode && existing?.started && !existing.over){
-      showLobby();pace=mode;drawLobby();loadScores();return;
-    }
+    const level=playing?s.difficulty:difficulty,owner=player.name;
+    const slot=playing&&!s.legacy?saveSlot:confirmNew?savedGames()[0]?.slot||'calm':'calm';
     busy(true);
     try{
-      const run=await cloud('start',{pace:mode,difficulty:level,auto:prefs.auto,ruleVersion:G.RULES.version});
+      const run=await cloud('start',{difficulty:level,auto:prefs.auto,ruleVersion:G.RULES.version});
       if(run.rule_version!==G.RULES.version)throw Error('游戏与云端规则版本不一致，请重新打开最新版游戏再试');
       if(!player||player.name!==owner)return;
-      if(wasPlaying && old.mode!==mode && !old.over)save();
-      difficulty=run.difficulty;pace=run.pace;
-      const state=G.start({mode:pace,difficulty,auto:run.auto,seed:run.seed});
+      difficulty=run.difficulty;
+      const state=G.start({difficulty,auto:run.auto,seed:run.seed});
       state.tape=[];state.runId=run.id;
-      prefs.mode=pace;
-      set(personalKey(owner,'options'),{difficulty,pace});
-      play(state);
+      set(personalKey(owner,'options'),{difficulty});
+      play(state,undefined,slot);
     }catch(e){
       if(player){
         if(playing){drawPage();const controls=box.querySelector('.modal-foot,.pause-actions');if(controls){const msg=document.createElement('p');msg.className='alert';msg.textContent=e.message;controls.prepend(msg)}}
@@ -233,7 +251,7 @@
     if(!player||!state.runId||state.synced)return;
     const rows=getQueue(player.name);
     if(!rows.some(row=>row.id===state.runId)){
-      rows.push({id:state.runId,moves:state.tape,difficulty:state.difficulty,pace:state.mode});
+      rows.push({id:state.runId,moves:state.tape,difficulty:state.difficulty});
       memoryOK=storeQueue(player.name,rows);
     }
   }
@@ -266,13 +284,13 @@
         }
         storeQueue(owner,getQueue(owner).filter(x=>x.id!==row.id));
         if(ticket!==auth)break;
-        inFlightMine.delete(row.difficulty+'.'+row.pace);
-        if(row.difficulty===difficulty)best[row.pace]=Math.max(best[row.pace]||0,data.score);
+        inFlightMine.delete(row.difficulty);
+        best[row.difficulty]=Math.max(best[row.difficulty]||0,data.score);
         if(s.runId===row.id){
           s.synced=true;
           if(data.score!==s.score){s.score=data.score;s.collection=data.equipment}
           if(page?.kind==='over')drawPage();
-        }else if(playing && s.difficulty===row.difficulty && s.mode===row.pace){
+        }else if(playing && s.difficulty===row.difficulty){
           previousBest=Math.max(previousBest,data.score);renderHeader();
         }
       }
@@ -287,28 +305,24 @@
 
   // 刚切换难度时可以立即开局。大厅和对局共用同一条在途请求。
   const inFlightMine=new Map();
-  function personalScores(level,mode){
-    const key=level+'.'+mode, active=inFlightMine.get(key);
+  function personalScores(level){
+    const key=level,active=inFlightMine.get(key);
     if(active?.auth===ticket)return active.promise;
-    const promise=cloud('scores',{difficulty:level,pace:mode,scope:'mine'}).finally(()=>{
+    const promise=cloud('scores',{difficulty:level,scope:'mine'}).finally(()=>{
       if(inFlightMine.get(key)?.promise===promise)inFlightMine.delete(key);
     });
     inFlightMine.set(key,{auth:ticket,promise});
     return promise;
   }
-  async function updatePeak(mode){
+  async function updatePeak(){
     const auth=ticket,level=difficulty,initial=s;
     try{
-      const row=await personalScores(level,mode);
-      if(auth!==ticket || difficulty!==level || !player)return;
-      best[mode]=Math.max(best[mode]||0,row.entries[0]?.score||0);
-      if(playing && s===initial && s.mode===mode && !s.synced){
-        previousBest=Math.max(previousBest,best[mode]);renderHeader();
+      const row=await personalScores(level);
+      if(auth!==ticket||difficulty!==level||!player)return;
+      best[level]=Math.max(best[level]||0,row.entries[0]?.score||0);
+      if(playing&&s===initial&&!s.synced){
+        previousBest=Math.max(previousBest,best[level]);renderHeader();
         if(page?.kind==='over')drawPage();
-      }
-      if(page?.kind==='mode'){
-        const label=box.querySelector('[data-peak="'+mode+'"]');
-        if(label)label.textContent='最高 '+fmt(best[mode])+' 分';
       }
     }catch{/* 网络恢复后从大厅重试，进行中的游戏不受影响。 */}
   }
@@ -341,16 +355,16 @@
   }
   async function loadScores(){
     if(!player||playing)return;
-    const rev=++revision,selection={difficulty,pace},cursor=pages.at(-1);
+    const rev=++revision,selection={difficulty},cursor=pages.at(-1);
     scorePage=null;el('pagination').innerHTML='';
     el('scores').innerHTML='<div class="no-scores">正在读取成绩…</div>';
-    const fetchMine=personalScores(difficulty,pace);
+    const fetchMine=personalScores(difficulty);
     const fetchTable=scope==='mine'?fetchMine:cloud('scores',{...selection,scope,cursor});
     try{
       const [mine,table]=await Promise.all([fetchMine,fetchTable]);
       if(revision!==rev||playing||!player)return;
       const peak=mine.entries[0]?.score||0;
-      best[pace]=Math.max(peak,best[pace]||0);el('profile-best').textContent=fmt(best[pace]);
+      best[difficulty]=Math.max(peak,best[difficulty]||0);el('profile-best').textContent=fmt(best[difficulty]);
       drawScores(table);
     }catch(e){
       if(revision!==rev || !player)return;
@@ -383,20 +397,20 @@
         case 'difficulty':
           if(difficulty===d.level)return;
           difficulty=d.level;best={};el('profile-best').textContent='—';pages=[null];break;
-        case 'pace':
-          if(pace===d.pace)return;
-          pace=d.pace;el('profile-best').textContent='—';pages=[null];break;
         case 'next':if(!scorePage?.next)return;pages.push(scorePage.next);break;
         case 'prev':if(pages.length<=1)return;pages.pop();break;
         case 'reload':pages=[null];break;
-        case 'resume':{const old=savedRun();if(old)play(old);else drawLobby();return}
+        case 'resume':case 'resume-alt':{
+          const found=savedGames().find(g=>g.slot===d.save);
+          await resumeRun(found?.saved,found?.slot);return;
+        }
         case 'confirm-new':confirmNew=true;drawLobby();return;
         case 'cancel-new':confirmNew=false;drawLobby();return;
-        case 'start':await startRun(pace);return;
+        case 'start':await startRun();return;
         case 'retry':flushScores();return;
         case 'legacy':{
           const old=get('run',null);
-          if(G.valid(old)&&!old.over)play({...old,difficulty:'guide',legacy:true});
+          if(G.valid(old)&&!old.over)await resumeRun({...old,difficulty:'guide',legacy:true});
           return;
         }
       }

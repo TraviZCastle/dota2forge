@@ -1,8 +1,44 @@
+  const tradeInfo=el('trade-info'),tradeTip=el('trade-tip');
+  let tradePinned=false,tradeTimer;
+  function closeTrade(){
+    clearTimeout(tradeTimer);tradePinned=false;
+    tradeTip.hidden=true;tradeInfo.setAttribute('aria-expanded','false');
+  }
   function hideTip() {
     clearTimeout(tipTimer);focusedTip=null;tooltip.hidden=true;
+    if(!tradeTip.hidden)closeTrade();
   }
+  function openTrade(pinned=false){
+    if(!playing||modal.open||drag||s.over)return;
+    hideTip();clearTimeout(tradeTimer);
+    tradePinned=pinned;tradeTip.hidden=false;tradeInfo.setAttribute('aria-expanded','true');
+    const b=tradeInfo.getBoundingClientRect(),t=tradeTip.getBoundingClientRect();
+    const above=innerHeight-b.bottom<t.height+14 && b.top>t.height+14;
+    const x=Math.max(8,Math.min(b.left+b.width/2-35,innerWidth-t.width-8));
+    const y=above?b.top-t.height-7:Math.min(b.bottom+7,innerHeight-t.height-8);
+    tradeTip.style.left=x+'px';tradeTip.style.top=Math.max(8,y)+'px';
+    tradeTip.classList.toggle('above',above);
+    tradeTip.style.setProperty('--anchor',(b.left+b.width/2-x)+'px');
+  }
+  function leaveTrade(){
+    clearTimeout(tradeTimer);
+    if(!tradePinned&&!tradeInfo.matches(':focus-visible'))tradeTimer=setTimeout(closeTrade,145);
+  }
+  tradeInfo.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse'&&!tradePinned)openTrade();
+  });
+  tradeInfo.addEventListener('pointerleave',leaveTrade);
+  tradeTip.addEventListener('pointerenter',()=>clearTimeout(tradeTimer));
+  tradeTip.addEventListener('pointerleave',leaveTrade);
+  tradeInfo.addEventListener('focus',()=>{if(tradeInfo.matches(':focus-visible'))openTrade()});
+  tradeInfo.addEventListener('blur',closeTrade);
+  tradeInfo.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(tradePinned)closeTrade();else openTrade(true);
+  });
+  window.addEventListener('resize',hideTip);
   function showTip(node,x,y) {
-    if(!playing||modal.open||drag||recipePress||s.over||!node.isConnected)return;
+    if(!playing||modal.open||drag||recipePress||!tradeTip.hidden||s.over||!node.isConnected)return;
     const id=node.dataset.id,it=items[id];if(!it)return;
     const shopping=node.hasAttribute('data-index');
     const up=[...new Set(uses[id].map(r=>r.id))];
@@ -21,18 +57,18 @@
       if(next.over)risky=endWarning('购买',next.over);
       outcome=preview.events.filter(e=>e.kind==='craft');
     }
-    tooltip.innerHTML='<div class="tip-title"><b>'+it.name+'</b>'+price(shopping?it.price:G.resale(id))+'</div><div class="tip-en">'+esc(it.en)+'</div>'+
+    tooltip.innerHTML='<div class="tip-title"><b>'+it.name+'</b>'+price(shopping?it.price:G.resale(s,+node.dataset.slot))+'</div><div class="tip-en">'+esc(it.en)+'</div>'+
       (risky?'<p class="alert">'+risky+'</p>':scrollText?'<p class="tip-ready">'+scrollText+'</p>':'')+
       (outcome.length?'<p class="tip-ready">买入即合成 '+outcome.map(v=>itemName(v.id)+(v.fee?'（卷轴 '+fmt(v.fee)+'）':'')).join('、')+'</p>':'')+
       (!guided()?'':up.length?'<p>可合成 '+up.map(itemName).join('、')+'</p>':r?'<p>'+r.inputs.map(itemName).join(' + ')+'</p>':'')+
-      '<div class="tip-tip">'+(shopping?(it.crafted?'买入不加分 · 原价回收':'点击购买 · Shift + 点击存入仓库'):(it.crafted?'成品原价回收':'材料半价回收')+' · 右键出售')+'</div>';
+      '<div class="tip-tip">'+(shopping?'点击购买 · Shift + 点击存入仓库':'点选移动 · 右键出售')+'</div>';
     tooltip.hidden=false;
     const bounds=tooltip.getBoundingClientRect();
     tooltip.style.left=Math.max(7,Math.min(x+16,innerWidth-bounds.width-9))+'px';
     tooltip.style.top=Math.max(7,y+24+bounds.height>innerHeight?y-bounds.height-18:y+24)+'px';
   }
   document.addEventListener('pointerover',e=>{
-    if(e.pointerType!=='mouse'||drag||modal.open)return;
+    if(e.pointerType!=='mouse'||drag||modal.open||!tradeTip.hidden)return;
     const node=e.target.closest('.good,.slot.filled');
     if(!node||focusedTip===node)return;
     hideTip();focusedTip=node;
@@ -72,7 +108,7 @@
       blockRelease=true;
       cancelDrag();hideTip();
       if(button.id==='scroll-buy')return previewScroll();
-      if(!guided())return notify('高手模式不显示配方');
+      if(!guided())return notify(levelName(s.difficulty)+'不显示配方');
       const d=button.dataset,key=d.recipe||d.key;
       const id=d.detail||d.stock||d.id||lookup[key]?.id;
       if(id)detail(id,key);
@@ -106,6 +142,12 @@
     el('game').classList.remove('drag-mode');
   }
   document.addEventListener('pointerdown',e=>{
+    if(tradeInfo.contains(e.target)||tradeTip.contains(e.target)){
+      if(tradeTip.contains(e.target))e.preventDefault();
+      blockRelease=false;mutedClick=false;return;
+    }
+    // 触屏点开提示后，第一次点外面只收起提示，避免误买或误卖。
+    if(tradePinned&&e.pointerType==='touch'){closeTrade();blockRelease=true;return}
     unlockAudio();hideTip();
     if(!e.isPrimary){abortPress();return}
     cancelPreview();
@@ -175,7 +217,7 @@
       case 'end':showPage('end');break;
       case 'settle':closePages();run({kind:'settle'});break;
       case 'back':back();break;
-      case 'pause':case 'help':case 'history':case 'mode':case 'restart':case 'resetArt':showPage(a);break;
+      case 'pause':case 'help':case 'history':case 'restart':case 'resetArt':showPage(a);break;
       case 'import':importMessage='';showPage('import');break;
       case 'book':libraryQuery='';libraryFilter='all';showPage('book');break;
       case 'expandGuide':showPage('guide',{filter:'all'});break;
@@ -198,16 +240,11 @@
         run({kind:'scroll',key:chosen.r.key});break;
       }
       case 'sound':toggleSound();break;
-      case 'switchMode':
-        if(data.mode===s.mode){if(s.over)startRun(data.mode);else back()}
-        else if(!s.over && (s.started||s.rolls))showPage('restart',{mode:data.mode});
-        else startRun(data.mode);
-        break;
-      case 'newRun':startRun(data.mode||s.mode);break;
+      case 'newRun':startRun();break;
       case 'refresh':run({kind:'refresh'});break;
       case 'auto':run({kind:'auto',value:!s.auto});break;
       case 'deselect':choose(null);break;
-      case 'sellAll':run({kind:'sellAll'});break;
+      case 'sellAll':if(node.getAttribute('aria-disabled')!=='true')run({kind:'sellAll'});break;
       case 'transfer':transfer();break;
       case 'sell':run({kind:'sell',slot:selected});break;
       case 'inspect':detail(data.detail,data.recipe);break;
@@ -250,6 +287,11 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)back();
   });
   window.addEventListener('keydown',e=>{
+    if(!tradeTip.hidden){
+      if(e.key==='Escape'){e.preventDefault();closeTrade();return}
+      if(!tradeInfo.contains(e.target)||!['Enter',' ','Tab'].includes(e.key))closeTrade();
+    }
+    if(tradeInfo.contains(e.target)&&['Enter',' '].includes(e.key))return;
     if(recipePress)abortPress();else blockRelease=false;
     if(!playing||cloudBusy||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return;
     if(e.target.closest('input,textarea,select')){
@@ -287,17 +329,16 @@
   });
   function freeze() {
     abortPress();cancelDrag();hideTip();save();
-    if(playing && !modal.open && s.started && !s.over && s.mode==='rush')showPage('pause');
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze();lastFrame=performance.now()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()});
   window.addEventListener('blur',freeze);
   window.addEventListener('pagehide',save);
   window.addEventListener('beforeprint',freeze);
+  setLocalArt(localArt);
   initLobby();
   A.restore().then(images=>{
     if(updating||Object.keys(localArt).length)return;
-    localArt=images;art={...artBuiltIn,...localArt};if(playing)render();
+    setLocalArt(images);if(playing)render();
     if(page && ['book','detail','history','import','store'].includes(page.kind))drawPage();
   });
-  requestAnimationFrame(clock);
 })();

@@ -78,11 +78,9 @@
           <div class="play-settings">
             <h2>选择难度</h2>
             <div class="difficulties" id="difficulty">
-              <button data-home="difficulty" data-level="guide"><svg class="ic"><use href="#i-book"></use></svg><strong>指引模式</strong><small>显示推荐配方和材料提示</small></button>
-              <button data-home="difficulty" data-level="expert"><svg class="ic"><use href="#i-blades"></use></svg><strong>高手模式</strong><small>隐藏配方和合成提示</small></button>
+              <button data-home="difficulty" data-level="guide"><img class="rank-medal" alt="" draggable="false"><strong>中军模式</strong><small>显示推荐配方和材料提示</small></button>
+              <button data-home="difficulty" data-level="expert"><img class="rank-medal" alt="" draggable="false"><strong>冠绝模式</strong><small>隐藏配方和合成提示</small></button>
             </div>
-            <div class="pace-row"><span>进货节奏</span><div class="segmented"><button data-home="pace" data-pace="rush">限时</button><button data-home="pace" data-pace="calm">悠闲</button></div></div>
-            <p id="pace-note"></p>
             <div id="lobby-run"></div>
             <div id="lobby-note" role="status" class="status-text"></div>
           </div>
@@ -92,7 +90,7 @@
             <div class="tabs"><button data-home="scope" data-scope="all">排行榜</button><button data-home="scope" data-scope="mine">历史记录</button></div>
             <button class="tool" data-home="reload" aria-label="刷新成绩" title="刷新成绩"><svg class="ic"><use href="#i-refresh"></use></svg></button>
           </div>
-          <div class="rank-mode"><div class="segmented"><button data-home="difficulty" data-level="guide">指引模式</button><button data-home="difficulty" data-level="expert">高手模式</button></div><span id="rank-label"></span></div>
+          <div class="rank-mode"><div class="segmented"><button data-home="difficulty" data-level="guide"><img class="rank-medal" alt="" draggable="false">中军模式</button><button data-home="difficulty" data-level="expert"><img class="rank-medal" alt="" draggable="false">冠绝模式</button></div><span id="rank-label"></span></div>
           <div id="scores" aria-live="polite"></div>
           <div id="pagination"></div>
         </section>
@@ -103,7 +101,7 @@
     <header class="top">
       <div class="identity">
         <svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><use href="#seal-art"></use></svg>
-        <div><h1>遗迹熔炉</h1><div class="sublogo">DOTA 2<span></span><b id="current-level">指引模式</b></div></div>
+        <div><h1>遗迹熔炉</h1><div class="sublogo">DOTA 2<span></span><b id="current-level">中军模式</b></div></div>
       </div>
       <div class="meters">
         <div class="meter cash"><svg class="gem"><use href="#purse-art"></use></svg><div><small>持有金币</small><b id="gold">3,000</b></div></div>
@@ -123,8 +121,8 @@
         <section class="market panel zone">
           <div class="zone-head">
             <h2><svg class="ic"><use href="#i-shop"></use></svg>装备商店</h2>
+            <button type="button" id="trade-info" aria-label="买卖规则" aria-describedby="trade-tip" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg></button>
             <button data-action="store" class="text-button store-link" aria-label="全部商品" title="查看全部商品（S）">全部商品<svg class="ic"><use href="#i-right"></use></svg></button>
-            <span id="stock-level" class="stock-level"></span>
             <button data-action="refresh" id="roll" class="refresh" title="刷新货架（R）"></button>
           </div>
           <div class="row wares" id="shop"></div>
@@ -152,34 +150,31 @@
           <div id="selection"></div>
         </div>
       </section>
-      <aside class="side" aria-label="计时与合成指引">
-        <section class="watch panel" id="watch">
-          <canvas id="smith" aria-hidden="true"></canvas>
-          <div class="watch-main">
-            <div class="watch-head"><button id="mode" data-action="mode" aria-label="选择游戏模式"></button></div>
-            <div class="watch-time"><strong id="time">15</strong><small id="clock-label">秒</small></div>
-            <div class="watch-sub" id="watch-sub"></div>
-          </div>
-          <div class="incoming-row"><span id="watch-head"></span><div id="incoming"></div></div>
-          <div class="clock-track"><div id="progress"></div></div>
-        </section>
+      <aside class="side" aria-label="合成与战绩">
         <section class="guide panel">
           <div class="guide-head"><h2><svg class="ic"><use href="#i-book"></use></svg>合成指引</h2><button data-action="expandGuide" id="expand-guide" class="text-button" aria-label="展开合成指引" aria-haspopup="dialog">展开<svg class="ic"><use href="#i-expand"></use></svg></button></div>
           <div id="recommendations"></div>
+          <div class="guide-art" aria-hidden="true"><canvas id="smith"></canvas></div>
           <div class="legend">
             <span><i class="present"></i>已持有</span>
             <span><i class="available"></i>货架有售</span>
-            <span><i class="lacking"></i>待收集</span>
           </div>
         </section>
         <section class="live-stats panel" id="live-stats" hidden></section>
         <button class="history panel" id="summary" data-action="history" aria-label="本局交易明细"></button>
       </aside>
     </div>
+    <div id="milestone" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="underbar"><span id="footnote"></span><span id="session-note"></span></div>
   </main>
   <div id="fx" aria-hidden="true"></div>
   <aside id="tooltip" role="tooltip" hidden></aside>
+  <aside id="trade-tip" role="tooltip" hidden>
+    <h3>买卖规则</h3>
+    <div><svg class="ic" aria-hidden="true"><use href="#i-shop"></use></svg>商店购入<strong>半价卖出</strong></div>
+    <div><svg class="ic" aria-hidden="true"><use href="#i-star"></use></svg>自己合成<strong>原价卖出</strong></div>
+    <footer>批量只卖背包里自己合成的装备</footer>
+  </aside>
   <dialog id="modal" aria-labelledby="modal-title"><div id="dialog-body"></div></dialog>
   <input id="picks" type="file" accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.zip" multiple hidden>
   <input id="directory" type="file" webkitdirectory multiple hidden>

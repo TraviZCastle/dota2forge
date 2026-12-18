@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto');
 const {pathToFileURL}=require('node:url'), deps=require('../tools/dev-deps.cjs');
 const {chromium}=deps('playwright');
-const root=path.resolve(__dirname,'..'), qa=path.join(root,'qa'), file=pathToFileURL(path.join(root,'index.html')).href;
-const issues=[],reports=[],mock=require('./fixture.cjs');
+const root=path.resolve(__dirname,'..'), qa=path.join(root,'qa');
+const issues=[],reports=[],mock=require('./fixture.cjs'),file=mock.file;
 function log(t){console.log(t);reports.push(t)}
 async function create(browser,width=1440,height=900,mobile=false){
  const context=await browser.newContext({offline:true,viewport:{width,height},deviceScaleFactor:1,locale:'zh-CN',reducedMotion:mobile?'reduce':'no-preference',isMobile:mobile,hasTouch:mobile,acceptDownloads:true});
@@ -12,11 +12,11 @@ async function create(browser,width=1440,height=900,mobile=false){
  page.on('pageerror',err=>issues.push(String(err)));
  page.on('console',m=>{if(m.type()==='error')issues.push(m.text())});
  page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==mock.endpoint)issues.push(r.url())});
- const stub=await mock.attach(page);stub.nextSeed=114408;await mock.enter(page,file);
+ const stub=await mock.attach(page);stub.nextSeed=249548;await mock.enter(page,file);
  const L=sel=>page.locator(sel),click=async sel=>mobile?await L(sel).first().tap():await L(sel).first().click();
  const act=async a=>{await click('[data-action="'+a+'"]');if(a==='newRun')await L('#modal').waitFor({state:'hidden'})};
  const hot=key=>page.keyboard.press(key);
- const state=()=>page.evaluate(()=>{const pace=document.querySelector('#mode').innerText.includes('限时')?'rush':'calm';const k=Object.keys(localStorage).find(x=>x.endsWith('.run.guide.'+pace));return JSON.parse(localStorage.getItem(k))});
+ const state=()=>page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.endsWith('.run.guide.calm'));return JSON.parse(localStorage.getItem(k))});
  const close=()=>click('#modal [data-action=close]');
  const snap=async name=>{
    await page.mouse.move(0,0);
@@ -49,17 +49,20 @@ async function main(browser) {
    const id=audit.bySlug[it.slug]||'recipe',a=it.asset;
    assert.deepEqual(audit.hash[id],[a.width,a.height,a.sha256],it.slug);
  }
- log('所有 191 件物品和卷轴的 PNG 均可解码，尺寸和 SHA-256 完全匹配');
+ const medals=require('../assets/ranks/manifest.json');
+ for(const [id,meta] of Object.entries(medals))assert.deepEqual(audit.hash[id],[meta.width,meta.height,meta.sha256],id);
+ log('191 件物品、卷轴和两枚段位徽章的 PNG 均可解码，尺寸和 SHA-256 完全匹配');
  assert.equal(await L('[data-recipe="power_treads:0"]').count(),0);
  assert.match(await L('#bonus-label').innerText(),/15%/);await snap('start');
- const untouched=await state();assert(untouched.shop.every(id=>ForgeGame.cost(id)<500));
+ const untouched=await state();assert(untouched.shop.every(id=>ForgeGame.cost(id)<1000));
  await hot('s');assert.equal(await L('.stock-good').count(),103);
  assert.equal(await L('[data-order],[data-action=order],#store-zone').count(),0);
  assert.equal(await L('[data-stock=tpscroll],[data-stock=ward_observer],[data-stock=gem],[data-stock=recipe]').count(),0);
  assert.equal(await L('[data-stock=blood_grenade]').count(),1);
- assert.equal(await L('.stock-good.locked').count(),75);assert.equal(await L('.stock-good.on-shelf').count(),6);
- assert.equal(await L('.store-group').count(),5);assert.equal(await L('.tier-step').count(),6);
- await click('[data-stock=boots]');assert.match(await L('#stock-info').innerText(),/1,000 分解锁/);
+ assert.equal(await L('.stock-good.locked').count(),60);assert.equal(await L('.stock-good.on-shelf').count(),6);
+ assert.equal(await L('.store-group').count(),5);assert.equal(await L('.tier-step,#stock-level').count(),0);
+ assert.doesNotMatch(await L('#modal').innerText(),/%|概率|下一档/);
+ await click('[data-stock=ogre_axe]');assert.match(await L('#stock-info').innerText(),/10,000 分解锁/);
  await snap('stock-readonly');
  await L('#shop-query').fill('树枝');assert.equal(await L('.stock-good').count(),1);
  await click('[data-stock=branches]');await L('#shop-query').press('Enter');
@@ -72,7 +75,7 @@ async function main(browser) {
  assert.equal((await state()).gold,2945);assert.equal((await state()).board[0],'branches');
  await L('[data-slot="0"]').click({button:'right'});assert.equal((await state()).gold,2973);
  await act('pause');const before=await state();await page.waitForTimeout(660);const after=await state();
- assert.equal(before.remaining,after.remaining);await act('restart');await act('newRun');
+ assert.deepEqual(before,after);await act('restart');await act('newRun');
  log('103 件商品只读，搜索回车、图鉴和配方不能购买，货架快捷键可入库，右键半价、暂停和重开正常');
  const beforeRoll=await state();
  assert.equal(await L('#roll .price-tag').innerText(),'100');
@@ -101,7 +104,6 @@ async function main(browser) {
  await close();
  log('按钮和快捷键刷新各扣 100 金、合成与成品原价、读档、图鉴搜索、配方追踪和动力鞋分支');
  await newGame();
- await click('#mode');await click('[data-mode=calm]');await L('#modal').waitFor({state:'hidden'});
  const first=(await state()).shop[0];
  await L('.good').first().dragTo(L('[data-slot="4"]'),{steps:10});
  assert.equal((await state()).board[4],first);
@@ -117,11 +119,11 @@ async function main(browser) {
  await L('.slot.product').first().dragTo(L('[data-sell]'),{steps:10});
  assert.equal((await state()).gold,3076);
  log('鼠标拖放购买、跨排移动、拖到售卖区、卷轴费用和四舍五入后 76 金奖励');
- await newGame(114408);await buy('gloves');
+ await newGame(249548);await buy('gloves');
  await hot('b');await L('#query').fill('迈达斯之手');await click('#catalog [data-detail=hand_of_midas]');
  await click('#modal [data-action=scroll]');assert.equal((await state()).board[6],'hand_of_midas');
- assert.equal((await state()).gold,1130);assert.match(await L('#stock-level').innerText(),/3,000/);
- for(const id of ['belt_of_strength','branches'])await L('.good[data-id='+id+']').first().click({modifiers:['Shift']});
+ assert.equal((await state()).gold,1130);assert.equal(await L('#milestone').textContent(),'');
+ for(const id of ['mantle','branches'])await L('.good[data-id='+id+']').first().click({modifiers:['Shift']});
  assert.equal(await L('#target,.target-choice').count(),0);await buy('gauntlets');await buy('circlet');
  await page.waitForTimeout(900);await snap('in-game');
  await act('history');await snap('history');await close();
@@ -143,7 +145,7 @@ async function main(browser) {
  assert.equal((await state()).pinned,null);assert.equal((await state()).score,505);
  await page.waitForTimeout(850);assert.equal(await L('#fx i').count(),0);
  log('追踪目标、完成后自动取消追踪、动画清理');
- await newGame(31);
+ await newGame(79);
  for(let i=0;i<12;i++){
    const current=await state();assert.equal(current.board.filter(Boolean).length,i);
    const costs=current.shop.map(ForgeGame.cost);
@@ -157,6 +159,8 @@ async function main(browser) {
  log('十二格全满、现金清零、结算弹窗和再来一局');
  await act('help');await act('import');
  assert.equal(await L('.art-map').count(),191);
+ assert.equal(await L('.rank-choice').count(),2);
+ assert.match(await L('.dialog-import .collection-header').innerText(),/191 \/ 191/);
  const JSZip=deps('jszip'),zip=new JSZip();
  const boots=fs.readFileSync(path.join(root,'assets/original/boots_of_speed.png'));
  const belt=fs.readFileSync(path.join(root,'assets/original/belt_of_strength.png'));
@@ -164,6 +168,17 @@ async function main(browser) {
  zip.file('items/item_belt_of_strength.png',belt);
  zip.file('items/other.png',boots);
  const buffer=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
+ const rankMatches=()=>page.evaluate(()=>{
+   const source=JSON.parse(document.getElementById('art-data').textContent);
+   return ['guide','expert'].map(level=>Array.from(document.querySelectorAll('#lobby [data-level='+level+'] .rank-medal')).every(img=>img.src===source['rank_'+level]));
+ });
+ assert.deepEqual(await rankMatches(),[true,true]);
+ const chooseMedal=page.waitForEvent('filechooser');await click('.rank-choice[data-id=rank_guide]');
+ await (await chooseMedal).setFiles({name:'custom.png',mimeType:'image/png',buffer:belt});
+ await page.waitForFunction(()=>document.querySelector('#art-status')?.innerText.includes('已导入 1 张'));
+ assert.deepEqual(await rankMatches(),[false,true]);
+ await act('undoArt');await page.waitForFunction(()=>document.querySelector('#art-status')?.innerText.includes('已恢复'));
+ assert.deepEqual(await rankMatches(),[true,true]);
  await L('#picks').setInputFiles({name:'test.zip',mimeType:'application/zip',buffer});
  await page.waitForFunction(()=>document.querySelector('#art-status')?.innerText.includes('已导入 2 张'));
  await act('close');
@@ -176,6 +191,7 @@ async function main(browser) {
  const savePromise=page.waitForEvent('download');
  await act('pack');const exported=await savePromise, target=path.join(qa,'local-export-test.html');
  await exported.saveAs(target);await mock.enter(page,pathToFileURL(target).href);
+ assert.deepEqual(await rankMatches(),[true,true]);
  assert.equal(await L('.good img').count(),6);
  const initial=await state(),price=await page.evaluate(id=>ForgeGame.cost(id),initial.shop[0]);
  await hot('1');assert.equal((await state()).gold,3000-price);
@@ -185,8 +201,7 @@ async function main(browser) {
 }
 async function phone(browser){
  const {page,context,L,click,act,hot,state,close,snap,buy,newGame,stub}=await create(browser,390,844,true);
- await snap('mobile');stub.nextSeed=425;
- await click('#mode');await click('[data-mode=calm]');await L('#modal').waitFor({state:'hidden'});
+ await snap('mobile');await newGame(425);
  for(const id of ['orb_of_frost','blight_stone','slippers','slippers']){
    await buy(id);await click('#forge .slot.filled');await act('transfer');
  }
@@ -195,28 +210,27 @@ async function phone(browser){
  await click('[data-recipe="orb_of_corrosion:0"]');assert.equal((await state()).score,880);
  await click('.slot.product');await snap('mobile-selected');await act('transfer');await click('#stash .slot.filled');
  await act('sell');assert.equal((await state()).gold,3132);
- await act('store');await click('[data-stock=void_stone]');assert.match(await L('#stock-info').innerText(),/1,000/);
+ await act('store');await click('[data-stock=broadsword]');assert.match(await L('#stock-info').innerText(),/10,000/);
  assert.equal((await state()).gold,3132);await click('#modal [data-action=close]');
  await act('book');await snap('mobile-book');await L('#query').fill('神杖');await click('#catalog [data-detail=ultimate_scepter]');await snap('mobile-detail');
  await close();await act('help');await snap('mobile-help');await close();
  await context.close();log('触屏购买入库、调入合成、换排、单件出售、材料只读和图鉴详情');
 }
-async function waitForDrop(browser) {
- const {context,hot,state,page}=await create(browser,1200,760);
- await hot('2');
- const purchased=await state(),next=await page.evaluate(s=>ForgeGame.incoming(s),purchased);
- const cost=await page.evaluate(id=>ForgeGame.cost(id),next.id);
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(x=>x.endsWith('.run.guide.rush'))))?.falls>=1,null,{timeout:23000});
- const s=await state();assert.equal(s.bought,2);assert.equal(s.falls,1);assert.equal(s.gold,purchased.gold-cost);assert.equal(s.board[7],next.id);
- await context.close();log('限时模式真实经过 15 秒，按预览自动买入第一件可负担原料并准确扣款');
+async function waitWithoutPurchase(browser) {
+ const {context,hot,state,page,L}=await create(browser,1200,760);
+ await hot('2');const purchased=await state();
+ assert.equal(await L('#mode,#watch,#progress,[data-pace],.incoming-tag').count(),0);
+ await page.waitForTimeout(16200);
+ assert.deepEqual(await state(),purchased);
+ await context.close();log('首购后静置超过原 15 秒进货间隔，余额、货架、背包和操作记录均不变');
 }
 (async()=>{
  const browser=await chromium.launch({channel:process.env.PW_CHANNEL||'chrome',headless:true});
- const run=process.argv[2];
+ const run=process.argv.slice(2).find(x=>x!=='--web');
  try{
    if(!run||run==='desktop')await main(browser);
    if(!run||run==='mobile')await phone(browser);
-   if(!run||run==='timer')await waitForDrop(browser);
+   if(!run||run==='manual')await waitWithoutPurchase(browser);
    assert.deepEqual(issues,[]);
    console.log('离线界面回归通过，测试接口外无资源请求，未发现网页错误');
    if(!run)fs.writeFileSync(path.join(qa,'browser-report.json'),JSON.stringify({browser:browser.version(),source:'离线 UI 回归，使用内存接口',verified:reports,issues},null,2)+'\n');

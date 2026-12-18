@@ -3,7 +3,7 @@ const crypto=require('node:crypto');
 const {endpoint}=require('../cloud/config.json');
 require('../src/items.js');require('../src/engine.js');
 const G=ForgeGame;
-const oldRules=Object.fromEntries([1,2,3,4,5].map(n=>{
+const oldRules=Object.fromEntries([1,2,3,4,5,6].map(n=>{
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../cloud/engine-v'+n+'.js'),'utf8');
  return [n,require('node:vm').runInNewContext(source+'\nglobalThis.ForgeGame',{ForgeDB})];
 }));
@@ -35,10 +35,18 @@ async function attach(page,shared){
    }
    if(b.op==='start'){
      if(b.ruleVersion!==G.RULES.version)return send({error:'游戏规则版本不匹配'},409);
-     const run={id:crypto.randomUUID(),rule_version:G.RULES.version,seed:state.nextSeed??(state.seed+state.count++),difficulty:b.difficulty,pace:b.pace,auto:b.auto};
+     if(b.pace!==undefined&&b.pace!=='calm')return send({error:'开局参数无效'},400);
+     const run={id:crypto.randomUUID(),rule_version:G.RULES.version,seed:state.nextSeed??(state.seed+state.count++),difficulty:b.difficulty,pace:'calm',auto:b.auto};
      state.nextSeed=null;
      state.byId.set(run.id,{...run,name});
      return send(run);
+   }
+   if(b.op==='origins'){
+     if(state.failOrigins)return route.abort('internetdisconnected');
+     const run=state.byId.get(b.id);
+     if(run?.name!==name)return send({error:'对局编号不匹配'},404);
+     const forged=G.legacySources(run,b.moves,state.oldRules);
+     return forged?send({forged}):send({error:'未能恢复本局'},422);
    }
    if(b.op==='finish'){
      if(state.failFinish)return route.abort('internetdisconnected');
@@ -52,7 +60,7 @@ async function attach(page,shared){
    }
    if(b.op==='scores'){
      if(state.readDelay)await new Promise(resolve=>setTimeout(resolve,state.readDelay));
-     const rows=state.rows.filter(r=>(b.scope==='all'||name===r.name)&&r.difficulty===b.difficulty&&r.pace===b.pace).sort((a,b)=>b.score-a.score);
+     const rows=state.rows.filter(r=>(b.scope==='all'||name===r.name)&&r.difficulty===b.difficulty).sort((a,b)=>b.score-a.score||b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
      const offset=b.cursor?.n||0,next=b.scope==='all'&&rows.length>offset+10?{n:offset+10}:null;
      return send({entries:rows.slice(offset,offset+10),next});
    }
@@ -75,4 +83,6 @@ async function enter(page,file){
  await page.locator('[data-home=start]').click();
  await page.locator('#game').waitFor();
 }
-module.exports={attach,enter,sign,endpoint,oldRules};
+// --web 仍断网运行，读取本地 dist 构建，避免覆盖正在使用的单文件版。
+const file=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,process.argv.includes('--web')?'../dist/index.html':'../index.html')).href;
+module.exports={attach,enter,sign,endpoint,oldRules,file};

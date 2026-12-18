@@ -1,8 +1,8 @@
 // 确认小窗口中常用弹窗、长装备名称、排行榜展开与结算流程都可操作。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {pathToFileURL}=require('node:url'),mock=require('./fixture.cjs');
+const mock=require('./fixture.cjs');
 const {chromium}=require('../tools/dev-deps.cjs')('playwright');
-const qa=path.resolve(__dirname,'../qa'),file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const qa=path.resolve(__dirname,'../qa'),file=mock.file;
 const points=['320x568','390x844','640x360','844x390','690x900','691x900','740x1024','741x1024','768x1024','950x680','1024x768','1440x900'];
 const warnings=[],failures=[],checks=[];
 (async()=>{
@@ -28,7 +28,7 @@ const warnings=[],failures=[],checks=[];
             const x=nodes.map(el=>el.getBoundingClientRect().left);
             if(Math.max(...x)-Math.min(...x)>.5)offsets.push('左边线偏移 '+nodes.map((el,i)=>(el.className||el.tagName)+' '+x[i].toFixed(2)).join(', '));
           }
-          if(innerWidth<=950&&target.id==='game'&&target.querySelector('.guide:not([hidden])')){
+          if(innerWidth<=950&&target.id==='game'&&target.querySelector('.guide:not([hidden]) .item-line')){
             const nodes=selector=>[...target.querySelectorAll(selector)];
             const header=target.querySelector('.guide-head h2'),first=target.querySelector('#recommendations .item-line');
             const parts=nodes('#recommendations .part:first-child');
@@ -60,7 +60,7 @@ const warnings=[],failures=[],checks=[];
     await page.goto(file);await click('[data-op=register]');
     await verify('创建账号',{'844x390':'landscape-register'});
     await click('[data-op=login]');await mock.sign(page);
-    await click('[data-pace=calm]');await verify('游戏大厅',{'844x390':'landscape-lobby','640x360':'compact-lobby'});await home('start');await loc('#game').waitFor();
+    server.nextSeed=31;await verify('游戏大厅',{'844x390':'landscape-lobby','640x360':'compact-lobby'});await home('start');await loc('#game').waitFor();
     await act('store');await verify('只读商品清单',{'640x360':'landscape-store','1440x900':'shop','390x844':'mobile-shop'});
     await click('[data-stock=tiara_of_selemene]');await verify('查看锁定材料',{'320x568':'small-stock','1280x720':'stock-info'});
     await click('#modal [data-action=close]');

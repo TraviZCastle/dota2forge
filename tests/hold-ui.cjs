@@ -1,11 +1,11 @@
 // 在实际打包页面上发送鼠标和触屏输入，确认按住图标只查看、松手不购买。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {pathToFileURL}=require('node:url'),mock=require('./fixture.cjs');
+const mock=require('./fixture.cjs');
 const {chromium}=require('../tools/dev-deps.cjs')('playwright');
-const qa=path.resolve(__dirname,'../qa'),file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const qa=path.resolve(__dirname,'../qa'),file=mock.file;
 const verified=[],issues=[];
 const scenarios=[
-  ['desktop',31,1366,768],['touch',31,320,568],['multiple',53398,390,844],
+  ['desktop',31,1366,768],['touch',31,320,568],['multiple',66480,390,844],
   ['stock',824,390,844],['expert',31,390,844]
 ];
 async function check(browser,[name,seed,width,height]){
@@ -18,10 +18,8 @@ async function check(browser,[name,seed,width,height]){
  const el=q=>page.locator(q).first(),click=q=>mobile?el(q).tap():el(q).click();
  const key=k=>page.keyboard.press(k),action=a=>click('[data-action="'+a+'"]');
  const close=async()=>{await click('#modal [data-action=close]');await el('#modal').waitFor({state:'hidden'})};
- // 自动保存会在动画帧更新已用时间，比较全部操作和经济数据时忽略此字段。
  const read=()=>page.evaluate(mode=>{
    const state=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('.run.'+mode+'.calm'))));
-   if(state)delete state.elapsed;
    return state;
  },expert?'expert':'guide');
  const snap=async stage=>page.screenshot({path:path.join(qa,'hold-'+stage+'.png')});
@@ -71,7 +69,7 @@ async function check(browser,[name,seed,width,height]){
  try{
    await page.goto(file);await mock.sign(page);
    if(expert)await click('#difficulty [data-level=expert]');
-   await click('[data-pace=calm]');await click('[data-home=start]');await el('#game').waitFor();
+   await click('[data-home=start]');await el('#game').waitFor();
    const before=await read();
    await line();
    if(!expert)await parts('#recommendations');
@@ -81,7 +79,7 @@ async function check(browser,[name,seed,width,height]){
      assert.equal(await el('#modal-title').innerText(),'合成配方');
      assert.equal(await el('.detail-title h3').innerText(),'恢复头巾');
      assert.equal(await page.locator('.parts-list .part-line').count(),1);
-     assert.match(await el('.explain-box').innerText(),/直购不计分/);
+     assert.doesNotMatch(await el('.explain-box').innerText(),/直购不计分|原价|半价|回收/);
      await close();assert.deepEqual(await read(),before);
      await action('store');
      assert.equal(await el('#stock-count').innerText(),'103 件');
@@ -102,10 +100,11 @@ async function check(browser,[name,seed,width,height]){
      await hold('#forge .slot.filled .art');
      assert.equal(await el('.detail-title h3').innerText(),'恢复头巾');await close();
      assert.deepEqual(await read(),bought);
-     await action('sellAll');assert.equal((await read()).gold,3000);
+     assert.equal(await el('[data-action="sellAll"]').getAttribute('aria-disabled'),'true');
+     await click('#forge .slot.filled');await action('sell');assert.equal((await read()).gold,2788);
      await hold('#recommendations .item-line .art');
      assert.equal(await el('#modal-title').innerText(),'合成配方');await close();
-     verified.push('手机长按在售和持有的成品只看配方，全商品清单只读，散花可搜到散华，恢复头巾原价买卖不加分');
+     verified.push('手机长按在售和持有的成品只看配方，全商品清单只读，散花可搜到散华，购买恢复头巾不加分，批量出售不可用，单卖回收 213 金');
    }else if(name==='multiple'){
      for(const i of [3,0,5])await click('.good[data-index="'+i+'"]');
      const ready=await read();await line();await hold('#scroll-buy .scroll-art');
@@ -137,7 +136,7 @@ async function check(browser,[name,seed,width,height]){
        await hold('.scroll-option .art');assert.deepEqual(await read(),ready);
        assert.doesNotMatch(await el('#modal').innerText(),/力量手套|圆环|合成配方/);
        await click('.scroll-option');
-       verified.push('高手模式长按无材料提示且不误购，仍可确认选择');
+       verified.push('冠绝模式长按无材料提示且不误购，仍可确认选择');
      }else{
        assert.equal(await el('#scroll-buy').getAttribute('data-key'),'bracer:0');
        await parts('#recommendations');

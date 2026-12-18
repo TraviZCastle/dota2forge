@@ -1,8 +1,8 @@
 // 本地隔离测试，使用内存接口。覆盖浏览器权限、过期、网络重试与跨标签页退出。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {pathToFileURL}=require('node:url'),mock=require('./fixture.cjs');
+const mock=require('./fixture.cjs');
 const {chromium}=require('../tools/dev-deps.cjs')('playwright');
-const qa=path.resolve(__dirname,'../qa'),file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const qa=path.resolve(__dirname,'../qa'),file=mock.file;
 const checks=[],issues=[],pass=label=>{console.log(label);checks.push(label)};
 const account='测试熔炉',password='offline-check-1234';
 (async()=>{
@@ -66,7 +66,7 @@ const account='测试熔炉',password='offline-check-1234';
    await sign(p,true,true);await lobby(p);assert(await hasMarker(p));assert(!await hasTab(p));
    const data=await p.evaluate(()=>JSON.stringify([localStorage,sessionStorage]));
    assert(!data.includes(password));for(const key of server.users.keys())assert(!data.includes(key));
-   await p.locator('[data-pace=calm]').click();await p.locator('[data-home=start]').click();await p.locator('#game').waitFor();
+   await p.locator('[data-home=start]').click();await p.locator('#game').waitFor();
    await p.keyboard.press('1');await p.close();
    const pos=server.calls.length;
    p=await open();await lobby(p);assert(!await p.evaluate(()=>window.signVisible));

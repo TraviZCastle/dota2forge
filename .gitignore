@@ -1,6 +1,7 @@
 # Local build, development tools and QA results
 /index.html
 /dist/
+/preview/
 /qa/
 /LOCAL.md
 /.vercel/
@@ -21,6 +22,7 @@ node_modules/
 !/cloud/engine-v3.js
 !/cloud/engine-v4.js
 !/cloud/engine-v5.js
+!/cloud/engine-v6.js
 /docs/*
 !/docs/icon-names.csv
 /tools/*
@@ -40,6 +42,7 @@ node_modules/
 !/tests/shop-ui.cjs
 !/tests/scroll-ui.cjs
 !/tests/hold-ui.cjs
+!/tests/trade-ui.cjs
 !/tests/details.cjs
 !/tests/screens.cjs
 !/tests/remember.cjs

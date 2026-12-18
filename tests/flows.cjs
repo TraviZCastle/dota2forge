@@ -1,8 +1,8 @@
 // 模拟断网、恢复、同机换号、卷轴分支和小屏边界。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {pathToFileURL}=require('node:url'),{chromium}=require('../tools/dev-deps.cjs')('playwright');
+const {chromium}=require('../tools/dev-deps.cjs')('playwright');
 const mock=require('./fixture.cjs');
-const qa=path.resolve(__dirname,'../qa'),file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const qa=path.resolve(__dirname,'../qa'),file=mock.file;
 const issues=[],checks=[],sizes=[];
 function report(t){checks.push(t);console.log(t)}
 (async()=>{
@@ -40,8 +40,28 @@ function report(t){checks.push(t);console.log(t)}
  await l('#account-name').fill('测试者');await l('#password').fill('my-secret-password');await l('#confirm-password').fill('my-other-password');
  await click('#sign-button');assert.match(await l('#sign-status').innerText(),/不一致/);
  await click('[data-op=login]');await mock.sign(page,'测试玩家中文长名字十九个字补齐长度');
- await click('[data-pace=calm]');await testWidths('大厅');
+ await testWidths('大厅');
+ const difficultyNames=['中军模式','冠绝模式'];
+ assert.deepEqual(await l('#difficulty strong').allTextContents(),difficultyNames);
+ assert.deepEqual(await l('.rank-mode [data-level]').allTextContents(),difficultyNames);
+ for(const level of ['guide','expert']){
+   const buttons=l('[data-home=difficulty][data-level='+level+']');
+   assert.equal(await buttons.count(),2);
+   const badges=await buttons.locator('.rank-medal').evaluateAll(async(list,key)=>{
+     const expected=JSON.parse(document.getElementById('art-data').textContent)['rank_'+key];
+     return Promise.all(list.map(async img=>{
+       await img.decode();return [img.src===expected,img.naturalWidth,img.naturalHeight,img.getBoundingClientRect().width>0];
+     }));
+   },level);
+   assert.deepEqual(badges,[[true,256,256,true],[true,256,256,true]]);
+ }
+ await click('.rank-mode [data-level=expert]');
+ assert.equal(await l('#difficulty [data-level=expert]').getAttribute('aria-pressed'),'true');
+ await click('.rank-mode [data-level=guide]');
+ assert.equal(await l('#difficulty [data-level=guide]').getAttribute('aria-pressed'),'true');
  server.nextSeed=1105;await home('start');await wait('#game');await testWidths('开局');
+ assert.equal(await l('#current-level').textContent(),'中军模式');
+ await act('pause');assert.match(await l('#modal').innerText(),/中军模式/);await key('Escape');
  await buy('ring_of_regen');await buy('gloves');
  for(let i=0;i<5;i++)await key('r');
  assert.equal(await l('#score').innerText(),'0');
@@ -62,7 +82,7 @@ function report(t){checks.push(t);console.log(t)}
  assert.match(await l('.scroll-option').innerText(),/从仓库调入/);assert.equal(await l('#gold').innerText(),'2,705');
  await click('[data-action=buyRecipe][data-key="bracer:0"]');assert.equal(await l('#score').innerText(),'505');
  await act('home');await home('logout');
- await mock.sign(page,'另一个人');await click('[data-pace=calm]');
+ await mock.sign(page,'另一个人');
  assert.equal(await l('[data-home=resume]').count(),0);await home('logout');
  await mock.sign(page,'测试玩家中文长名字十九个字补齐长度');await home('resume');assert.equal(await l('#score').innerText(),'505');
  report('指定卷轴可调入仓库材料，同机换号不展示其他玩家进度，回到原账号能继续');
@@ -70,7 +90,7 @@ function report(t){checks.push(t);console.log(t)}
  await wait('#sync-state [data-action=retry]');await click('#modal [data-action=home]');
  assert.ok((await l('#lobby-note').innerText()).includes('重'));
  await home('logout');server.failFinish=false;
- await mock.sign(page,'另一个人');await click('[data-pace=calm]');assert.equal(server.rows.length,0);await home('logout');
+ await mock.sign(page,'另一个人');assert.equal(server.rows.length,0);await home('logout');
  await mock.sign(page,'测试玩家中文长名字十九个字补齐长度');
  await page.waitForFunction(()=>!!document.querySelector('.all-scores .player-name.self'));
  assert.equal(server.rows.length,1);
@@ -86,6 +106,8 @@ function report(t){checks.push(t);console.log(t)}
  await click('[data-scope=mine]');await wait('.my-scores .score-details');assert.equal(await l('.score-details').count(),1);
  assert.equal(await l('.my-scores .player-name').count(),0);
  server.nextSeed=425;await click('#difficulty [data-level=expert]');await home('start');await wait('#game');
+ assert.equal(await l('#current-level').textContent(),'冠绝模式');
+ await act('help');assert.equal(await l('#modal-title').innerText(),'冠绝模式');await key('Escape');
  await buy('orb_of_frost');await buy('blight_stone');await key('b');
  assert.ok(!await l('#modal').isVisible());
  assert.equal(await l('.rec').count(),0);assert.ok(!await l('#live-stats').isHidden());
@@ -93,22 +115,19 @@ function report(t){checks.push(t);console.log(t)}
  assert.doesNotMatch(await l('#tooltip').innerText(),/可合成|买入即合成|合成材料|动力鞋/);
  await click('[data-slot="6"]');assert.equal(await l('#selection [data-action=inspect]').count(),0);
  await key('Escape');await buy('slippers');await buy('slippers');assert.equal(await l('#score').innerText(),'880');
- await testWidths('高手模式');
- report('全服榜分页，高手模式关闭图鉴、材料提示与悬浮配方，免卷轴配方仍会合成');
+ await testWidths('冠绝模式');
+ report('全服榜分页，冠绝模式关闭图鉴、材料提示与悬浮配方，免卷轴配方仍会合成');
  await act('home');await home('logout');
  const user='弱网测试';
  server.rows.push({name:user,difficulty:'guide',pace:'rush',date:new Date().toISOString(),score:2600,equipment:{power_treads:1}});
  server.rows.push({name:user,difficulty:'guide',pace:'calm',date:new Date().toISOString(),score:8900,equipment:{power_treads:1}});
  server.readDelay=490;
  await mock.sign(page,user);await home('start');await wait('#game');
- await page.waitForFunction(()=>document.getElementById('best').textContent==='2,600');
- await click('#mode');
- await page.waitForFunction(()=>document.querySelector('[data-peak=calm]')?.textContent.includes('8,900'));
- await click('[data-mode=calm]');await l('#modal').waitFor({state:'hidden'});
- assert.equal(await l('#best').innerText(),'8,900');
+ await page.waitForFunction(()=>document.getElementById('best').textContent==='8,900');
+ assert.equal(await page.locator('#mode,.watch,#time').count(),0);
  await key('1');await act('pause');await act('end');await click('.modal-foot [data-action=close]');
  assert.equal(await l('#modal').isVisible(),false);
- report('弱网下直接开局和切换计时节奏时，最高纪录按对应组异步更新，取消结算可直接继续');
+ report('弱网下直接开局，最高纪录按难度汇总原有两组成绩，取消结算可直接继续');
  server.readDelay=0;const attempt=[...server.byId.keys()].at(-1);
  server.rejected.add(attempt);const before=server.rows.length;
  await end();await wait('#sync-state [data-action=retry]');

@@ -1,8 +1,8 @@
-// 固定真实开局种子 53398。浏览器中从六格货架买齐两套共用贤者面具的配方。
+// 固定真实开局种子 66480。浏览器中从六格货架买齐两套共用贤者面具的配方。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {pathToFileURL}=require('node:url'),mock=require('./fixture.cjs');
+const mock=require('./fixture.cjs');
 const {chromium}=require('../tools/dev-deps.cjs')('playwright');
-const qa=path.resolve(__dirname,'../qa'),file=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+const qa=path.resolve(__dirname,'../qa'),file=mock.file;
 const verified=[],issues=[];
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -12,14 +12,14 @@ const verified=[],issues=[];
       const context=await browser.newContext({offline:true,reducedMotion:'reduce',hasTouch:mobile,locale:'zh-CN',viewport:mobile?{width:390,height:844}:{width:1366,height:768}});
       const page=await context.newPage();page.setDefaultTimeout(6000);
       page.on('pageerror',e=>issues.push(e.message));
-      const server=await mock.attach(page);server.nextSeed=53398;
+      const server=await mock.attach(page);server.nextSeed=66480;
       const find=s=>page.locator(s),click=s=>mobile?find(s).first().tap():find(s).first().click();
       const key=k=>page.keyboard.press(k),act=a=>click('[data-action="'+a+'"]');
       const snap=async name=>{await page.mouse.move(0,0);await page.waitForTimeout(230);await page.screenshot({path:path.join(qa,name+'.png'),fullPage:false})};
       const read=()=>page.evaluate(mode=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('.run.'+mode+'.calm')))),expert?'expert':'guide');
       await page.goto(file);await mock.sign(page);
       if(expert)await click('#difficulty [data-level=expert]');
-      await click('[data-pace=calm]');await click('[data-home=start]');await find('#game').waitFor();
+      await click('[data-home=start]');await find('#game').waitFor();
       for(const sel of ['#shop .good','#stash .slot','#forge .slot'])assert.equal(await find(sel).count(),6);
       assert.equal(await find('#target,[data-action=target],.target-choice').count(),0);
       assert.match(await find('.forging h2').innerText(),/背包/);
@@ -38,7 +38,7 @@ const verified=[],issues=[];
       assert.equal(await find('#scroll-buy').getAttribute('aria-haspopup'),'dialog');
       if(!expert){
         if(!mobile)await snap('falcon-board');
-        await act('expandGuide');assert(await find('.guide-grid .rec').count()>3);
+        await act('expandGuide');assert.equal(await find('.guide-grid .rec').count(),3);assert.equal(await find('.guide-grid .missing,.guide-grid .part em').count(),0);
         await click('[data-action=guideFilter][data-filter=ready]');assert.equal(await find('.guide-grid .rec').count(),2);
         await click('.guide-grid [data-recipe="falcon_blade:0"]');
         assert.match(await find('#modal').innerText(),/使用追踪材料/);
@@ -77,7 +77,7 @@ const verified=[],issues=[];
       await page.waitForFunction(()=>document.querySelector('#sync-state')?.innerText.includes('已同步'));
       assert.equal(server.rows.length,1);assert.equal(server.rows[0].score,s.score);
       assert.deepEqual(server.rows[0].equipment,s.collection);
-      verified.push(scenario==='expanded'?'手机展开指引可直接点选猎鹰战刃，一次扣费并合成':expert?'高手模式不提供材料提示，按快捷键选择王者之戒后只消耗贤者面具':'指引模式追踪王者之戒，展开后可选猎鹰战刃，从仓库调入材料并结算');
+      verified.push(scenario==='expanded'?'手机展开指引可直接点选猎鹰战刃，一次扣费并合成':expert?'冠绝模式不提供材料提示，按快捷键选择王者之戒后只消耗贤者面具':'中军模式追踪王者之戒，展开后可选猎鹰战刃，从仓库调入材料并结算');
       await context.close();
     }
     assert.deepEqual(issues,[]);
