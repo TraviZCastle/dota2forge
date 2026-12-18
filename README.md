@@ -1,6 +1,6 @@
-# 遗迹熔炉
+# 遗迹熔炉 · dota2forge
 
-[开始游戏](https://arcane-forge-gamma.vercel.app) · [装备清单](docs/icon-names.csv) · [合成与计分规则](src/engine.js)
+[开始游戏](https://dota2forge.vercel.app) · [装备清单](docs/icon-names.csv) · [合成与计分规则](src/engine.js)
 
 一款以 Dota 2 装备合成为主题的非官方益智小游戏。用开局的 3,000 金币购买材料，安排好五格合成槽和五格仓库，争取在十格全满、破产或卡死前拿到更高的分数。
 
@@ -86,7 +86,7 @@
 
 ## 构建与检查
 
-浏览器直接打开[在线版](https://arcane-forge-gamma.vercel.app)即可游玩。要从源码构建，可在项目根目录使用 Node.js 24 执行以下命令，无需安装额外依赖。
+浏览器直接打开[在线版](https://dota2forge.vercel.app)即可游玩。要从源码构建，可在项目根目录使用 Node.js 24 执行以下命令，无需安装额外依赖。
 
 ```sh
 node tools/build.mjs
