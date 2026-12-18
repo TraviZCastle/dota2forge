@@ -33,7 +33,7 @@ async function create(browser,width=1440,height=900,mobile=false){
 }
 async function main(browser) {
  const {page,context,L,click,act,hot,state,close,snap,buy,newGame}=await create(browser);
- assert.equal(await L('.good').count(),5);assert.equal(await L('#stash .slot').count(),5);assert.equal(await L('#forge .slot').count(),5);
+ assert.equal(await L('.good').count(),6);assert.equal(await L('#stash .slot').count(),6);assert.equal(await L('#forge .slot').count(),6);
  const audit=await page.evaluate(async()=>{
   const src=JSON.parse(document.getElementById('art-data').textContent);
   const hash={};
@@ -57,7 +57,7 @@ async function main(browser) {
  assert.equal(await L('[data-order],[data-action=order],#store-zone').count(),0);
  assert.equal(await L('[data-stock=tpscroll],[data-stock=ward_observer],[data-stock=gem],[data-stock=recipe]').count(),0);
  assert.equal(await L('[data-stock=blood_grenade]').count(),1);
- assert.equal(await L('.stock-good.locked').count(),36);assert.equal(await L('.stock-good.on-shelf').count(),5);
+ assert.equal(await L('.stock-good.locked').count(),36);assert.equal(await L('.stock-good.on-shelf').count(),6);
  assert.equal(await L('.store-group').count(),4);assert.equal(await L('.tier-step').count(),6);
  await click('[data-stock=boots]');assert.match(await L('#stock-info').innerText(),/1,000 分解锁/);
  await snap('stock-readonly');
@@ -119,10 +119,10 @@ async function main(browser) {
  log('鼠标拖放购买、跨排移动、拖到售卖区、卷轴费用和四舍五入后 76 金奖励');
  await newGame(79);await buy('gloves');
  await hot('b');await L('#query').fill('迈达斯之手');await click('#catalog [data-detail=hand_of_midas]');
- await click('#modal [data-action=scroll]');assert.equal((await state()).board[5],'hand_of_midas');
+ await click('#modal [data-action=scroll]');assert.equal((await state()).board[6],'hand_of_midas');
  assert.equal((await state()).gold,1130);assert.match(await L('#stock-level').innerText(),/3,000/);
- await click('#target [data-zone=stash]');await buy('belt_of_strength');await buy('branches');
- await click('#target [data-zone=forge]');await buy('gauntlets');await buy('circlet');
+ for(const id of ['belt_of_strength','branches'])await L('.good[data-id='+id+']').first().click({modifiers:['Shift']});
+ assert.equal(await L('#target,.target-choice').count(),0);await buy('gauntlets');await buy('circlet');
  await page.waitForTimeout(900);await snap('in-game');
  await act('history');await snap('history');await close();
  await newGame();
@@ -144,13 +144,17 @@ async function main(browser) {
  await page.waitForTimeout(850);assert.equal(await L('#fx i').count(),0);
  log('追踪目标、完成后自动取消追踪、动画清理');
  await newGame(6);
- for(const n of '2234455222')await hot(n);
- await L('.dialog-over').waitFor();assert.match(await L('#modal').innerText(),/占满/);
+ for(let i=0;i<12;i++){
+   const current=await state();assert.equal(current.board.filter(Boolean).length,i);
+   const costs=current.shop.map(ForgeGame.cost);
+   await hot(String(costs.indexOf(Math.min(...costs))+1));
+ }
+ await L('.dialog-over').waitFor();assert.match(await L('#modal').innerText(),/十二格全满/);
  await snap('over-full');await act('newRun');
  for(let i=0;i<30;i++)await hot('r');
  assert.match(await L('#modal').innerText(),/资金耗尽/);
  await snap('over-money');await act('newRun');
- log('十格全满、现金清零、结算弹窗和再来一局');
+ log('十二格全满、现金清零、结算弹窗和再来一局');
  await act('help');await act('import');
  assert.equal(await L('.art-map').count(),191);
  const JSZip=deps('jszip'),zip=new JSZip();
@@ -172,7 +176,7 @@ async function main(browser) {
  const savePromise=page.waitForEvent('download');
  await act('pack');const exported=await savePromise, target=path.join(qa,'local-export-test.html');
  await exported.saveAs(target);await mock.enter(page,pathToFileURL(target).href);
- assert.equal(await L('.good img').count(),5);
+ assert.equal(await L('.good img').count(),6);
  const initial=await state(),price=await page.evaluate(id=>ForgeGame.cost(id),initial.shop[0]);
  await hot('1');assert.equal((await state()).gold,3000-price);
  fs.unlinkSync(target);
@@ -183,8 +187,10 @@ async function phone(browser){
  const {page,context,L,click,act,hot,state,close,snap,buy,newGame,stub}=await create(browser,390,844,true);
  await snap('mobile');stub.nextSeed=8807;
  await click('#mode');await click('[data-mode=calm]');await L('#modal').waitFor({state:'hidden'});
- await click('#target [data-zone=stash]');
- for(const id of ['orb_of_frost','blight_stone','slippers','slippers'])await buy(id);
+ for(const id of ['orb_of_frost','blight_stone','slippers','slippers']){
+   await buy(id);await click('#forge .slot.filled');await act('transfer');
+ }
+ assert.equal(await L('#stash .filled').count(),4);
  assert.equal((await state()).score,0);await snap('mobile-stash');
  await click('[data-recipe="orb_of_corrosion:0"]');assert.equal((await state()).score,880);
  await click('.slot.product');await snap('mobile-selected');await act('transfer');await click('#stash .slot.filled');
@@ -201,7 +207,7 @@ async function waitForDrop(browser) {
  const purchased=await state(),next=await page.evaluate(s=>ForgeGame.incoming(s),purchased);
  const cost=await page.evaluate(id=>ForgeGame.cost(id),next.id);
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(x=>x.endsWith('.run.guide.rush'))))?.falls>=1,null,{timeout:23000});
- const s=await state();assert.equal(s.bought,2);assert.equal(s.falls,1);assert.equal(s.gold,purchased.gold-cost);assert.equal(s.board[6],next.id);
+ const s=await state();assert.equal(s.bought,2);assert.equal(s.falls,1);assert.equal(s.gold,purchased.gold-cost);assert.equal(s.board[7],next.id);
  await context.close();log('限时模式真实经过 15 秒，按预览自动买入第一件可负担原料并准确扣款');
 }
 (async()=>{

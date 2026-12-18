@@ -125,7 +125,6 @@
             <h2><svg class="ic"><use href="#i-shop"></use></svg>装备商店</h2>
             <button data-action="store" class="text-button store-link" aria-label="全部商品" title="查看全部合成材料（S）">全部商品<svg class="ic"><use href="#i-right"></use></svg></button>
             <span id="stock-level" class="stock-level"></span>
-            <div class="target-choice"><span>购入至</span><div class="segmented" id="target"></div></div>
             <button data-action="refresh" id="roll" class="refresh" title="刷新货架（R）"></button>
           </div>
           <div class="row wares" id="shop"></div>
@@ -140,15 +139,14 @@
           </section>
           <section class="zone forging">
             <div class="zone-head">
-              <h2><svg class="ic"><use href="#i-anvil"></use></svg>合成槽<span class="capacity" id="forge-count"></span></h2>
+              <h2><svg class="ic"><use href="#i-bag"></use></svg>背包<span class="capacity" id="forge-count"></span></h2>
               <span class="bonus-label" id="bonus-label"></span>
               <button class="auto-switch" data-action="auto" id="auto" role="switch">免卷轴自动合成<i></i></button>
             </div>
             <div class="row slots" id="forge"></div>
           </section>
           <div class="dock">
-            <button type="button" id="scroll-buy" class="buy-scroll" data-action="scroll" aria-label="购买卷轴" aria-keyshortcuts="Q"></button>
-            <div id="scroll-info" aria-live="polite"></div>
+            <button type="button" id="scroll-buy" class="buy-scroll" aria-live="polite" data-action="scroll" aria-label="购买卷轴" aria-keyshortcuts="Q"></button>
             <div class="tray" id="tray"></div>
           </div>
           <div class="action-hint"><div id="selection"></div><div id="toast" aria-live="polite" role="status"></div></div>
@@ -166,7 +164,7 @@
           <div class="clock-track"><div id="progress"></div></div>
         </section>
         <section class="guide panel">
-          <div class="guide-head"><h2><svg class="ic"><use href="#i-book"></use></svg>合成指引</h2><button data-action="near" id="nearby" class="text-button" title="持有物品与货架能凑齐的配方"></button></div>
+          <div class="guide-head"><h2><svg class="ic"><use href="#i-book"></use></svg>合成指引</h2><button data-action="expandGuide" id="expand-guide" class="text-button" aria-label="展开合成指引" aria-haspopup="dialog">展开<svg class="ic"><use href="#i-expand"></use></svg></button></div>
           <div id="recommendations"></div>
           <div class="legend">
             <span><i class="present"></i>已持有</span>

@@ -31,21 +31,21 @@ function decide(G,s,policy){
     if(!r.inputs.every(id=>s.shop.includes(id)||s.board.includes(id)))continue;
     const t=G.status(s,r);
     if(t.missing||t.need>s.gold)continue;
-    if(t.ready&&r.fee)return {kind:'scroll'};
+    if(t.ready&&r.fee)return {kind:'scroll',key:r.key};
     if(!best||(policy.cheap?r.price<best.r.price:r.price>best.r.price))best=t;
   }
   if(best&&!policy.seconds){
     // 悠闲组锁定本轮选好的配方，不因中途补入新材料改选。
     assert.equal(held.length,0);
     const actions=best.parts.map(p=>({kind:'buy',index:p.index}));
-    if(best.r.fee)actions.push({kind:'scroll'});
+    if(best.r.fee)actions.push({kind:'scroll',key:best.r.key});
     return actions;
   }
   if(best?.all){
     assert.ok(best.held>0);
     return {kind:'stage',key:best.r.key};
   }
-  // 限时买进的原料如暂时用不上，先留着。合成槽将满或资金紧张时才清仓。
+  // 限时买进的原料如暂时用不上，先留着。背包将满或资金紧张时才清仓。
   if(held.length>=4||(!best&&held.length&&s.gold<425)){
     const spare=held.filter(i=>!best?.parts.some(p=>p.slot===i));
     if(spare.length){
@@ -109,8 +109,8 @@ const engines=rates.map(variant);
 const report={
   engineSha256:crypto.createHash('sha256').update(source).digest('hex'),
   perCell:N,cap,rates,seed:'1 + ((i × 0x9e3779b1) mod 2^32) mod 2147483646, i = 1…1000',
-  method:'相同开局种子。只变更内存中的合成奖励。每步从五格与已有物品中找买得起的配方，成品优先卖出。悠闲组买齐当次选定的配方，限时组每次操作都根据最新货架重选。没有合适的配方且无需清仓时，花 100 金刷新。限时组模拟固定操作间隔，自动进货按游戏计时器执行。持有至少四件原料或没有可凑齐的配方且不足 425 金时，将多余原料按回收价从高到低逐件出售。不开追踪。所有对局都用对应比例重放并核对分数与装备。',
-  interpretation:'cap 指合成达到 80 件就停止观察。stuck 为卡死，money 为金币归零，full 为十格全满。各个节点的中位数只统计到达该节点的对局。liquid 为现金加上全部在场物品的回收价，包括刚做出的成品。rawLoss 是半价回收原料的累计损失。模拟结果受策略和速度限制，不能视作真人统计。',
+  method:'相同开局种子。只变更内存中的合成奖励。每步从六格与已有物品中找买得起的配方，成品优先卖出。悠闲组买齐当次选定的配方，限时组每次操作都根据最新货架重选。没有合适的配方且无需清仓时，花 100 金刷新。限时组模拟固定操作间隔，自动进货按游戏计时器执行。持有至少四件原料或没有可凑齐的配方且不足 425 金时，将多余原料按回收价从高到低逐件出售。不开追踪。所有对局都用对应比例重放并核对分数与装备。',
+  interpretation:'cap 指合成达到 80 件就停止观察。stuck 为卡死，money 为金币归零，full 为十二格全满。各个节点的中位数只统计到达该节点的对局。liquid 为现金加上全部在场物品的回收价，包括刚做出的成品。rawLoss 是半价回收原料的累计损失。模拟结果受策略和速度限制，不能视作真人统计。',
   scenarios:scenarios.map(policy=>({...policy,results:engines.map(G=>summary(G,policy))}))
 };
 const existing=JSON.parse(fs.readFileSync(path.join(__dirname,'../qa/playability-report.json'),'utf8'));

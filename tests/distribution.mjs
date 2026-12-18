@@ -27,14 +27,14 @@ for(const difficulty of ['guide','expert'])for(const mode of ['rush','calm']){
    if(tracked)s.pinned='headdress:0';
    const single=i%2===0;
    if(single){
-     s.shop=['magic_stick','robe','mantle','fluffy_hat','wind_lace'];
+     s.shop=['magic_stick','robe','mantle','fluffy_hat','wind_lace','robe'];
      assert(G.act(s,{kind:'buy',index:0,zone:i%4?'stash':'forge'}).ok);
    }else{
-     s.board[i%4===1?0:5]='magic_stick';
+     s.board[i%4===1?0:6]='magic_stick';
      assert(G.act(s,{kind:'refresh'}).ok);
    }
    let branches=0,rings=0;
-   for(let j=0;j<(single?1:5);j++){
+   for(let j=0;j<(single?1:6);j++){
      x=next(x);const u=x/2**32;x=next(x);
      const path=u>=.80&&u<.95&&branches<2?'missing':u>=.95&&tracked&&!rings?'tracked':'random';
      let target=path==='missing'?'branches':'ring_of_regen';
@@ -58,7 +58,7 @@ for(const difficulty of ['guide','expert'])for(const mode of ['rush','calm']){
  assert(Math.abs(pct(count.missing)-15)<.55);
  assert(Math.abs(pct(count.tracked)-(tracked?5:0))<.4);
  assert.equal(opening.size,24);
- for(const n of opening.values())assert(Math.abs(n-N*5/24)<N*5/24*.05);
+ for(const n of opening.values())assert(Math.abs(n-N*6/24)<N*6/24*.05);
  const row={difficulty,mode,draws:N,initialMaterialCount:opening.size,initialMaxPrice:Math.max(...[...opening.keys()].map(G.cost)),
    branchPercent:Object.fromEntries(Object.entries(count).map(([k,n])=>[k,pct(n)])),
    itemPercent:{branches:pct(first.get('branches')),ring_of_regen:pct(first.get('ring_of_regen'))}};
@@ -71,5 +71,5 @@ const tiers=matrix.map(({score,random,byBand,seen},i)=>{
  console.log(score,'分，随机价位占比',observed,'已出现',seen.size,'种');
  return {score,random,unlocked:seen.size,configured:weights[i],observed};
 });
-const report={source:'固定种子逐格检查，四组各 10 万轮，单格补货和整店刷新各半。每轮另检查开局五格。',setup:'持有魔棒，指引模式追踪恢复头巾。主分支按本次第一个补货位统计。价位分布另统计所有普通随机位与回退随机位。',tests,tiers,issues:[]};
+const report={source:'固定种子逐格检查，四组各 10 万轮，单格补货和整店刷新各半。每轮另检查开局六格。',setup:'持有魔棒，指引模式追踪恢复头巾。主分支按本次第一个补货位统计。价位分布另统计所有普通随机位与回退随机位。',tests,tiers,issues:[]};
 writeFileSync(new URL('../qa/distribution-report.json',import.meta.url),JSON.stringify(report,null,2)+'\n');

@@ -12,8 +12,12 @@
     if(guided() && shopping && s.gold>=it.price) {
       const next=structuredClone(s);
       const preview=G.act(next,{kind:'buy',index:Number(node.dataset.index)});
-      const added=G.scrollOptions(next).find(o=>o.parts.some(p=>p.slot===preview.events[0]?.dest));
-      if(added)scrollText='可购卷轴合成'+itemName(added.r.id)+' · '+fmt(added.r.fee)+' 金';
+      const added=G.scrollOptions(next).filter(o=>o.parts.some(p=>p.slot===preview.events[0]?.dest));
+      if(added.length>1)scrollText='买后集齐 '+added.length+' 种配方，可自行选择卷轴';
+      else if(added.length){
+        const {r,ready}=added[0];
+        scrollText=itemName(r.id)+' · '+(ready?'卷轴 '+fmt(r.fee)+' 金':'卷轴还差 '+fmt(r.fee-next.gold)+' 金');
+      }
       if(next.over)risky=endWarning('购买',next.over);
       outcome=preview.events.filter(e=>e.kind==='craft');
     }
@@ -102,13 +106,13 @@
   }
   function transfer(){
     if(selected===null)return;
-    const to=G.free(s,selected<5?'forge':'stash');
+    const to=G.free(s,G.STASH.includes(selected)?'forge':'stash');
     if(to===undefined){notify('另一排已满，点击目标格即可交换');return;}
     run({kind:'move',from:selected,to});
   }
   function execute(a,node,evt) {
     const data=node.dataset;
-    if(!guided()&&['book','near','inspect','stage','choices','pin','variant','doForge','selectScroll','auto'].includes(a))return;
+    if(!guided()&&['book','expandGuide','guideFilter','inspect','pin','variant','doForge','auto'].includes(a))return;
     switch(a) {
       case 'close': closePages();break;
       case 'home':showLobby();break;
@@ -119,16 +123,25 @@
       case 'back':back();break;
       case 'pause':case 'help':case 'history':case 'mode':case 'restart':case 'resetArt':showPage(a);break;
       case 'import':importMessage='';showPage('import');break;
-      case 'book':case 'near':libraryQuery='';libraryFilter=a==='near'?'near':'all';showPage('book');break;
+      case 'book':libraryQuery='';libraryFilter='all';showPage('book');break;
+      case 'expandGuide':showPage('guide',{filter:'all'});break;
+      case 'guideFilter':
+        page.filter=data.filter;drawExpandedGuide();modal.scrollTop=0;
+        box.querySelector('[data-filter="'+data.filter+'"]')?.focus({preventScroll:true});break;
       case 'store':shopSearch='';showPage('store');break;
       case 'stockInfo':showStockInfo(data.stock);break;
-      case 'choices':showPage('choices');break;
-      case 'selectScroll':scrollChoice=data.key;closePages();renderScroll();break;
-      case 'stage':if(modal.open)closePages();run({kind:'stage',key:data.key});break;
-      case 'scroll':{
+      case 'scroll':case 'buyRecipe':{
+        const options=G.scrollOptions(s);
+        if(!options.length){notify('尚未集齐需要卷轴的配方');break}
+        if(node===el('scroll-buy')){
+          const one=quickScroll(options);
+          if(one && !one.ready){notify('购买卷轴还差 '+fmt(one.r.fee-s.gold)+' 金','warn');break}
+          if(!one || data.key!==one.r.key){showPage('choices');break}
+        }
+        const chosen=options.find(t=>t.r.key===data.key);
+        if(!chosen?.ready){if(!modal.open)notify('配方或金币已变化，请重新选择','warn');break}
         if(modal.open)closePages();
-        if(!data.key){notify('请先将付费配方的材料放入合成槽');break;}
-        run({kind:'scroll',key:data.key});break;
+        run({kind:'scroll',key:chosen.r.key});break;
       }
       case 'sound':toggleSound();break;
       case 'switchMode':
@@ -138,13 +151,12 @@
         break;
       case 'newRun':startRun(data.mode||s.mode);break;
       case 'refresh':run({kind:'refresh'});break;
-      case 'target':run({kind:'target',zone:data.zone});break;
       case 'auto':run({kind:'auto',value:!s.auto});break;
       case 'deselect':choose(null);break;
       case 'sellAll':run({kind:'sellAll'});break;
       case 'transfer':transfer();break;
       case 'sell':run({kind:'sell',slot:selected});break;
-      case 'inspect':detail(data.detail);break;
+      case 'inspect':detail(data.detail,data.recipe);break;
       case 'variant':page.key=data.key;drawDetail();break;
       case 'libraryFilter':libraryFilter=data.filter;drawPage();break;
       case 'pin':closePages();run({kind:'pin',key:s.pinned===data.key?null:data.key});break;
@@ -166,16 +178,11 @@
     const d=b.dataset;
     if(d.action){execute(d.action,b,e);return}
     if(s.over || modal.open)return;
-    if(d.index!==undefined){run({kind:'buy',index:+d.index,zone:e.shiftKey?'stash':s.target});return}
+    if(d.index!==undefined){run({kind:'buy',index:+d.index,zone:e.shiftKey?'stash':'forge'});return}
     if(d.slot!==undefined){
       const i=+d.slot;
       if(e.shiftKey && s.board[i]){selected=i;transfer();renderBoard()}else choose(i);
       return;
-    }
-    if(d.recipe){
-      if(d.quick==='free')run({kind:'forge',key:d.recipe,stage:true});
-      else if(d.quick==='stage')run({kind:'stage',key:d.recipe});
-      else detail(lookup[d.recipe].id,d.recipe);
     }
   });
   document.addEventListener('input',e=>{
@@ -199,14 +206,17 @@
     }
     unlockAudio();
     if(modal.open){
+      if(page?.kind==='choices' && /^[1-9]$/.test(e.key)){
+        e.preventDefault();box.querySelectorAll('.scroll-option')[Number(e.key)-1]?.click();return;
+      }
       if(page?.kind==='pause' && e.code==='Space'){e.preventDefault();closePages()}
       return;
     }
     if(s.over)return;
     const k=e.key.toLowerCase();
-    if(/^([1-5])$/.test(k)||/^Digit[1-5]$/.test(e.code)) {
-      const i=Number(e.code.match(/^Digit([1-5])$/)?.[1]||k)-1;
-      run({kind:'buy',index:i,zone:e.shiftKey?'stash':s.target});
+    if(/^([1-6])$/.test(k)||/^Digit[1-6]$/.test(e.code)) {
+      const i=Number(e.code.match(/^Digit([1-6])$/)?.[1]||k)-1;
+      run({kind:'buy',index:i,zone:e.shiftKey?'stash':'forge'});
     } else if(k==='q')execute('scroll',el('scroll-buy'));
     else if(k==='r')run({kind:'refresh'});
     else if(k==='m')toggleSound();

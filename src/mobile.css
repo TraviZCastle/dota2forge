@@ -66,17 +66,13 @@
  .part{width:3.1rem}
  .part em,.part>.ic{width:.97rem;height:.97rem;font-size:.93rem}
  .legend{justify-content:space-between}
- .target-choice>span{display:none}
  .watch-main{flex-basis:45%}
  .incoming-row{padding-left:.7rem}
  .good-name{font-size:.86rem}
  .buy-scroll .scroll-art{width:1.9rem;height:1.36rem}
  .buy-scroll kbd{display:none}
  .buy-scroll,.sell-action{gap:.32rem;font-size:.86rem}
- .dock{gap:.52rem;grid-template-columns:1fr 1.1fr 1fr}
- .choice-preview{padding:0 .36rem;gap:.32rem}
- .choice-preview .art{width:2.5rem}
- .choice-preview em{font-size:.71rem}
+ .dock{gap:.52rem;grid-template-columns:1fr 1fr}
  .tray-side{gap:.53rem}
  .history{gap:.6rem}
 }
@@ -145,13 +141,7 @@
  .auto-switch i{height:1.18rem;width:2.18rem}
  .auto-switch i:after{width:.82rem;height:.82rem}
  .auto-switch[aria-checked=true] i:after{left:1.08rem}
- .dock{padding:.12rem var(--pad) .2rem;grid-template-columns:1fr 1fr;row-gap:.17rem;column-gap:.73rem}
- #scroll-info{grid-column:1/-1;grid-row:1;min-height:2.96rem;letter-spacing:.015em;font-size:.78rem}
- .choice-preview{justify-content:center;min-height:2.73rem;gap:.56rem;background:#0000;box-shadow:none}
- .choice-preview .art{width:2.14rem}
- .choice-preview>span:not(.art){display:flex;align-items:center;gap:.62rem}
- .choice-preview em,.choice-preview>.ic{margin:0;font-size:.79rem}
- .choice-preview small{font-size:.78rem}
+ .dock{padding:.78rem var(--pad) .2rem;grid-template-columns:1fr 1fr;row-gap:.17rem;column-gap:.73rem}
  .buy-scroll,.sell-action{min-height:3.17rem;font-size:.9rem;gap:.4rem;padding:0 .35rem}
  .buy-scroll .scroll-art{width:2.12rem;height:1.55rem}
  .sell-action>.ic{width:1.08rem}
@@ -242,7 +232,6 @@
  .top .tool{width:2.3rem}
  #incoming .art{display:none}
  .dock{column-gap:.5rem}
- .choice-preview{gap:.35rem}
  .sell-action .price-tag,.buy-scroll .price-tag{font-size:.8rem}
  .part{width:2.87rem}
  .form-parts{gap:.25rem}
@@ -261,8 +250,6 @@
  .market,.warehouse,.forging{padding-top:.23rem;padding-bottom:.5rem}
  .market .zone-head,.warehouse .zone-head,.forging .zone-head{margin-bottom:.27rem}
  .slot,.forging .slot{aspect-ratio:1.47}
- #scroll-info{min-height:2.52rem}
- .choice-preview{min-height:2.47rem}
 }
 /* 横屏时恢复双栏，给左侧购买区和两排物品格保留完整宽度。 */
 @media(min-width:620px) and (max-width:950px) and (max-height:760px) and (orientation:landscape), (min-width:951px) and (max-height:592px){
@@ -304,7 +291,6 @@
  .history{min-height:3.65rem;padding:.57rem .91rem;gap:.36rem}
  .history>div{flex-direction:column;align-items:flex-start;gap:.06rem}
  #game .live-collection{grid-template-columns:1fr}
- .target-choice>span{display:none}
  .market{padding:.79rem var(--pad) .94rem}
  .market .zone-head{margin-bottom:.58rem;gap:.67rem}
  .warehouse,.forging{padding:.7rem var(--pad) .87rem}
@@ -313,8 +299,6 @@
  .buy-scroll kbd{display:none}
  .buy-scroll,.sell-action{font-size:.91rem;gap:.43rem;padding:0 .31rem}
  .buy-scroll .scroll-art{width:2.03rem;height:1.5rem}
- .choice-preview{padding:0 .42rem;gap:.42rem}
- .choice-preview .art{width:2.44rem}
  #selection{min-height:2.29rem;margin-bottom:.26rem}
  #game .tray-side .tool{height:1.92rem;width:1.92rem}
  .underbar{min-height:2.3rem}
@@ -329,7 +313,6 @@
  #game .tool,#game .tool.import{height:3rem;width:2.84rem}
  .market,.warehouse,.forging{padding:.32rem var(--pad) .48rem}
  .zone-head,.market .zone-head,.warehouse .zone-head,.forging .zone-head{min-height:1.85rem;margin-bottom:.27rem;gap:.6rem}
- .market .segmented button{height:2.09rem;font-size:.88rem}
  .market .refresh,.auto-switch{min-height:2.01rem}
  .market .text-button,.market .refresh,.auto-switch,.bonus-label,.explain{font-size:.87rem}
  .good{padding:1px 1px .23rem;box-shadow:0 0 0 1px #080c10}
@@ -368,4 +351,41 @@
  #selection{min-height:2.28rem;margin-bottom:.08rem;font-size:.85rem}
  #game .tray-side .tool,#game .tray-side .text-button{height:2.18rem}
  .underbar{display:none}
+}
+
+@media(max-width:740px){
+ .dialog-guide{width:min(32rem,calc(100vw - 1.4rem))}
+ .guide-grid{grid-template-columns:minmax(0,1fr)}
+ .guide-grid .rec{padding:1rem}
+ .dialog-guide .guide-filters{padding:.72rem 1rem}
+ .guide-filters .price-tag{display:none}
+ .guide-filters .segmented{width:100%}
+ .guide-filters .segmented button{flex:auto}
+}
+@media(max-width:590px){
+ .buy-scroll>.art{width:2.14rem}
+ .buy-scroll .scroll-caption small{font-size:.73rem}
+ .buy-scroll .price-tag{margin:0;font-size:.84rem}
+ .goods-cost{font-size:clamp(10px,2.7vw,13px)}
+ .good-name,.good.long-title .good-name{font-size:clamp(10px,2.65vw,13px);line-height:1.18;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+ .good-name{margin-block:auto 0;padding-top:.34rem}
+ .market .good{justify-content:flex-start}
+ .slot-name{font-size:clamp(9px,2.45vw,12px)}
+ .slot,.forging .slot{aspect-ratio:1.15}
+ .market .row,.workbench .row{gap:clamp(4px,1.25vw,7px)}
+ .scroll-option{padding:.76rem .65rem;gap:.65rem}
+ .scroll-option kbd{display:none}
+ .scroll-option .art{width:3.06rem}
+ .scroll-name small{font-size:.8rem}
+ .scroll-option .scroll-pay{font-size:.75rem}
+ .choice-note{font-size:.84rem}
+ .guide-grid .rec-tools{flex-wrap:wrap}
+ .guide-grid .form-parts{gap:.25rem}
+ #expand-guide{min-height:2.2rem}
+}
+@media(max-width:365px){
+ .guide-filters button{padding-inline:.24rem;font-size:.76rem}
+ .buy-scroll>.art,.buy-scroll .shortfall+.ic{display:none}
+ .buy-scroll .scroll-caption small{font-size:.71rem}
+ .scroll-option{gap:.46rem}
 }

@@ -21,7 +21,7 @@ const warnings=[],failures=[],checks=[];
         const data=await page.evaluate(()=>{
           const target=document.querySelector('dialog[open]')||document.querySelector('#home:not([hidden])')||document.querySelector('#game');
           const r=target.getBoundingClientRect();
-          const flags=[...target.querySelectorAll('button, .modal-foot,.modal-head, .store-toolbar, .stock-list, .part-line, .form-parts, .shopping-row, .detail-title, .page-content, .full-gear, .board-row, #scores, .gear-line,.slot-name,.choice-preview,.recipe-title,.tray-side,.dock,.zone-head,.tray,.live-collection')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+3);
+          const flags=[...target.querySelectorAll('button, .modal-foot,.modal-head, .store-toolbar, .stock-list, .part-line, .form-parts, .shopping-row, .detail-title, .page-content, .full-gear, .board-row, #scores, .gear-line,.slot-name,.scroll-caption,.scroll-option,.rec-tools,.recipe-title,.tray-side,.dock,.zone-head,.tray,.live-collection')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+3);
           // 顶栏背景横贯视口，普通容器检查视口边界，弹窗另测自身横向滚动。
           const overflow=target.matches('dialog')?target.scrollWidth-target.clientWidth:Math.max(0,r.left+target.scrollWidth-innerWidth,document.body.scrollWidth-innerWidth);
           return {x:r.left,w:r.width,overflow,
@@ -51,8 +51,11 @@ const warnings=[],failures=[],checks=[];
     await act('pause');await verify('暂停选项');
     server.nextSeed=694;await act('restart');await act('newRun');await loc('#modal').waitFor({state:'hidden'});
     for(const id of ['ring_of_regen','gloves'])await click('.good[data-id='+id+']');await verify('多卷轴预览');
-    await act('choices');await verify('多卷轴选择');
-    await click('[data-key="headdress:0"][data-action=selectScroll]');await act('scroll');
+    await act('expandGuide');await verify('展开合成指引',{'1440x900':'expanded','390x844':'mobile-expanded'});
+    await click('[data-action=guideFilter][data-filter=ready]');await verify('已集齐的配方');
+    await click('#modal [data-action=close]');
+    await act('scroll');await verify('多卷轴选择');
+    await click('[data-key="headdress:0"][data-action=buyRecipe]');
     await act('pause');await act('end');await verify('结算确认');await act('settle');
     await page.waitForFunction(()=>document.getElementById('sync-state')?.innerText.includes('已同步'));
     await verify('结算结果',{'320x568':'small-results','844x390':'landscape-results'});

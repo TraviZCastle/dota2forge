@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const {items,materials,recipes,lookup,byOutput} = globalThis.ForgeDB;
-  const RULES = Object.freeze({version:4,start:3000,refresh:100,bonusPercent:15,seconds:15,step:1.5,min:4.5,
+  const RULES = Object.freeze({version:5,slots:6,start:3000,refresh:100,bonusPercent:15,seconds:15,step:1.5,min:4.5,
     stock:Object.freeze({random:80,missing:15,tracked:5})});
   // 每个积分阶段解锁一个价位，随机分支先选价位再在该档内等概率抽取。
   // 低于 500 金的材料在后期也始终占随机分支的至少 45%。
@@ -23,7 +23,8 @@
   const stageIndex=score=>tiers.findLastIndex(t=>score>=t.score);
   const tierFor=score=>tiers[stageIndex(score)];
   const nextTier=score=>tiers[stageIndex(score)+1];
-  const STASH = [0,1,2,3,4], FIELD = [5,6,7,8,9], SLOTS = [...FIELD,...STASH];
+  const STASH=Array.from({length:RULES.slots},(_,i)=>i);
+  const FIELD=STASH.map(i=>i+RULES.slots), SLOTS=[...FIELD,...STASH];
   const cost = id => items[id].price;
   const resale = id => items[id].crafted ? cost(id) : Math.round(cost(id)/2);
   const bonus = id => Math.round(cost(id)*RULES.bonusPercent/100);
@@ -42,17 +43,18 @@
     const s={
       version:RULES.version,mode,difficulty,auto:difficulty==='expert'||auto,rng:(seed>>>0)||53927959,started:false,over:null,
       gold:RULES.start,score:0,bonus:0,spent:0,fees:0,sales:0,made:0,sold:0,bought:0,
-      rolls:0,refreshSpent:0,falls:0,elapsed:0,remaining:RULES.seconds,target:'forge',pinned:null,
-      board:Array(10).fill(null),shop:[],history:[],collection:{}
+      rolls:0,refreshSpent:0,falls:0,elapsed:0,remaining:RULES.seconds,pinned:null,
+      board:Array(SLOTS.length).fill(null),shop:[],history:[],collection:{}
     };
     reroll(s);
     return s;
   }
   function valid(s) {
-    if (!s || ![1,2,3,RULES.version].includes(s.version) || !['rush','calm'].includes(s.mode) || !['forge','stash'].includes(s.target) ||
+    const width=s?.version===RULES.version?RULES.slots:5;
+    if (!s || ![1,2,3,4,RULES.version].includes(s.version) || !['rush','calm'].includes(s.mode) || (s.version<5 && !['forge','stash'].includes(s.target)) ||
         ![null,'money','full','unpaid','stuck','settled'].includes(s.over) || typeof s.auto!=='boolean' || typeof s.started!=='boolean' ||
-        !Array.isArray(s.board) || s.board.length!==10 || !s.board.every(id=>id===null || items[id]) ||
-        !Array.isArray(s.shop) || s.shop.length!==5 || !s.shop.every(id=>materials.includes(id)) ||
+        !Array.isArray(s.board) || s.board.length!==width*2 || !s.board.every(id=>id===null || items[id]) ||
+        !Array.isArray(s.shop) || s.shop.length!==width || !s.shop.every(id=>materials.includes(id)) ||
         !Array.isArray(s.history) || Array.isArray(s.collection) ||
         !s.collection || typeof s.collection!=='object' || (s.pinned!==null && !Object.hasOwn(lookup,s.pinned))) return false;
     if (!['gold','score','bonus','spent','fees','sales','made','sold','bought','rolls','falls','elapsed','remaining','rng']
@@ -71,7 +73,7 @@
         s.bonus!==totals.bonus)return false;
     }
     if(RULES.start+s.bonus+s.sales-s.spent-s.fees-spent!==s.gold)return false;
-    return !!s.over || (s.gold>0 && count(s)<10);
+    return !!s.over || (s.gold>0 && count(s)<width*2);
   }
   // 按每次升版时已有的成品数量分段。相同装备跨版本重复合成也只按当时的比例发奖。
   function collectionTotals(s){
@@ -93,10 +95,10 @@
     return {score,bonus:earned,made};
   }
   // 保留旧局已支付的刷新费、已购装备和符合当前积分段的货架。
-  const TO_V4=16;
-  const upgrades=new Map([[14,2],[15,3],[TO_V4,4]]);
+  const TO_V5=17;
+  const upgrades=new Map([[14,2],[15,3],[16,4],[TO_V5,5]]);
   function upgrade(s){
-    if(![1,2,3].includes(s.version) || s.over || !valid(s))return false;
+    if(![1,2,3,4].includes(s.version) || s.over || !valid(s))return false;
     if(s.version===1){
       s.priorRolls=s.rolls;
       s.refreshSpent=s.priorRolls*50;
@@ -114,9 +116,13 @@
       s.shop=s.shop.map(id=>unlockScore(id)<=s.score?id:null);
       for(let i=0;i<s.shop.length;i++)if(!s.shop[i])s.shop[i]=draw(s);
     }
-    s.preV4Collection={...s.collection};
+    if(s.version<4)s.preV4Collection={...s.collection};
+    // 每排末尾各补一格。保留原货架、原顺序和追踪目标，只抽取新增的一件。
+    s.board=[...s.board.slice(0,5),null,...s.board.slice(5),null];
+    delete s.target;
     s.version=RULES.version;
-    if(s.tape)s.tape.push([TO_V4]);
+    s.shop.push(draw(s));
+    if(s.tape)s.tape.push([TO_V5]);
     s.over=endReason(s);
     return true;
   }
@@ -132,7 +138,7 @@
     const owned=s.board.slice(), market=s.shop.slice();
     const parts=r.inputs.map(id=>{
       const slot=SLOTS.find(i=>owned[i]===id);
-      if(slot!==undefined){owned[slot]=null;return {id,slot,where:slot<5?'stash':'forge'};}
+      if(slot!==undefined){owned[slot]=null;return {id,slot,where:slot<RULES.slots?'stash':'forge'};}
       const index=market.indexOf(id);
       if(index!==-1){market[index]=null;return {id,index,where:'shop'};}
       return {id,where:'missing'};
@@ -236,7 +242,7 @@
   }
   function reroll(s) {
     s.shop=[];
-    while(s.shop.length<5)s.shop.push(draw(s));
+    while(s.shop.length<RULES.slots)s.shop.push(draw(s));
   }
   function craft(s,r,events,t=status(s,r)) {
     if(!t.ready) return false;
@@ -251,23 +257,26 @@
     events.push({kind:'craft',id:r.id,key:r.key,slots,dest,bonus:gain,fee:r.fee,score:r.price});
     return true;
   }
-  // 卷轴不占格。严格按合成槽匹配，同时为追踪配方保留共用的材料。
-  // 按钮预览、键盘和实际扣款始终调用同一个排序函数。
+  // 追踪只影响排序和自动合成。手动选卷轴时列出所有已持有的完整配方，
+  // 尽量使用未预留的副本。需动用仓库或预留材料时必须明确指定配方。
   function scrollOptions(s) {
     const goal=lookup[s.pinned], path=goal?plan(s,goal):null;
     const spare=path?{...s,board:s.board.map((v,i)=>path.reserved.has(i)?null:v)}:s;
     const options=[];
     for(const r of recipes) {
-      if(!r.fee || !r.inputs.every(id=>s.board.indexOf(id,5)!==-1))continue;
+      if(!r.fee || !r.inputs.every(id=>s.board.includes(id)))continue;
       const priority=goal===r?2:path?.tasks.has(r.key)?1:0;
-      const t=status(priority?s:spare,r);
-      if(t.field!==r.inputs.length)continue;
-      options.push({...t,priority});
+      let t=status(priority?s:spare,r);
+      const shared=!!(path && !priority && !t.all);
+      if(shared)t=status(s,r);
+      if(!t.all)continue;
+      options.push({...t,priority,shared,ready:s.gold>=r.fee});
     }
     return options.sort((a,b)=>Number(b.ready)-Number(a.ready)||b.priority-a.priority||
-      b.field-a.field||a.r.fee-b.r.fee||a.parts[0].slot-b.parts[0].slot);
+      Number(a.shared)-Number(b.shared)||b.r.inputs.length-a.r.inputs.length||
+      a.held-b.held||a.r.fee-b.r.fee||a.parts[0].slot-b.parts[0].slot);
   }
-  // 只看这五件和十格里的实物。每件只分给一个配方位置，不会又卖掉又拿来合成。
+  // 同一件材料不能既出售又用于合成。
   function canCraft(s) {
     const funds=s.gold+cashable(s);
     for(const r of recipes){
@@ -280,7 +289,7 @@
     return false;
   }
   function endReason(s){
-    if(count(s)===10)return 'full';
+    if(count(s)===SLOTS.length)return 'full';
     if(s.gold<=0)return 'money';
     // 可出售成品或原料筹到刷新费时仍可继续。卡死不依赖计时器，也不假定未来能刷到某件材料。
     if(s.gold<RULES.refresh && s.gold+cashable(s)<RULES.refresh && !canCraft(s))return 'stuck';
@@ -293,7 +302,7 @@
         const goal=lookup[s.pinned], tracked=goal?plan(s,goal):null;
         const spare=tracked?{...s,board:s.board.map((v,i)=>tracked.reserved.has(i)?null:v)}:s;
         const priority=r=>r.key===s.pinned?2:tracked?.tasks.has(r.key)?1:0;
-        const ready=recipes.filter(r=>r.fee===0 && r.inputs.every(id=>s.board.indexOf(id,5)!==-1) &&
+        const ready=recipes.filter(r=>r.fee===0 && r.inputs.every(id=>s.board.indexOf(id,RULES.slots)!==-1) &&
           r.fee<=s.gold && status(priority(r)?s:spare,r).ready);
         if(!ready.length) break;
         ready.sort((a,b)=>priority(b)-priority(a) || b.inputs.length-a.inputs.length || b.price-a.price);
@@ -306,14 +315,14 @@
     if(s.over) events.push({kind:'over',reason:s.over});
   }
   function buy(s,a,events) {
-    if(!STASH.includes(a.index))return fail('只能购买货架上的五件材料');
+    if(!STASH.includes(a.index))return fail('只能购买货架上的六件材料');
     const id=s.shop[a.index];
     if(!materials.includes(id)||unlockScore(id)>s.score || (a.id!==undefined && a.id!==id))return fail('货架已变化，请重新选择');
     if(s.gold<cost(id))return fail('金币不足，还差 '+(cost(id)-s.gold)+' 金');
     let dest=a.dest;
     if(dest!==undefined && (!SLOTS.includes(dest) || s.board[dest]))return fail('请放入空格');
     if(dest===undefined) {
-      const zone=a.zone||s.target;
+      const zone=a.zone||'forge';
       dest=free(s,zone);
       if(dest===undefined)dest=free(s,zone==='stash'?'forge':'stash');
     }
@@ -341,6 +350,7 @@
       const to=dests.shift();
       [s.board[p.slot],s.board[to]]=[s.board[to],s.board[p.slot]];
       events.push({kind:'move',from:p.slot,to,id:p.id});
+      p.slot=to;p.where='forge';
     }
   }
   function change(s,a) {
@@ -383,11 +393,14 @@
         events.push({kind:'refresh',amount:RULES.refresh});break;
       case 'scroll': {
         const options=scrollOptions(s);
-        if(s.difficulty==='expert' && a.key && options[0]?.r.key!==a.key)return fail('匹配的卷轴已变化');
+        if(!a.key && (options.length>1 || options[0]?.shared || options[0]?.held))
+          return fail('请选择要合成的装备');
         const t=a.key===undefined?options[0]:options.find(o=>o.r.key===a.key);
-        if(!t)return fail('合成槽中没有匹配的付费配方');
+        if(!t)return fail('尚未集齐这张卷轴的材料');
         if(!t.ready)return fail('购买卷轴还差 '+(t.r.fee-s.gold)+' 金');
-        if(!craft(s,t.r,events,t))return fail('合成槽内的材料不足');
+        // 先校验配方、数量和金币，再一次性调入并合成，不在中途触发其他配方。
+        if(t.held)stage(s,t,events);
+        craft(s,t.r,events,t);
         break;
       }
       case 'stage':case 'forge': {
@@ -396,19 +409,16 @@
         const t=status(s,r);
         if(!t.all)return fail('还没有集齐全部材料');
         if(a.kind==='stage'){
-          if(!t.held)return fail('所需材料已在合成槽');
+          if(!t.held)return fail('所需材料已在背包');
           stage(s,t,events);
           break;
         }
         if(r.fee)return fail('这件装备需要购买卷轴');
-        if(t.held && !a.stage)return fail('请先把仓库材料移入合成槽');
+        if(t.held && !a.stage)return fail('请先把仓库材料移入背包');
         if(t.held)stage(s,t,events);
-        if(!craft(s,r,events))return fail('合成槽内的材料不足');
+        if(!craft(s,r,events))return fail('背包内的材料不足');
         break;
       }
-      case 'target':
-        if(!['stash','forge'].includes(a.zone))return fail('目的地无效');
-        s.target=a.zone;return ok(events);
       case 'pin':
         if(a.key!==null && !lookup[a.key])return fail('配方不存在');
         s.pinned=a.key;return ok(events);
@@ -422,11 +432,12 @@
   // 对局只传递操作，不接收客户端自报的分数或装备清单。
   const schema={
     buy:['index','zone','dest'],move:['from','to'],sell:['slot'],sellAll:[],
-    refresh:[],target:['zone'],auto:['value'],stage:['key'],pin:['key'],forge:['key','stage'],scroll:['key'],fall:[],settle:[]
+    refresh:[],auto:['value'],stage:['key'],pin:['key'],forge:['key','stage'],scroll:['key'],fall:[],settle:[]
   };
-  // 操作码 1 是旧版直接下单，保留空位，禁止新版使用。
+  // 保留旧版直接下单和切换默认购买位置的操作码，历史引擎仍能重放。
   const operations=Object.keys(schema);
   operations.splice(1,0,null);
+  operations.splice(6,0,null);
   function encode(a){
     const data=[operations.indexOf(a.kind),...schema[a.kind].map(k=>a[k]??null)];
     while(data.length>1 && data.at(-1)===null)data.pop();
@@ -441,7 +452,7 @@
       const key=keys[i],v=row[i+1];
       if(v==null){
         if(kind==='pin')a.key=null;
-        else if(!(key==='dest'||key==='stage'||(key==='zone'&&kind!=='target')||(kind==='scroll'&&key==='key')))return null;
+        else if(!(key==='dest'||key==='stage'||key==='zone'||(kind==='scroll'&&key==='key')))return null;
         continue;
       }
       if(key==='zone' && !['stash','forge'].includes(v))return null;
@@ -457,7 +468,7 @@
     if(!Array.isArray(rows)||!rows.length)return null;
     // 云端记录决定开局规则。只允许向更高版本升级，升级前的操作仍由历史引擎核算。
     let version=run.rule_version??RULES.version;
-    if(![1,2,3,RULES.version].includes(version))return null;
+    if(![1,2,3,4,RULES.version].includes(version))return null;
     const current={start,decode,act,valid,upgrade};
     let engine=version===RULES.version?current:legacy[version];
     if(!engine)return null;

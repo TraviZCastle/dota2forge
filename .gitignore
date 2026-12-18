@@ -19,6 +19,7 @@ node_modules/
 !/cloud/engine-v1.js
 !/cloud/engine-v2.js
 !/cloud/engine-v3.js
+!/cloud/engine-v4.js
 /docs/*
 !/docs/icon-names.csv
 /tools/*
@@ -36,6 +37,7 @@ node_modules/
 !/tests/browser.cjs
 !/tests/flows.cjs
 !/tests/shop-ui.cjs
+!/tests/scroll-ui.cjs
 !/tests/details.cjs
 !/tests/screens.cjs
 !/tests/remember.cjs

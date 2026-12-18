@@ -186,7 +186,7 @@
     el('home').hidden=true;el('game').hidden=false;
     document.body.className='in-game';
     s=saved;
-    selected=null;scrollChoice=null;screenTime='';timerSecond=-1;savedSecond=-1;
+    selected=null;screenTime='';timerSecond=-1;savedSecond=-1;
     previousBest=Math.max(s.recordAtStart||0,best[s.mode]||0);
     if(!s.legacy && best[s.mode]===undefined)updatePeak(s.mode);
     dismissNotice();lastFrame=performance.now();window.scrollTo(0,0);

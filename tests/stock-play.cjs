@@ -1,4 +1,4 @@
-// 公共测试策略只根据可见五格选择能凑齐的配方。按原价卖出后继续，无材料可买时才花钱刷新。
+// 公共测试策略只根据可见六格选择能凑齐的配方。按原价卖出后继续，无材料可买时才花钱刷新。
 require('../src/items.js');require('../src/engine.js');
 const db=globalThis.ForgeDB,G=globalThis.ForgeGame;
 function choice(s){
@@ -23,7 +23,7 @@ function play(run,limit,{firstRefresh=false,stopBeforeSale=false}={}){
    const t=choice(s);
    if(t){
      for(const p of t.parts)act({kind:'buy',index:p.index});
-     if(t.r.fee)act({kind:'scroll'});
+     if(t.r.fee)act({kind:'scroll',key:t.r.key});
      if(s.made>=limit&&stopBeforeSale)break;
      if(!s.over)act({kind:'sellAll'});
    }else if(s.gold>=G.RULES.refresh)act({kind:'refresh'});
@@ -48,7 +48,7 @@ if(require.main===module){
  const report={
    sample:scores.length,replayed,bonusPercent:G.RULES.bonusPercent,
    mode:'指引 · 悠闲',
-   strategy:'使用可见的五格选取当次能完成且买得起的最高价配方，合成后立即卖出。没有成套配方时刷新。每局最多合成 80 件。',
+   strategy:'使用可见的六格选取当次能完成且买得起的最高价配方，合成后立即卖出。没有成套配方时刷新。每局最多合成 80 件。',
    indices:[0,10,100,500,900,999],scores:[0,10,100,500,900,999].map(i=>scores[i]),made:[0,10,100,500,900,999].map(i=>made[i]),
    stops,reached:G.tiers.map(t=>({score:t.score,runs:scores.filter(x=>x>=t.score).length})),issues:[]
  };
